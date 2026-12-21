@@ -1,6 +1,6 @@
 {
   "id": "com.aperture.moviebox",
-  "name": "MovieBox",
+  "name": "MovieBox Aperture",
   "version": "1.0.0",
   "description": "MovieBox (Aoneroom BFF) catalog and direct MP4/HLS/DASH stream addon with subtitle caption support.",
   "type": "REST_DIRECT",

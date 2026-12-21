@@ -1,0 +1,12 @@
+{
+  "anipm": {
+    "bestFor": ["Anime"],
+    "summary": "Best for watching anime using Ani.pm's official Partner REST API and sandboxed embed player, with MAL ID lookup and built-in adult=0 safe filtering.",
+    "playback": "Embed player (streaming only, offline download disabled)"
+  },
+  "moviebox": {
+    "bestFor": ["Movies", "Web Series", "Anime", "TV Shows"],
+    "summary": "Best all-in-one addon for watching movies, web series, anime, and TV shows with direct MP4, HLS, and DASH streams plus subtitle captions.",
+    "playback": "Direct stream (offline download supported)"
+  }
+}

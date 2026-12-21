@@ -667,6 +667,57 @@
       color: var(--text);
     }
 
+    /* What addon do you need? */
+    .guide-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .guide-card {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 22px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+
+    .guide-kicker {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .guide-card h3 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .guide-card p {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+
+    .guide-detail {
+      font-size: 0.83rem;
+      color: var(--muted);
+    }
+
+    .guide-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: auto;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
     @media (max-width: 900px) {
       .nav {
         display: none;
@@ -675,7 +726,8 @@
       .catalog-grid,
       .explorer-grid,
       .validator-layout,
-      .steps-grid {
+      .steps-grid,
+      .guide-grid {
         grid-template-columns: 1fr;
       }
 
@@ -707,9 +759,9 @@
     <div class="container topbar-inner">
       <a class="brand" href="#top">Aperture Addons</a>
       <nav class="nav" aria-label="Primary">
+        <a href="#guide">Which Addon?</a>
         <a href="#catalog">Catalog</a>
         <a href="#explorer">Explorer</a>
-        <a href="#install">Install Guide</a>
         <a href="#validator">Validator</a>
         <a href="./schemas/addon-manifest.schema.json" target="_blank" rel="noopener noreferrer">Schema</a>
       </nav>
@@ -743,6 +795,24 @@
         </div>
 
         <div id="actionFeedback" class="feedback" role="status" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section id="guide" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>What addon do you need?</h2>
+            <p>Pick what you want to watch to see which addon fits best and what each one does.</p>
+          </div>
+          <div id="guideTabs" class="tabs" role="tablist" aria-label="Filter addons by what you want to watch"></div>
+        </div>
+
+        <div id="guideGrid" class="guide-grid">
+          <div class="empty-state">
+            <p>Loading addon guide…</p>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -987,12 +1057,16 @@
       );
 
       let addons = [];
+      let guideMap = {};
+      let activeGuideCategory = 'All';
       let selectedSlug = null;
       let activeType = 'ALL';
       let searchQuery = '';
 
       const heroAddonCount = document.getElementById('heroAddonCount');
       const actionFeedback = document.getElementById('actionFeedback');
+      const guideTabs = document.getElementById('guideTabs');
+      const guideGrid = document.getElementById('guideGrid');
       const searchInput = document.getElementById('searchInput');
       const resultCount = document.getElementById('resultCount');
       const catalogGrid = document.getElementById('catalogGrid');
@@ -1582,19 +1656,170 @@
         return loaded.filter(Boolean);
       }
 
-      async function init() {
-        try {
-          const response = await fetch('./api/addons', { cache: 'no-store' });
-          if (!response.ok) throw new Error(`HTTP ${response.status}`);
-          addons = await response.json();
-        } catch {
-          try {
-            addons = await loadFromRegistry();
-          } catch {
-            addons = [];
-          }
+      function getGuideInfo(entry) {
+        const m = entry.manifest || {};
+        const custom = guideMap[entry.slug] || guideMap[m.id] || null;
+        if (custom) {
+          return {
+            bestFor: Array.isArray(custom.bestFor) ? custom.bestFor : [],
+            summary: custom.summary || m.description || 'Declarative JSON addon for Aperture.',
+            playback:
+              custom.playback ||
+              (m.supportsDirectDownload
+                ? 'Direct stream (offline download supported)'
+                : 'Embed player (streaming only)'),
+          };
+        }
+        return {
+          bestFor: ['General'],
+          summary: m.description || 'Declarative JSON addon for Aperture.',
+          playback: m.supportsDirectDownload
+            ? 'Direct stream (offline download supported)'
+            : 'Embed player (streaming only)',
+        };
+      }
+
+      function renderGuide() {
+        const categories = ['All'];
+        const seen = new Set(categories);
+        addons.forEach((entry) => {
+          getGuideInfo(entry).bestFor.forEach((cat) => {
+            if (!seen.has(cat)) {
+              seen.add(cat);
+              categories.push(cat);
+            }
+          });
+        });
+
+        if (!seen.has(activeGuideCategory)) activeGuideCategory = 'All';
+
+        guideTabs.textContent = '';
+        categories.forEach((cat) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.role = 'tab';
+          btn.className = `tab-btn${cat === activeGuideCategory ? ' active' : ''}`;
+          btn.setAttribute('aria-selected', cat === activeGuideCategory ? 'true' : 'false');
+          btn.textContent = cat;
+          btn.addEventListener('click', () => {
+            activeGuideCategory = cat;
+            renderGuide();
+          });
+          guideTabs.appendChild(btn);
+        });
+
+        const matching = addons.filter((entry) => {
+          if (activeGuideCategory === 'All') return true;
+          return getGuideInfo(entry).bestFor.includes(activeGuideCategory);
+        });
+
+        guideGrid.textContent = '';
+        if (matching.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'empty-state';
+          const p = document.createElement('p');
+          p.textContent = 'No addons listed for this category yet.';
+          empty.appendChild(p);
+          guideGrid.appendChild(empty);
+          return;
         }
 
+        matching.forEach((entry) => {
+          const m = entry.manifest || {};
+          const info = getGuideInfo(entry);
+
+          const card = document.createElement('article');
+          card.className = 'guide-card';
+
+          const kicker = document.createElement('div');
+          kicker.className = 'guide-kicker';
+          kicker.textContent = info.bestFor.length
+            ? `Best for ${info.bestFor.join(' · ')}`
+            : 'General addon';
+          card.appendChild(kicker);
+
+          const heading = document.createElement('h3');
+          heading.textContent = m.name || m.id || entry.slug;
+          card.appendChild(heading);
+
+          const summary = document.createElement('p');
+          summary.textContent = info.summary;
+          card.appendChild(summary);
+
+          const detail = document.createElement('div');
+          detail.className = 'guide-detail';
+          const safetyNote = m.safetyParam
+            ? ` · Safe mode: ${m.safetyParam.query}=${m.safetyParam.safeValue}`
+            : '';
+          detail.textContent = `${info.playback}${safetyNote}`;
+          card.appendChild(detail);
+
+          const actions = document.createElement('div');
+          actions.className = 'guide-actions';
+
+          const copyBtn = document.createElement('button');
+          copyBtn.type = 'button';
+          copyBtn.className = 'btn btn-primary btn-sm';
+          copyBtn.textContent = 'Copy URL';
+          copyBtn.addEventListener('click', async () => {
+            const ok = await copyText(entry.rawUrl);
+            if (ok) {
+              flashButton(copyBtn, 'Copied');
+              showFeedback(`Copied install URL for ${m.name || entry.slug}.`, 'ok');
+            } else {
+              showFeedback('Clipboard unavailable. Select Inspect to copy manually.', 'err');
+            }
+          });
+
+          const inspectBtn = document.createElement('button');
+          inspectBtn.type = 'button';
+          inspectBtn.className = 'btn btn-sm';
+          inspectBtn.textContent = 'View Details';
+          inspectBtn.addEventListener('click', () => {
+            selectedSlug = entry.slug;
+            renderCatalog();
+            renderExplorer();
+            document.getElementById('explorer').scrollIntoView({ behavior: 'smooth' });
+          });
+
+          actions.appendChild(copyBtn);
+          actions.appendChild(inspectBtn);
+          card.appendChild(actions);
+
+          guideGrid.appendChild(card);
+        });
+      }
+
+      async function loadGuide() {
+        try {
+          const res = await fetch('./addons/guide.json', { cache: 'no-store' });
+          if (!res.ok) return {};
+          const parsed = await res.json();
+          return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+        } catch {
+          return {};
+        }
+      }
+
+      async function init() {
+        const [, loadedGuide] = await Promise.all([
+          (async () => {
+            try {
+              const response = await fetch('./api/addons', { cache: 'no-store' });
+              if (!response.ok) throw new Error(`HTTP ${response.status}`);
+              addons = await response.json();
+            } catch {
+              try {
+                addons = await loadFromRegistry();
+              } catch {
+                addons = [];
+              }
+            }
+          })(),
+          loadGuide(),
+        ]);
+
+        guideMap = loadedGuide;
         heroAddonCount.textContent = pluralAddons(addons.length);
         if (addons.length > 0) {
           selectedSlug = addons[0].slug;
@@ -1605,6 +1830,7 @@
           validateManifestText(SAMPLE_TEMPLATE);
         }
 
+        renderGuide();
         renderCatalog();
         renderExplorer();
       }
