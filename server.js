@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 const PORT = Number(process.env.PORT) || 3000;
 const HOST = '0.0.0.0';
 const ROOT_DIR = path.dirname(fileURLToPath(import.meta.url));
-const PUBLIC_DIR = path.resolve(ROOT_DIR, 'public');
+const INDEX_FILE = path.resolve(ROOT_DIR, 'index.html');
 const ADDONS_DIR = path.resolve(ROOT_DIR, 'addons');
 const SCHEMAS_DIR = path.resolve(ROOT_DIR, 'schemas');
 
@@ -85,12 +85,11 @@ const server = http.createServer((req, res) => {
   }
 
   if (pathname === '/' || pathname === '/index.html') {
-    const indexPath = path.resolve(PUBLIC_DIR, 'index.html');
-    if (!isInsideDir(indexPath, PUBLIC_DIR) || !fs.existsSync(indexPath)) {
+    if (!fs.existsSync(INDEX_FILE)) {
       send(res, 404, 'text/plain; charset=utf-8', 'Not found');
       return;
     }
-    send(res, 200, 'text/html; charset=utf-8', fs.readFileSync(indexPath, 'utf8'));
+    send(res, 200, 'text/html; charset=utf-8', fs.readFileSync(INDEX_FILE, 'utf8'));
     return;
   }
 

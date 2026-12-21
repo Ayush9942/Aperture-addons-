@@ -583,7 +583,7 @@
         <a href="#manifest">Manifest</a>
         <a href="#install">Install Guide</a>
         <a href="#validator">Validator</a>
-        <a href="/schemas/addon-manifest.schema.json" target="_blank" rel="noopener noreferrer">Schema</a>
+        <a href="./schemas/addon-manifest.schema.json" target="_blank" rel="noopener noreferrer">Schema</a>
       </nav>
       <div class="topbar-cta">
         <button id="headerDownloadBtn" class="btn btn-primary btn-sm" type="button">Download JSON</button>
@@ -623,7 +623,7 @@
         <div class="action-row">
           <button id="copyJsonBtn" class="btn" type="button">Copy Manifest JSON</button>
           <button id="downloadJsonBtn" class="btn" type="button">Download manifest.json</button>
-          <a id="openRawLink" class="btn" href="/addons/anipm/manifest.json" target="_blank" rel="noopener noreferrer">Open Raw File</a>
+          <a id="openRawLink" class="btn" href="./addons/anipm/manifest.json" target="_blank" rel="noopener noreferrer">Open Raw File</a>
         </div>
 
         <div id="actionFeedback" class="feedback" role="status" aria-live="polite"></div>
@@ -750,8 +750,8 @@
     <div class="container footer-inner">
       <span>Aperture Addons · MIT License</span>
       <div class="footer-links">
-        <a href="/addons/anipm/manifest.json" target="_blank" rel="noopener noreferrer">Ani.pm Manifest</a>
-        <a href="/schemas/addon-manifest.schema.json" target="_blank" rel="noopener noreferrer">JSON Schema</a>
+        <a href="./addons/anipm/manifest.json" target="_blank" rel="noopener noreferrer">Ani.pm Manifest</a>
+        <a href="./schemas/addon-manifest.schema.json" target="_blank" rel="noopener noreferrer">JSON Schema</a>
         <a href="https://github.com/Ayush9942/Aperture-addons-" target="_blank" rel="noopener noreferrer">GitHub Repository</a>
       </div>
     </div>
@@ -905,7 +905,7 @@
         const bytes = byteLength(pretty);
 
         installUrlInput.value = entry.rawUrl;
-        openRawLink.href = `/${entry.relativePath}`;
+        openRawLink.href = `./${entry.relativePath}`;
         metaBytes.textContent = `${bytes} bytes`;
         detailBadge.textContent = `${m.type || 'REST_EMBED'} · ${bytes} B`;
         codeFileName.textContent = entry.relativePath;
@@ -1184,18 +1184,40 @@
         flashButton(downloadValidatedBtn, 'Downloaded');
       });
 
+      async function loadStaticFallback() {
+        const relativePath = 'addons/anipm/manifest.json';
+        const res = await fetch(`./${relativePath}`, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const rawJson = await res.text();
+        const manifest = JSON.parse(rawJson);
+        return [
+          {
+            slug: 'anipm',
+            relativePath,
+            rawUrl: `https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/${relativePath}`,
+            bytes: byteLength(rawJson),
+            rawJson,
+            manifest,
+          },
+        ];
+      }
+
       async function init() {
         try {
-          const response = await fetch('/api/addons', { cache: 'no-store' });
+          const response = await fetch('./api/addons', { cache: 'no-store' });
           if (!response.ok) throw new Error(`HTTP ${response.status}`);
           addons = await response.json();
         } catch {
-          addons = [];
+          try {
+            addons = await loadStaticFallback();
+          } catch {
+            addons = [];
+          }
         }
 
         if (addons.length === 0) {
           specTableBody.textContent = '';
-          addSpecRow(specTableBody, 'Error', 'Could not load addon manifests from /api/addons.', true);
+          addSpecRow(specTableBody, 'Error', 'Could not load addons/anipm/manifest.json.', true);
           manifestCode.textContent = 'No manifests available.';
           return;
         }
