@@ -1,0 +1,13 @@
+{
+  "name": "aperture-addons",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Standalone declarative JSON addon manifests and schema server for Aperture.",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "build": "node scripts/validate-manifest.mjs",
+    "lint": "node scripts/validate-manifest.mjs"
+  }
+}

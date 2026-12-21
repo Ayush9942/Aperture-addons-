@@ -1,0 +1,75 @@
+{
+  "schemaVersion": "1.0",
+  "id": "pm.ani.official",
+  "name": "Ani.pm (Official Anime API)",
+  "version": "1.0.0",
+  "type": "REST_EMBED",
+  "description": "Zero-scraping addon using Ani.pm's official Partner REST API and sandboxed Embed Player SDK.",
+  "baseUrl": "https://ani.pm/api/partner/v1",
+  "capabilities": [
+    "search",
+    "catalog",
+    "details",
+    "episodes",
+    "lookup_mal",
+    "embed_player"
+  ],
+  "safetyParam": {
+    "query": "adult",
+    "safeValue": "0"
+  },
+  "auth": {
+    "required": false,
+    "type": "none"
+  },
+  "headers": {
+    "apiVersionHeader": "X-AniPM-API-Version"
+  },
+  "errorFormat": {
+    "envelope": "error",
+    "codeField": "code",
+    "messageField": "message"
+  },
+  "endpoints": {
+    "search": {
+      "method": "GET",
+      "path": "/titles",
+      "queryParams": {
+        "q": "{query}",
+        "limit": "{limit}"
+      }
+    },
+    "catalog": {
+      "method": "GET",
+      "path": "/titles",
+      "queryParams": {
+        "limit": "{limit}"
+      }
+    },
+    "details": {
+      "method": "GET",
+      "path": "/series/{id}"
+    },
+    "lookupMal": {
+      "method": "GET",
+      "path": "/lookup",
+      "queryParams": {
+        "mal": "{malIds}"
+      }
+    },
+    "embed": {
+      "sdkUrl": "https://ani.pm/embed/sdk/v1.js",
+      "constructor": "AniPM.Player",
+      "postMessageNamespace": "anipm.player",
+      "allowedNavigationOrigins": [
+        "https://ani.pm"
+      ],
+      "pageUrlTemplate": null,
+      "mediaCdnAllowlistVerified": false,
+      "notes": "Live verification of embed pageUrlTemplate, CDN origins, and SDK event/control payloads is required before enabling in-app WebView allowlist rules (ani.pm returned Cloudflare HTTP 403 from the build container)."
+    }
+  },
+  "sourceBadge": "Ani.pm",
+  "supportsDirectDownload": false,
+  "downloadDisabledReason": "Streaming via Ani.pm embed — offline download unavailable"
+}
