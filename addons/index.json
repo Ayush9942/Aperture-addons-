@@ -1,0 +1,29 @@
+{
+  "generatedAt": "2026-12-21",
+  "count": 1,
+  "addons": [
+    {
+      "slug": "anipm",
+      "id": "pm.ani.official",
+      "name": "Ani.pm (Official Anime API)",
+      "version": "1.0.0",
+      "description": "",
+      "type": "REST_EMBED",
+      "baseUrl": "https://ani.pm/api/partner/v1",
+      "capabilities": [
+        "search",
+        "detail",
+        "lookup",
+        "embed_playback"
+      ],
+      "safetyParam": {
+        "query": "adult",
+        "safeValue": "0"
+      },
+      "supportsDirectDownload": false,
+      "manifestPath": "addons/anipm/manifest.json",
+      "rawUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/anipm/manifest.json",
+      "bytes": 607
+    }
+  ]
+}

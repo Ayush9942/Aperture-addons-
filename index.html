@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Aperture Addons</title>
-  <meta name="description" content="Copy install URLs, inspect schemas, validate, and download declarative JSON addon manifests for Aperture on Android." />
+  <meta name="description" content="Browse, search, copy install URLs, validate, and download declarative JSON addon manifests for Aperture on Android." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -67,7 +67,7 @@
       position: sticky;
       top: 0;
       z-index: 20;
-      background: rgba(0, 0, 0, 0.88);
+      background: rgba(0, 0, 0, 0.9);
       backdrop-filter: blur(16px);
       border-bottom: 1px solid var(--border);
     }
@@ -127,7 +127,7 @@
       background: var(--surface-elevated);
       color: var(--text);
       font-family: var(--sans);
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: 600;
       text-decoration: none;
       white-space: nowrap;
@@ -136,13 +136,18 @@
       transition: background-color 160ms var(--ease), border-color 160ms var(--ease), color 160ms var(--ease), transform 120ms var(--ease);
     }
 
-    .btn:hover {
+    .btn:hover:not(:disabled) {
       border-color: #52525e;
       background: #18181d;
     }
 
-    .btn:active {
+    .btn:active:not(:disabled) {
       transform: scale(0.98);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
     }
 
     .btn:focus-visible {
@@ -156,14 +161,14 @@
       border-color: var(--accent);
     }
 
-    .btn-primary:hover {
+    .btn-primary:hover:not(:disabled) {
       background: #e4e4e7;
       border-color: #e4e4e7;
     }
 
     .btn-sm {
       min-height: 40px;
-      padding: 0 14px;
+      padding: 0 13px;
       font-size: 0.82rem;
     }
 
@@ -180,7 +185,7 @@
 
     /* Hero */
     .hero {
-      padding: 64px 0 40px;
+      padding: 60px 0 40px;
       border-bottom: 1px solid var(--border);
     }
 
@@ -191,7 +196,7 @@
       gap: 8px;
       font-size: 0.82rem;
       color: var(--muted);
-      margin-bottom: 16px;
+      margin-bottom: 14px;
       font-variant-numeric: tabular-nums;
     }
 
@@ -206,39 +211,13 @@
     }
 
     .hero-lead {
-      margin: 0 0 28px;
+      margin: 0 0 26px;
       font-size: 1.05rem;
       color: var(--text-secondary);
-      max-width: 62ch;
+      max-width: 64ch;
     }
 
-    .url-bar {
-      display: flex;
-      align-items: stretch;
-      gap: 10px;
-      max-width: 820px;
-      margin-bottom: 16px;
-    }
-
-    .url-input {
-      flex: 1;
-      min-width: 0;
-      min-height: 48px;
-      padding: 0 16px;
-      border-radius: 10px;
-      border: 1px solid var(--border-strong);
-      background: var(--surface);
-      color: var(--text);
-      font-family: var(--mono);
-      font-size: 0.82rem;
-    }
-
-    .url-input:focus-visible {
-      outline: 2px solid var(--accent);
-      outline-offset: 2px;
-    }
-
-    .action-row {
+    .hero-actions {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -269,10 +248,10 @@
     .section-head {
       display: flex;
       flex-wrap: wrap;
-      align-items: baseline;
+      align-items: flex-end;
       justify-content: space-between;
       gap: 16px;
-      margin-bottom: 28px;
+      margin-bottom: 24px;
     }
 
     .section-head h2 {
@@ -288,7 +267,45 @@
       font-size: 0.94rem;
     }
 
-    /* Addon selector tabs */
+    /* Catalog Toolbar */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .search-input {
+      flex: 1 1 280px;
+      max-width: 440px;
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 0.9rem;
+    }
+
+    .search-input::placeholder {
+      color: var(--muted);
+    }
+
+    .search-input:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .toolbar-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
     .tabs {
       display: inline-flex;
       gap: 4px;
@@ -299,14 +316,14 @@
     }
 
     .tab-btn {
-      min-height: 40px;
-      padding: 0 14px;
+      min-height: 36px;
+      padding: 0 12px;
       border: none;
       border-radius: 7px;
       background: transparent;
       color: var(--muted);
       font-family: var(--sans);
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
@@ -316,6 +333,89 @@
     .tab-btn.active {
       background: var(--surface-elevated);
       color: var(--text);
+    }
+
+    .count-label {
+      font-size: 0.84rem;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    /* Catalog Grid */
+    .catalog-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .addon-card {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding: 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      transition: border-color 160ms var(--ease);
+    }
+
+    .addon-card.is-selected {
+      border-color: #636372;
+    }
+
+    .addon-card-title {
+      margin: 0 0 4px;
+      font-size: 1.08rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .addon-card-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .addon-card-desc {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    .addon-card-caps {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .addon-card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: auto;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      padding: 36px 24px;
+      text-align: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+
+    .empty-state p {
+      margin: 0 0 16px;
+      color: var(--muted);
     }
 
     /* Split Explorer */
@@ -361,6 +461,31 @@
       gap: 8px;
     }
 
+    .url-bar {
+      display: flex;
+      align-items: stretch;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .url-input {
+      flex: 1;
+      min-width: 0;
+      min-height: 48px;
+      padding: 0 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 0.82rem;
+    }
+
+    .url-input:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
     .spec-table {
       width: 100%;
       border-collapse: collapse;
@@ -379,7 +504,7 @@
       padding: 12px 18px;
       text-align: left;
       vertical-align: top;
-      font-size: 0.87rem;
+      font-size: 0.86rem;
     }
 
     .spec-table th {
@@ -398,7 +523,7 @@
 
     .spec-table td.prose {
       font-family: var(--sans);
-      font-size: 0.87rem;
+      font-size: 0.86rem;
     }
 
     .code-view {
@@ -414,7 +539,7 @@
       overflow-y: auto;
     }
 
-    /* Install Steps */
+    /* Guide Steps */
     .steps-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -547,6 +672,7 @@
         display: none;
       }
 
+      .catalog-grid,
       .explorer-grid,
       .validator-layout,
       .steps-grid {
@@ -569,7 +695,8 @@
 
       .btn,
       .tab-btn,
-      .nav a {
+      .nav a,
+      .addon-card {
         transition: none;
       }
     }
@@ -580,13 +707,14 @@
     <div class="container topbar-inner">
       <a class="brand" href="#top">Aperture Addons</a>
       <nav class="nav" aria-label="Primary">
-        <a href="#manifest">Manifest</a>
+        <a href="#catalog">Catalog</a>
+        <a href="#explorer">Explorer</a>
         <a href="#install">Install Guide</a>
         <a href="#validator">Validator</a>
         <a href="./schemas/addon-manifest.schema.json" target="_blank" rel="noopener noreferrer">Schema</a>
       </nav>
       <div class="topbar-cta">
-        <button id="headerDownloadBtn" class="btn btn-primary btn-sm" type="button">Download JSON</button>
+        <button id="headerDownloadBtn" class="btn btn-primary btn-sm" type="button" disabled>Download JSON</button>
       </div>
     </div>
   </header>
@@ -594,19 +722,73 @@
   <main id="top">
     <section class="hero">
       <div class="container">
-        <div id="heroMeta" class="hero-meta">
+        <div class="hero-meta">
           <span>com.aperture.app</span>
+          <span aria-hidden="true">·</span>
+          <span id="heroAddonCount">Loading catalog…</span>
           <span aria-hidden="true">·</span>
           <span>Declarative JSON only</span>
           <span aria-hidden="true">·</span>
-          <span id="metaBytes">Loading size…</span>
-          <span aria-hidden="true">·</span>
           <span>HTTPS enforced</span>
         </div>
-        <h1>Official addons for Aperture on Android</h1>
+        <h1>Official addons for Aperture</h1>
         <p class="hero-lead">
-          Copy the raw GitHub manifest URL or download the JSON file in one click to install the Ani.pm official API addon inside Aperture.
+          Browse, search, validate, and install declarative JSON addons for Aperture on Android. Add new manifests under <code>addons/&lt;slug&gt;/manifest.json</code> and they appear here automatically.
         </p>
+
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#catalog">Browse Addons</a>
+          <a class="btn" href="#validator">Validate Manifest</a>
+          <a class="btn" href="./addons/index.json" target="_blank" rel="noopener noreferrer">Registry JSON</a>
+        </div>
+
+        <div id="actionFeedback" class="feedback" role="status" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section id="catalog" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>Addon Catalog</h2>
+            <p>One-click copy URL, copy JSON, or download any manifest directly for Android.</p>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <input
+            id="searchInput"
+            class="search-input"
+            type="search"
+            placeholder="Search by name, ID, host, or capability…"
+            aria-label="Search addons"
+          />
+          <div class="toolbar-right">
+            <div class="tabs" role="tablist" aria-label="Filter addons by type">
+              <button class="tab-btn active" type="button" data-type="ALL" role="tab" aria-selected="true">All</button>
+              <button class="tab-btn" type="button" data-type="REST_EMBED" role="tab" aria-selected="false">REST_EMBED</button>
+              <button class="tab-btn" type="button" data-type="REST_DIRECT" role="tab" aria-selected="false">REST_DIRECT</button>
+            </div>
+            <span id="resultCount" class="count-label">0 addons</span>
+          </div>
+        </div>
+
+        <div id="catalogGrid" class="catalog-grid">
+          <div class="empty-state">
+            <p>Loading addon manifests…</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="explorer" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>Manifest Explorer</h2>
+            <p>Inspect the selected addon’s install URL and exact fields matching Aperture’s <code>AddonModels.kt</code> contract.</p>
+          </div>
+        </div>
 
         <div class="url-bar">
           <input
@@ -614,30 +796,11 @@
             class="url-input"
             type="text"
             readonly
-            aria-label="Raw manifest install URL"
-            value="https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/anipm/manifest.json"
+            aria-label="Selected addon raw manifest install URL"
+            value=""
+            placeholder="Select an addon from the catalog above"
           />
-          <button id="copyUrlBtn" class="btn btn-primary" type="button">Copy Install URL</button>
-        </div>
-
-        <div class="action-row">
-          <button id="copyJsonBtn" class="btn" type="button">Copy Manifest JSON</button>
-          <button id="downloadJsonBtn" class="btn" type="button">Download manifest.json</button>
-          <a id="openRawLink" class="btn" href="./addons/anipm/manifest.json" target="_blank" rel="noopener noreferrer">Open Raw File</a>
-        </div>
-
-        <div id="actionFeedback" class="feedback" role="status" aria-live="polite"></div>
-      </div>
-    </section>
-
-    <section id="manifest" class="section">
-      <div class="container">
-        <div class="section-head">
-          <div>
-            <h2>Manifest Explorer</h2>
-            <p>Live contents matching Aperture’s <code>AddonModels.kt</code> contract.</p>
-          </div>
-          <div id="addonTabs" class="tabs" role="tablist" aria-label="Available addons"></div>
+          <button id="copyUrlBtn" class="btn btn-primary" type="button" disabled>Copy Install URL</button>
         </div>
 
         <div class="explorer-grid">
@@ -646,11 +809,11 @@
               <span class="panel-title">Addon Details</span>
               <span id="detailBadge" class="panel-sub">—</span>
             </div>
-            <table class="spec-table" aria-label="Addon manifest properties">
+            <table class="spec-table" aria-label="Selected addon manifest properties">
               <tbody id="specTableBody">
                 <tr>
                   <th>Status</th>
-                  <td class="prose">Loading manifest…</td>
+                  <td class="prose">Select an addon to inspect its details.</td>
                 </tr>
               </tbody>
             </table>
@@ -658,15 +821,14 @@
 
           <div class="panel">
             <div class="panel-head">
-              <div>
-                <div class="panel-title" id="codeFileName">addons/anipm/manifest.json</div>
-              </div>
+              <div class="panel-title" id="codeFileName">manifest.json</div>
               <div class="panel-actions">
-                <button id="panelCopyBtn" class="btn btn-sm" type="button">Copy</button>
-                <button id="panelDownloadBtn" class="btn btn-sm" type="button">Download</button>
+                <button id="panelCopyBtn" class="btn btn-sm" type="button" disabled>Copy JSON</button>
+                <button id="panelDownloadBtn" class="btn btn-sm" type="button" disabled>Download</button>
+                <a id="openRawLink" class="btn btn-sm" href="./addons/index.json" target="_blank" rel="noopener noreferrer">Raw</a>
               </div>
             </div>
-            <pre id="manifestCode" class="code-view">Loading…</pre>
+            <pre id="manifestCode" class="code-view">Select an addon from the catalog.</pre>
           </div>
         </div>
       </div>
@@ -676,23 +838,23 @@
       <div class="container">
         <div class="section-head">
           <div>
-            <h2>How to Install in Aperture</h2>
-            <p>Stored locally in Aperture’s dedicated <code>aperture_addons</code> DataStore without touching Room v4.</p>
+            <h2>Install or Contribute Addons</h2>
+            <p>Stored on-device in Aperture’s dedicated <code>aperture_addons</code> DataStore (Room stays at version 4).</p>
           </div>
         </div>
 
         <div class="steps-grid">
           <div class="step">
-            <h3>01. Copy the URL or download</h3>
-            <p>Tap <strong>Copy Install URL</strong> above for remote auto-updates from GitHub, or tap <strong>Download manifest.json</strong> to keep a local copy.</p>
+            <h3>01. Copy URL or download</h3>
+            <p>Tap <strong>Copy URL</strong> on any addon card for a GitHub raw install link, or tap <strong>Download</strong> to save <code>manifest.json</code> locally.</p>
           </div>
           <div class="step">
-            <h3>02. Open Settings in Aperture</h3>
-            <p>Go to <strong>Settings → Addons</strong> (shown above Playback Providers) on your Android device running <code>com.aperture.app</code>.</p>
+            <h3>02. Add inside Aperture</h3>
+            <p>Open <strong>Settings → Addons</strong> (above Playback Providers), paste the HTTPS raw URL, and tap Install.</p>
           </div>
           <div class="step">
-            <h3>03. Paste and verify</h3>
-            <p>Paste the HTTPS raw URL and install. Aperture validates size (<code>&lt;= 64 KB</code>), public HTTPS endpoints, and tracker blocking automatically.</p>
+            <h3>03. Publish a new addon</h3>
+            <p>Create <code>addons/&lt;slug&gt;/manifest.json</code>, run <code>npm run build</code> to validate and refresh <code>addons/index.json</code>, then push to GitHub.</p>
           </div>
         </div>
       </div>
@@ -703,7 +865,7 @@
         <div class="section-head">
           <div>
             <h2>Manifest Validator</h2>
-            <p>Check any custom JSON manifest against Aperture’s exact security and schema rules before hosting it.</p>
+            <p>Test any new addon JSON against Aperture’s exact contract before adding it to this catalog.</p>
           </div>
         </div>
 
@@ -721,9 +883,10 @@
             ></textarea>
             <div class="validator-toolbar">
               <button id="validateBtn" class="btn btn-primary btn-sm" type="button">Validate JSON</button>
-              <button id="loadCurrentBtn" class="btn btn-sm" type="button">Load Active Addon</button>
-              <button id="copyValidatedBtn" class="btn btn-sm" type="button">Copy Editor JSON</button>
-              <button id="downloadValidatedBtn" class="btn btn-sm" type="button">Download Editor JSON</button>
+              <button id="loadSelectedBtn" class="btn btn-sm" type="button" disabled>Load Selected</button>
+              <button id="loadSampleBtn" class="btn btn-sm" type="button">Load Template</button>
+              <button id="copyValidatedBtn" class="btn btn-sm" type="button">Copy JSON</button>
+              <button id="downloadValidatedBtn" class="btn btn-sm" type="button">Download JSON</button>
             </div>
           </div>
 
@@ -736,7 +899,7 @@
               <div class="result-summary ok">Ready to validate</div>
               <ul class="result-list">
                 <li>Checks <code>id</code>, <code>name</code>, <code>type</code>, <code>baseUrl</code>, and <code>endpoints</code>.</li>
-                <li>Blocks non-HTTPS URLs, private/CGNAT IPs, and tracker hosts.</li>
+                <li>Blocks HTTP, loopback/private/CGNAT IPs, and tracker hosts.</li>
                 <li>Rejects executable extensions such as <code>.dex</code>, <code>.jar</code>, and <code>.apk</code>.</li>
               </ul>
             </div>
@@ -750,7 +913,7 @@
     <div class="container footer-inner">
       <span>Aperture Addons · MIT License</span>
       <div class="footer-links">
-        <a href="./addons/anipm/manifest.json" target="_blank" rel="noopener noreferrer">Ani.pm Manifest</a>
+        <a href="./addons/index.json" target="_blank" rel="noopener noreferrer">Registry Index</a>
         <a href="./schemas/addon-manifest.schema.json" target="_blank" rel="noopener noreferrer">JSON Schema</a>
         <a href="https://github.com/Ayush9942/Aperture-addons-" target="_blank" rel="noopener noreferrer">GitHub Repository</a>
       </div>
@@ -760,6 +923,7 @@
   <script>
     (() => {
       const MAX_BYTES = 64 * 1024;
+      const RAW_BASE = 'https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main';
       const ALLOWED_TYPES = new Set(['REST_EMBED', 'REST_DIRECT']);
       const ALLOWED_TOP_LEVEL = new Set([
         'id',
@@ -796,28 +960,60 @@
       const TRACKER_LABELS = new Set(['ads', 'adserver', 'analytics', 'telemetry', 'track', 'tracking', 'pixel']);
       const HOSTNAME_RE = /^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/;
 
+      const SAMPLE_TEMPLATE = JSON.stringify(
+        {
+          id: 'com.example.addon',
+          name: 'Example Official API',
+          version: '1.0.0',
+          type: 'REST_EMBED',
+          baseUrl: 'https://api.example.com/v1',
+          capabilities: ['search', 'detail', 'embed_playback'],
+          safetyParam: {
+            query: 'adult',
+            safeValue: '0',
+          },
+          endpoints: {
+            searchPath: '/titles',
+            detailPath: '/series/{id}',
+            lookupPath: '/lookup',
+            embedSdkUrl: 'https://example.com/embed/sdk.js',
+            embedPageTemplate: '',
+          },
+          allowedEmbedHosts: ['example.com'],
+          supportsDirectDownload: false,
+        },
+        null,
+        2
+      );
+
       let addons = [];
-      let activeIndex = 0;
+      let selectedSlug = null;
+      let activeType = 'ALL';
+      let searchQuery = '';
+
+      const heroAddonCount = document.getElementById('heroAddonCount');
+      const actionFeedback = document.getElementById('actionFeedback');
+      const searchInput = document.getElementById('searchInput');
+      const resultCount = document.getElementById('resultCount');
+      const catalogGrid = document.getElementById('catalogGrid');
+      const typeTabButtons = Array.from(document.querySelectorAll('.tab-btn[data-type]'));
 
       const installUrlInput = document.getElementById('installUrlInput');
       const copyUrlBtn = document.getElementById('copyUrlBtn');
-      const copyJsonBtn = document.getElementById('copyJsonBtn');
-      const downloadJsonBtn = document.getElementById('downloadJsonBtn');
       const headerDownloadBtn = document.getElementById('headerDownloadBtn');
       const panelCopyBtn = document.getElementById('panelCopyBtn');
       const panelDownloadBtn = document.getElementById('panelDownloadBtn');
       const openRawLink = document.getElementById('openRawLink');
-      const actionFeedback = document.getElementById('actionFeedback');
-      const metaBytes = document.getElementById('metaBytes');
-      const addonTabs = document.getElementById('addonTabs');
       const detailBadge = document.getElementById('detailBadge');
       const specTableBody = document.getElementById('specTableBody');
       const codeFileName = document.getElementById('codeFileName');
       const manifestCode = document.getElementById('manifestCode');
+
       const validatorTextarea = document.getElementById('validatorTextarea');
       const validatorBytes = document.getElementById('validatorBytes');
       const validateBtn = document.getElementById('validateBtn');
-      const loadCurrentBtn = document.getElementById('loadCurrentBtn');
+      const loadSelectedBtn = document.getElementById('loadSelectedBtn');
+      const loadSampleBtn = document.getElementById('loadSampleBtn');
       const copyValidatedBtn = document.getElementById('copyValidatedBtn');
       const downloadValidatedBtn = document.getElementById('downloadValidatedBtn');
       const validationResult = document.getElementById('validationResult');
@@ -826,12 +1022,17 @@
         return new TextEncoder().encode(text).length;
       }
 
+      function pluralAddons(n) {
+        return `${n} addon${n === 1 ? '' : 's'}`;
+      }
+
       function showFeedback(message, type = 'ok') {
         actionFeedback.textContent = message;
         actionFeedback.className = `feedback ${type}`;
       }
 
       function flashButton(btn, label) {
+        if (!btn) return;
         const original = btn.dataset.originalLabel || btn.textContent;
         btn.dataset.originalLabel = original;
         btn.textContent = label;
@@ -880,8 +1081,31 @@
         setTimeout(() => URL.revokeObjectURL(url), 1000);
       }
 
-      function currentAddon() {
-        return addons[activeIndex] || null;
+      function getSelectedAddon() {
+        return addons.find((a) => a.slug === selectedSlug) || null;
+      }
+
+      function getFilteredAddons() {
+        const q = searchQuery.trim().toLowerCase();
+        return addons.filter((entry) => {
+          const m = entry.manifest || {};
+          if (activeType !== 'ALL' && m.type !== activeType) return false;
+          if (!q) return true;
+          const haystack = [
+            entry.slug,
+            m.id,
+            m.name,
+            m.description,
+            m.type,
+            m.baseUrl,
+            ...(Array.isArray(m.capabilities) ? m.capabilities : []),
+            ...(Array.isArray(m.allowedEmbedHosts) ? m.allowedEmbedHosts : []),
+          ]
+            .filter(Boolean)
+            .join(' ')
+            .toLowerCase();
+          return haystack.includes(q);
+        });
       }
 
       function addSpecRow(tbody, label, value, isProse = false) {
@@ -896,17 +1120,168 @@
         tbody.appendChild(tr);
       }
 
-      function renderActiveAddon() {
-        const entry = currentAddon();
-        if (!entry) return;
+      function renderCatalog() {
+        const filtered = getFilteredAddons();
+        resultCount.textContent = pluralAddons(filtered.length);
+        catalogGrid.textContent = '';
+
+        if (filtered.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'empty-state';
+          const msg = document.createElement('p');
+          msg.textContent =
+            addons.length === 0
+              ? 'No addon manifests found in addons/index.json yet.'
+              : 'No addons match your current search or type filter.';
+          empty.appendChild(msg);
+
+          if (addons.length > 0) {
+            const resetBtn = document.createElement('button');
+            resetBtn.type = 'button';
+            resetBtn.className = 'btn btn-sm';
+            resetBtn.textContent = 'Clear filters';
+            resetBtn.addEventListener('click', () => {
+              searchQuery = '';
+              searchInput.value = '';
+              activeType = 'ALL';
+              updateTypeTabs();
+              renderCatalog();
+            });
+            empty.appendChild(resetBtn);
+          }
+
+          catalogGrid.appendChild(empty);
+          return;
+        }
+
+        filtered.forEach((entry) => {
+          const m = entry.manifest || {};
+          const bytes = entry.bytes ?? byteLength(entry.rawJson || '');
+          const card = document.createElement('article');
+          card.className = `addon-card${entry.slug === selectedSlug ? ' is-selected' : ''}`;
+
+          const top = document.createElement('div');
+          const title = document.createElement('h3');
+          title.className = 'addon-card-title';
+          title.textContent = m.name || m.id || entry.slug;
+          top.appendChild(title);
+
+          const meta = document.createElement('div');
+          meta.className = 'addon-card-meta';
+          meta.textContent = [
+            m.id || entry.slug,
+            `v${m.version || '1.0.0'}`,
+            m.type || 'REST_EMBED',
+            `${bytes} B`,
+          ].join(' · ');
+          top.appendChild(meta);
+          card.appendChild(top);
+
+          if (m.description) {
+            const desc = document.createElement('p');
+            desc.className = 'addon-card-desc';
+            desc.textContent = m.description;
+            card.appendChild(desc);
+          }
+
+          const caps = document.createElement('p');
+          caps.className = 'addon-card-caps';
+          const capList = Array.isArray(m.capabilities) && m.capabilities.length
+            ? m.capabilities.join(' · ')
+            : 'No capabilities listed';
+          const safetyText = m.safetyParam
+            ? `Safe param: ${m.safetyParam.query}=${m.safetyParam.safeValue}`
+            : 'No safety param';
+          caps.textContent = `${capList} · ${safetyText}`;
+          card.appendChild(caps);
+
+          const actions = document.createElement('div');
+          actions.className = 'addon-card-actions';
+
+          const copyUrlCardBtn = document.createElement('button');
+          copyUrlCardBtn.type = 'button';
+          copyUrlCardBtn.className = 'btn btn-primary btn-sm';
+          copyUrlCardBtn.textContent = 'Copy URL';
+          copyUrlCardBtn.addEventListener('click', async () => {
+            const ok = await copyText(entry.rawUrl);
+            if (ok) {
+              flashButton(copyUrlCardBtn, 'Copied');
+              showFeedback(`Copied install URL for ${m.name || entry.slug}.`, 'ok');
+            } else {
+              showFeedback('Clipboard unavailable. Select Inspect to copy manually.', 'err');
+            }
+          });
+
+          const copyJsonCardBtn = document.createElement('button');
+          copyJsonCardBtn.type = 'button';
+          copyJsonCardBtn.className = 'btn btn-sm';
+          copyJsonCardBtn.textContent = 'Copy JSON';
+          copyJsonCardBtn.addEventListener('click', async () => {
+            const ok = await copyText(entry.rawJson);
+            if (ok) {
+              flashButton(copyJsonCardBtn, 'Copied');
+              showFeedback(`Copied JSON for ${m.name || entry.slug}.`, 'ok');
+            } else {
+              showFeedback('Clipboard unavailable. Open raw file to copy manually.', 'err');
+            }
+          });
+
+          const dlBtn = document.createElement('button');
+          dlBtn.type = 'button';
+          dlBtn.className = 'btn btn-sm';
+          dlBtn.textContent = 'Download';
+          dlBtn.addEventListener('click', () => {
+            downloadTextFile(`${entry.slug}-manifest.json`, entry.rawJson);
+            flashButton(dlBtn, 'Downloaded');
+            showFeedback(`Downloaded ${entry.slug}-manifest.json.`, 'ok');
+          });
+
+          const inspectBtn = document.createElement('button');
+          inspectBtn.type = 'button';
+          inspectBtn.className = 'btn btn-sm';
+          inspectBtn.textContent = 'Inspect';
+          inspectBtn.addEventListener('click', () => {
+            selectedSlug = entry.slug;
+            renderCatalog();
+            renderExplorer();
+            document.getElementById('explorer').scrollIntoView({ behavior: 'smooth' });
+          });
+
+          actions.appendChild(copyUrlCardBtn);
+          actions.appendChild(copyJsonCardBtn);
+          actions.appendChild(dlBtn);
+          actions.appendChild(inspectBtn);
+          card.appendChild(actions);
+
+          catalogGrid.appendChild(card);
+        });
+      }
+
+      function renderExplorer() {
+        const entry = getSelectedAddon();
+        const enabled = Boolean(entry);
+        copyUrlBtn.disabled = !enabled;
+        headerDownloadBtn.disabled = !enabled;
+        panelCopyBtn.disabled = !enabled;
+        panelDownloadBtn.disabled = !enabled;
+        loadSelectedBtn.disabled = !enabled;
+
+        if (!entry) {
+          installUrlInput.value = '';
+          detailBadge.textContent = '—';
+          codeFileName.textContent = 'manifest.json';
+          manifestCode.textContent = 'No addon selected.';
+          specTableBody.textContent = '';
+          addSpecRow(specTableBody, 'Status', 'Select an addon from the catalog.', true);
+          return;
+        }
 
         const m = entry.manifest || {};
         const pretty = entry.rawJson || JSON.stringify(m, null, 2);
-        const bytes = byteLength(pretty);
+        const bytes = entry.bytes ?? byteLength(pretty);
 
         installUrlInput.value = entry.rawUrl;
         openRawLink.href = `./${entry.relativePath}`;
-        metaBytes.textContent = `${bytes} bytes`;
         detailBadge.textContent = `${m.type || 'REST_EMBED'} · ${bytes} B`;
         codeFileName.textContent = entry.relativePath;
         manifestCode.textContent = pretty;
@@ -946,26 +1321,13 @@
           m.supportsDirectDownload ? 'Supported' : 'Disabled (embed only)',
           true
         );
-
-        Array.from(addonTabs.querySelectorAll('.tab-btn')).forEach((btn, idx) => {
-          btn.classList.toggle('active', idx === activeIndex);
-          btn.setAttribute('aria-selected', idx === activeIndex ? 'true' : 'false');
-        });
       }
 
-      function renderTabs() {
-        addonTabs.textContent = '';
-        addons.forEach((entry, idx) => {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.role = 'tab';
-          btn.className = 'tab-btn';
-          btn.textContent = entry.manifest?.name || entry.slug;
-          btn.addEventListener('click', () => {
-            activeIndex = idx;
-            renderActiveAddon();
-          });
-          addonTabs.appendChild(btn);
+      function updateTypeTabs() {
+        typeTabButtons.forEach((btn) => {
+          const isActive = btn.dataset.type === activeType;
+          btn.classList.toggle('active', isActive);
+          btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
         });
       }
 
@@ -1112,7 +1474,7 @@
           }
         } else {
           const items = [
-            'Ready to host on GitHub raw or download for Aperture.',
+            'Ready to add under addons/<slug>/manifest.json.',
             'Public HTTPS endpoints and host allowlist passed.',
             'Size is within the 64 KB manifest cap.',
           ];
@@ -1125,55 +1487,67 @@
         validationResult.appendChild(list);
       }
 
-      async function handleCopyUrl() {
-        const entry = currentAddon();
-        const url = entry ? entry.rawUrl : installUrlInput.value;
-        const ok = await copyText(url);
+      searchInput.addEventListener('input', () => {
+        searchQuery = searchInput.value;
+        renderCatalog();
+      });
+
+      typeTabButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeType = btn.dataset.type;
+          updateTypeTabs();
+          renderCatalog();
+        });
+      });
+
+      copyUrlBtn.addEventListener('click', async () => {
+        const entry = getSelectedAddon();
+        if (!entry) return;
+        const ok = await copyText(entry.rawUrl);
         if (ok) {
           flashButton(copyUrlBtn, 'Copied URL');
-          showFeedback('Install URL copied. Paste it in Aperture → Settings → Addons.', 'ok');
+          showFeedback(`Install URL copied for ${entry.manifest?.name || entry.slug}.`, 'ok');
         } else {
-          showFeedback('Could not access clipboard. Select the URL field and copy manually.', 'err');
+          showFeedback('Clipboard unavailable. Select the URL field and copy manually.', 'err');
         }
-      }
+      });
 
-      async function handleCopyJson(triggerBtn) {
-        const entry = currentAddon();
+      panelCopyBtn.addEventListener('click', async () => {
+        const entry = getSelectedAddon();
         if (!entry) return;
         const ok = await copyText(entry.rawJson);
         if (ok) {
-          flashButton(triggerBtn, 'Copied JSON');
+          flashButton(panelCopyBtn, 'Copied');
           showFeedback('Manifest JSON copied to clipboard.', 'ok');
         } else {
-          showFeedback('Could not access clipboard. Open raw file to copy manually.', 'err');
+          showFeedback('Clipboard unavailable. Open raw file to copy manually.', 'err');
         }
-      }
+      });
 
-      function handleDownload(triggerBtn) {
-        const entry = currentAddon();
+      function downloadSelected(btn) {
+        const entry = getSelectedAddon();
         if (!entry) return;
-        downloadTextFile('manifest.json', entry.rawJson);
-        flashButton(triggerBtn, 'Downloaded');
-        showFeedback('Downloaded manifest.json.', 'ok');
+        downloadTextFile(`${entry.slug}-manifest.json`, entry.rawJson);
+        flashButton(btn, 'Downloaded');
+        showFeedback(`Downloaded ${entry.slug}-manifest.json.`, 'ok');
       }
 
-      copyUrlBtn.addEventListener('click', handleCopyUrl);
-      copyJsonBtn.addEventListener('click', () => handleCopyJson(copyJsonBtn));
-      panelCopyBtn.addEventListener('click', () => handleCopyJson(panelCopyBtn));
-      downloadJsonBtn.addEventListener('click', () => handleDownload(downloadJsonBtn));
-      headerDownloadBtn.addEventListener('click', () => handleDownload(headerDownloadBtn));
-      panelDownloadBtn.addEventListener('click', () => handleDownload(panelDownloadBtn));
+      panelDownloadBtn.addEventListener('click', () => downloadSelected(panelDownloadBtn));
+      headerDownloadBtn.addEventListener('click', () => downloadSelected(headerDownloadBtn));
 
       validatorTextarea.addEventListener('input', () => {
         validatorBytes.textContent = `${byteLength(validatorTextarea.value)} bytes`;
       });
-
       validateBtn.addEventListener('click', () => validateManifestText(validatorTextarea.value));
-      loadCurrentBtn.addEventListener('click', () => {
-        const entry = currentAddon();
+      loadSelectedBtn.addEventListener('click', () => {
+        const entry = getSelectedAddon();
         if (!entry) return;
         validatorTextarea.value = entry.rawJson;
         validateManifestText(entry.rawJson);
+      });
+      loadSampleBtn.addEventListener('click', () => {
+        validatorTextarea.value = SAMPLE_TEMPLATE;
+        validateManifestText(SAMPLE_TEMPLATE);
       });
       copyValidatedBtn.addEventListener('click', async () => {
         const ok = await copyText(validatorTextarea.value);
@@ -1184,22 +1558,28 @@
         flashButton(downloadValidatedBtn, 'Downloaded');
       });
 
-      async function loadStaticFallback() {
-        const relativePath = 'addons/anipm/manifest.json';
-        const res = await fetch(`./${relativePath}`, { cache: 'no-store' });
+      async function loadFromRegistry() {
+        const res = await fetch('./addons/index.json', { cache: 'no-store' });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const rawJson = await res.text();
-        const manifest = JSON.parse(rawJson);
-        return [
-          {
-            slug: 'anipm',
-            relativePath,
-            rawUrl: `https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/${relativePath}`,
-            bytes: byteLength(rawJson),
-            rawJson,
-            manifest,
-          },
-        ];
+        const registry = await res.json();
+        const items = Array.isArray(registry.addons) ? registry.addons : [];
+        const loaded = await Promise.all(
+          items.map(async (item) => {
+            const manifestPath = item.manifestPath || `addons/${item.slug}/manifest.json`;
+            const manifestRes = await fetch(`./${manifestPath}`, { cache: 'no-store' });
+            if (!manifestRes.ok) return null;
+            const rawJson = await manifestRes.text();
+            return {
+              slug: item.slug,
+              relativePath: manifestPath,
+              rawUrl: item.rawUrl || `${RAW_BASE}/${manifestPath}`,
+              bytes: byteLength(rawJson),
+              rawJson,
+              manifest: JSON.parse(rawJson),
+            };
+          })
+        );
+        return loaded.filter(Boolean);
       }
 
       async function init() {
@@ -1209,23 +1589,24 @@
           addons = await response.json();
         } catch {
           try {
-            addons = await loadStaticFallback();
+            addons = await loadFromRegistry();
           } catch {
             addons = [];
           }
         }
 
-        if (addons.length === 0) {
-          specTableBody.textContent = '';
-          addSpecRow(specTableBody, 'Error', 'Could not load addons/anipm/manifest.json.', true);
-          manifestCode.textContent = 'No manifests available.';
-          return;
+        heroAddonCount.textContent = pluralAddons(addons.length);
+        if (addons.length > 0) {
+          selectedSlug = addons[0].slug;
+          validatorTextarea.value = addons[0].rawJson;
+          validateManifestText(addons[0].rawJson);
+        } else {
+          validatorTextarea.value = SAMPLE_TEMPLATE;
+          validateManifestText(SAMPLE_TEMPLATE);
         }
 
-        renderTabs();
-        renderActiveAddon();
-        validatorTextarea.value = addons[0].rawJson;
-        validateManifestText(addons[0].rawJson);
+        renderCatalog();
+        renderExplorer();
       }
 
       init();
