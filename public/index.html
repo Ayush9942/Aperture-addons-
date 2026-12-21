@@ -1,0 +1,1213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aperture Addons</title>
+  <meta name="description" content="Copy install URLs, inspect schemas, validate, and download declarative JSON addon manifests for Aperture on Android." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #000000;
+      --surface: #0b0b0d;
+      --surface-elevated: #111115;
+      --border: #232329;
+      --border-strong: #34343d;
+      --text: #f5f5f7;
+      --text-secondary: #c4c4cc;
+      --muted: #8f8f9b;
+      --accent: #ffffff;
+      --accent-ink: #000000;
+      --ok: #22c55e;
+      --ok-bg: rgba(34, 197, 94, 0.12);
+      --err: #ef4444;
+      --err-bg: rgba(239, 68, 68, 0.12);
+      --radius: 12px;
+      --sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 15px;
+      line-height: 1.6;
+      letter-spacing: 0.005em;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: inherit;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Top Bar Contract: 3 zones, single row */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(0, 0, 0, 0.88);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 32px;
+      height: 68px;
+    }
+
+    .brand {
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      text-decoration: none;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .nav a {
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--muted);
+      text-decoration: none;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: color 160ms var(--ease);
+    }
+
+    .nav a:hover,
+    .nav a:focus-visible {
+      color: var(--text);
+    }
+
+    .topbar-cta {
+      flex-shrink: 0;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 48px;
+      padding: 0 18px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-elevated);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-decoration: none;
+      white-space: nowrap;
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: background-color 160ms var(--ease), border-color 160ms var(--ease), color 160ms var(--ease), transform 120ms var(--ease);
+    }
+
+    .btn:hover {
+      border-color: #52525e;
+      background: #18181d;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+    }
+
+    .btn-primary:hover {
+      background: #e4e4e7;
+      border-color: #e4e4e7;
+    }
+
+    .btn-sm {
+      min-height: 40px;
+      padding: 0 14px;
+      font-size: 0.82rem;
+    }
+
+    .btn.is-done {
+      border-color: var(--ok);
+      color: var(--ok);
+    }
+
+    .btn-primary.is-done {
+      background: var(--ok);
+      border-color: var(--ok);
+      color: #052e16;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 64px 0 40px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 16px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hero h1 {
+      margin: 0 0 14px;
+      font-size: clamp(2rem, 4.2vw, 3.25rem);
+      font-weight: 700;
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+      max-width: 18ch;
+      text-wrap: balance;
+    }
+
+    .hero-lead {
+      margin: 0 0 28px;
+      font-size: 1.05rem;
+      color: var(--text-secondary);
+      max-width: 62ch;
+    }
+
+    .url-bar {
+      display: flex;
+      align-items: stretch;
+      gap: 10px;
+      max-width: 820px;
+      margin-bottom: 16px;
+    }
+
+    .url-input {
+      flex: 1;
+      min-width: 0;
+      min-height: 48px;
+      padding: 0 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 0.82rem;
+    }
+
+    .url-input:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .feedback {
+      margin-top: 12px;
+      min-height: 22px;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    .feedback.ok {
+      color: var(--ok);
+    }
+
+    .feedback.err {
+      color: var(--err);
+    }
+
+    /* Sections */
+    .section {
+      padding: 52px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .section-head p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+
+    /* Addon selector tabs */
+    .tabs {
+      display: inline-flex;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      min-height: 40px;
+      padding: 0 14px;
+      border: none;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--sans);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 160ms var(--ease), color 160ms var(--ease);
+    }
+
+    .tab-btn.active {
+      background: var(--surface-elevated);
+      color: var(--text);
+    }
+
+    /* Split Explorer */
+    .explorer-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .panel-title {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .panel-sub {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .panel-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .spec-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .spec-table tr {
+      border-bottom: 1px solid var(--border);
+    }
+
+    .spec-table tr:last-child {
+      border-bottom: none;
+    }
+
+    .spec-table th,
+    .spec-table td {
+      padding: 12px 18px;
+      text-align: left;
+      vertical-align: top;
+      font-size: 0.87rem;
+    }
+
+    .spec-table th {
+      width: 38%;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .spec-table td {
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      word-break: break-word;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .spec-table td.prose {
+      font-family: var(--sans);
+      font-size: 0.87rem;
+    }
+
+    .code-view {
+      margin: 0;
+      padding: 18px;
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      line-height: 1.65;
+      color: #e4e4e7;
+      overflow-x: auto;
+      white-space: pre;
+      max-height: 460px;
+      overflow-y: auto;
+    }
+
+    /* Install Steps */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 24px;
+    }
+
+    .step {
+      padding-top: 18px;
+      border-top: 1px solid var(--border-strong);
+    }
+
+    .step h3 {
+      margin: 0 0 8px;
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    .step p {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+    }
+
+    .step code {
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      color: var(--text);
+    }
+
+    /* Validator */
+    .validator-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    .validator-input {
+      display: block;
+      width: 100%;
+      min-height: 290px;
+      padding: 16px 18px;
+      border: none;
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      line-height: 1.6;
+      resize: vertical;
+    }
+
+    .validator-input:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: -2px;
+    }
+
+    .validator-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 14px 18px;
+      border-top: 1px solid var(--border);
+    }
+
+    .result-body {
+      padding: 18px;
+    }
+
+    .result-summary {
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
+    .result-summary.ok {
+      background: var(--ok-bg);
+      color: var(--ok);
+    }
+
+    .result-summary.err {
+      background: var(--err-bg);
+      color: var(--err);
+    }
+
+    .result-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+    }
+
+    .result-list li {
+      margin-bottom: 6px;
+    }
+
+    /* Footer */
+    footer {
+      padding: 36px 0 48px;
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+
+    .footer-links a {
+      text-decoration: none;
+      transition: color 160ms var(--ease);
+    }
+
+    .footer-links a:hover {
+      color: var(--text);
+    }
+
+    @media (max-width: 900px) {
+      .nav {
+        display: none;
+      }
+
+      .explorer-grid,
+      .validator-layout,
+      .steps-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .url-bar {
+        flex-direction: column;
+      }
+
+      .hero {
+        padding: 44px 0 32px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      .btn,
+      .tab-btn,
+      .nav a {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="#top">Aperture Addons</a>
+      <nav class="nav" aria-label="Primary">
+        <a href="#manifest">Manifest</a>
+        <a href="#install">Install Guide</a>
+        <a href="#validator">Validator</a>
+        <a href="/schemas/addon-manifest.schema.json" target="_blank" rel="noopener noreferrer">Schema</a>
+      </nav>
+      <div class="topbar-cta">
+        <button id="headerDownloadBtn" class="btn btn-primary btn-sm" type="button">Download JSON</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="container">
+        <div id="heroMeta" class="hero-meta">
+          <span>com.aperture.app</span>
+          <span aria-hidden="true">·</span>
+          <span>Declarative JSON only</span>
+          <span aria-hidden="true">·</span>
+          <span id="metaBytes">Loading size…</span>
+          <span aria-hidden="true">·</span>
+          <span>HTTPS enforced</span>
+        </div>
+        <h1>Official addons for Aperture on Android</h1>
+        <p class="hero-lead">
+          Copy the raw GitHub manifest URL or download the JSON file in one click to install the Ani.pm official API addon inside Aperture.
+        </p>
+
+        <div class="url-bar">
+          <input
+            id="installUrlInput"
+            class="url-input"
+            type="text"
+            readonly
+            aria-label="Raw manifest install URL"
+            value="https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/anipm/manifest.json"
+          />
+          <button id="copyUrlBtn" class="btn btn-primary" type="button">Copy Install URL</button>
+        </div>
+
+        <div class="action-row">
+          <button id="copyJsonBtn" class="btn" type="button">Copy Manifest JSON</button>
+          <button id="downloadJsonBtn" class="btn" type="button">Download manifest.json</button>
+          <a id="openRawLink" class="btn" href="/addons/anipm/manifest.json" target="_blank" rel="noopener noreferrer">Open Raw File</a>
+        </div>
+
+        <div id="actionFeedback" class="feedback" role="status" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section id="manifest" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>Manifest Explorer</h2>
+            <p>Live contents matching Aperture’s <code>AddonModels.kt</code> contract.</p>
+          </div>
+          <div id="addonTabs" class="tabs" role="tablist" aria-label="Available addons"></div>
+        </div>
+
+        <div class="explorer-grid">
+          <div class="panel">
+            <div class="panel-head">
+              <span class="panel-title">Addon Details</span>
+              <span id="detailBadge" class="panel-sub">—</span>
+            </div>
+            <table class="spec-table" aria-label="Addon manifest properties">
+              <tbody id="specTableBody">
+                <tr>
+                  <th>Status</th>
+                  <td class="prose">Loading manifest…</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <div class="panel-title" id="codeFileName">addons/anipm/manifest.json</div>
+              </div>
+              <div class="panel-actions">
+                <button id="panelCopyBtn" class="btn btn-sm" type="button">Copy</button>
+                <button id="panelDownloadBtn" class="btn btn-sm" type="button">Download</button>
+              </div>
+            </div>
+            <pre id="manifestCode" class="code-view">Loading…</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="install" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>How to Install in Aperture</h2>
+            <p>Stored locally in Aperture’s dedicated <code>aperture_addons</code> DataStore without touching Room v4.</p>
+          </div>
+        </div>
+
+        <div class="steps-grid">
+          <div class="step">
+            <h3>01. Copy the URL or download</h3>
+            <p>Tap <strong>Copy Install URL</strong> above for remote auto-updates from GitHub, or tap <strong>Download manifest.json</strong> to keep a local copy.</p>
+          </div>
+          <div class="step">
+            <h3>02. Open Settings in Aperture</h3>
+            <p>Go to <strong>Settings → Addons</strong> (shown above Playback Providers) on your Android device running <code>com.aperture.app</code>.</p>
+          </div>
+          <div class="step">
+            <h3>03. Paste and verify</h3>
+            <p>Paste the HTTPS raw URL and install. Aperture validates size (<code>&lt;= 64 KB</code>), public HTTPS endpoints, and tracker blocking automatically.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="validator" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>Manifest Validator</h2>
+            <p>Check any custom JSON manifest against Aperture’s exact security and schema rules before hosting it.</p>
+          </div>
+        </div>
+
+        <div class="validator-layout">
+          <div class="panel">
+            <div class="panel-head">
+              <span class="panel-title">JSON Input</span>
+              <span id="validatorBytes" class="panel-sub">0 bytes</span>
+            </div>
+            <textarea
+              id="validatorTextarea"
+              class="validator-input"
+              spellcheck="false"
+              aria-label="Manifest JSON to validate"
+            ></textarea>
+            <div class="validator-toolbar">
+              <button id="validateBtn" class="btn btn-primary btn-sm" type="button">Validate JSON</button>
+              <button id="loadCurrentBtn" class="btn btn-sm" type="button">Load Active Addon</button>
+              <button id="copyValidatedBtn" class="btn btn-sm" type="button">Copy Editor JSON</button>
+              <button id="downloadValidatedBtn" class="btn btn-sm" type="button">Download Editor JSON</button>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <span class="panel-title">Validation Result</span>
+              <span class="panel-sub">Max 64 KB</span>
+            </div>
+            <div id="validationResult" class="result-body">
+              <div class="result-summary ok">Ready to validate</div>
+              <ul class="result-list">
+                <li>Checks <code>id</code>, <code>name</code>, <code>type</code>, <code>baseUrl</code>, and <code>endpoints</code>.</li>
+                <li>Blocks non-HTTPS URLs, private/CGNAT IPs, and tracker hosts.</li>
+                <li>Rejects executable extensions such as <code>.dex</code>, <code>.jar</code>, and <code>.apk</code>.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <span>Aperture Addons · MIT License</span>
+      <div class="footer-links">
+        <a href="/addons/anipm/manifest.json" target="_blank" rel="noopener noreferrer">Ani.pm Manifest</a>
+        <a href="/schemas/addon-manifest.schema.json" target="_blank" rel="noopener noreferrer">JSON Schema</a>
+        <a href="https://github.com/Ayush9942/Aperture-addons-" target="_blank" rel="noopener noreferrer">GitHub Repository</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      const MAX_BYTES = 64 * 1024;
+      const ALLOWED_TYPES = new Set(['REST_EMBED', 'REST_DIRECT']);
+      const ALLOWED_TOP_LEVEL = new Set([
+        'id',
+        'name',
+        'version',
+        'description',
+        'type',
+        'baseUrl',
+        'capabilities',
+        'safetyParam',
+        'endpoints',
+        'allowedEmbedHosts',
+        'supportsDirectDownload',
+      ]);
+      const ALLOWED_ENDPOINTS = new Set([
+        'searchPath',
+        'detailPath',
+        'lookupPath',
+        'embedSdkUrl',
+        'embedPageTemplate',
+      ]);
+      const FORBIDDEN_EXTENSIONS = /\.(dex|jar|apk|so|exe|dll|sh|bat)$/i;
+      const TRACKER_SUFFIXES = [
+        'doubleclick.net',
+        'googlesyndication.com',
+        'googleadservices.com',
+        'google-analytics.com',
+        'googletagmanager.com',
+        'facebook.net',
+        'popads.net',
+        'propellerads.com',
+        'adsterra.com',
+      ];
+      const TRACKER_LABELS = new Set(['ads', 'adserver', 'analytics', 'telemetry', 'track', 'tracking', 'pixel']);
+      const HOSTNAME_RE = /^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/;
+
+      let addons = [];
+      let activeIndex = 0;
+
+      const installUrlInput = document.getElementById('installUrlInput');
+      const copyUrlBtn = document.getElementById('copyUrlBtn');
+      const copyJsonBtn = document.getElementById('copyJsonBtn');
+      const downloadJsonBtn = document.getElementById('downloadJsonBtn');
+      const headerDownloadBtn = document.getElementById('headerDownloadBtn');
+      const panelCopyBtn = document.getElementById('panelCopyBtn');
+      const panelDownloadBtn = document.getElementById('panelDownloadBtn');
+      const openRawLink = document.getElementById('openRawLink');
+      const actionFeedback = document.getElementById('actionFeedback');
+      const metaBytes = document.getElementById('metaBytes');
+      const addonTabs = document.getElementById('addonTabs');
+      const detailBadge = document.getElementById('detailBadge');
+      const specTableBody = document.getElementById('specTableBody');
+      const codeFileName = document.getElementById('codeFileName');
+      const manifestCode = document.getElementById('manifestCode');
+      const validatorTextarea = document.getElementById('validatorTextarea');
+      const validatorBytes = document.getElementById('validatorBytes');
+      const validateBtn = document.getElementById('validateBtn');
+      const loadCurrentBtn = document.getElementById('loadCurrentBtn');
+      const copyValidatedBtn = document.getElementById('copyValidatedBtn');
+      const downloadValidatedBtn = document.getElementById('downloadValidatedBtn');
+      const validationResult = document.getElementById('validationResult');
+
+      function byteLength(text) {
+        return new TextEncoder().encode(text).length;
+      }
+
+      function showFeedback(message, type = 'ok') {
+        actionFeedback.textContent = message;
+        actionFeedback.className = `feedback ${type}`;
+      }
+
+      function flashButton(btn, label) {
+        const original = btn.dataset.originalLabel || btn.textContent;
+        btn.dataset.originalLabel = original;
+        btn.textContent = label;
+        btn.classList.add('is-done');
+        clearTimeout(btn._resetTimer);
+        btn._resetTimer = setTimeout(() => {
+          btn.textContent = original;
+          btn.classList.remove('is-done');
+        }, 1800);
+      }
+
+      async function copyText(text) {
+        if (navigator.clipboard && window.isSecureContext) {
+          try {
+            await navigator.clipboard.writeText(text);
+            return true;
+          } catch {
+            // Fall through to execCommand fallback
+          }
+        }
+        try {
+          const area = document.createElement('textarea');
+          area.value = text;
+          area.setAttribute('readonly', '');
+          area.style.position = 'fixed';
+          area.style.left = '-9999px';
+          document.body.appendChild(area);
+          area.select();
+          const ok = document.execCommand('copy');
+          document.body.removeChild(area);
+          return ok;
+        } catch {
+          return false;
+        }
+      }
+
+      function downloadTextFile(filename, content) {
+        const blob = new Blob([content], { type: 'application/json;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      function currentAddon() {
+        return addons[activeIndex] || null;
+      }
+
+      function addSpecRow(tbody, label, value, isProse = false) {
+        const tr = document.createElement('tr');
+        const th = document.createElement('th');
+        th.textContent = label;
+        const td = document.createElement('td');
+        td.textContent = value;
+        if (isProse) td.className = 'prose';
+        tr.appendChild(th);
+        tr.appendChild(td);
+        tbody.appendChild(tr);
+      }
+
+      function renderActiveAddon() {
+        const entry = currentAddon();
+        if (!entry) return;
+
+        const m = entry.manifest || {};
+        const pretty = entry.rawJson || JSON.stringify(m, null, 2);
+        const bytes = byteLength(pretty);
+
+        installUrlInput.value = entry.rawUrl;
+        openRawLink.href = `/${entry.relativePath}`;
+        metaBytes.textContent = `${bytes} bytes`;
+        detailBadge.textContent = `${m.type || 'REST_EMBED'} · ${bytes} B`;
+        codeFileName.textContent = entry.relativePath;
+        manifestCode.textContent = pretty;
+
+        specTableBody.textContent = '';
+        addSpecRow(specTableBody, 'Name', m.name || '—', true);
+        addSpecRow(specTableBody, 'ID', m.id || '—');
+        addSpecRow(specTableBody, 'Version', m.version || '1.0.0');
+        addSpecRow(specTableBody, 'Type', m.type || '—');
+        addSpecRow(specTableBody, 'Base URL', m.baseUrl || '—');
+        addSpecRow(
+          specTableBody,
+          'Capabilities',
+          Array.isArray(m.capabilities) && m.capabilities.length ? m.capabilities.join(' · ') : 'None',
+          true
+        );
+        addSpecRow(
+          specTableBody,
+          'Safety parameter',
+          m.safetyParam ? `${m.safetyParam.query}=${m.safetyParam.safeValue}` : 'None'
+        );
+        addSpecRow(specTableBody, 'Search path', m.endpoints?.searchPath || '—');
+        addSpecRow(specTableBody, 'Detail path', m.endpoints?.detailPath || '—');
+        addSpecRow(specTableBody, 'Lookup path', m.endpoints?.lookupPath || '—');
+        addSpecRow(specTableBody, 'Embed SDK URL', m.endpoints?.embedSdkUrl || 'Not set');
+        addSpecRow(specTableBody, 'Embed page template', m.endpoints?.embedPageTemplate || 'Not set');
+        addSpecRow(
+          specTableBody,
+          'Allowed embed hosts',
+          Array.isArray(m.allowedEmbedHosts) && m.allowedEmbedHosts.length
+            ? m.allowedEmbedHosts.join(', ')
+            : 'None'
+        );
+        addSpecRow(
+          specTableBody,
+          'Direct downloads',
+          m.supportsDirectDownload ? 'Supported' : 'Disabled (embed only)',
+          true
+        );
+
+        Array.from(addonTabs.querySelectorAll('.tab-btn')).forEach((btn, idx) => {
+          btn.classList.toggle('active', idx === activeIndex);
+          btn.setAttribute('aria-selected', idx === activeIndex ? 'true' : 'false');
+        });
+      }
+
+      function renderTabs() {
+        addonTabs.textContent = '';
+        addons.forEach((entry, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.role = 'tab';
+          btn.className = 'tab-btn';
+          btn.textContent = entry.manifest?.name || entry.slug;
+          btn.addEventListener('click', () => {
+            activeIndex = idx;
+            renderActiveAddon();
+          });
+          addonTabs.appendChild(btn);
+        });
+      }
+
+      function isDisallowedHost(hostname) {
+        const host = hostname.toLowerCase();
+        if (host === 'localhost' || host.endsWith('.localhost') || host === '::1' || host === '[::1]') return true;
+        if (/^(127|10|0)\./.test(host)) return true;
+        if (/^(192\.168|169\.254)\./.test(host)) return true;
+        const m172 = /^172\.(\d{1,3})\./.exec(host);
+        if (m172 && Number(m172[1]) >= 16 && Number(m172[1]) <= 31) return true;
+        const m100 = /^100\.(\d{1,3})\./.exec(host);
+        if (m100 && Number(m100[1]) >= 64 && Number(m100[1]) <= 127) return true;
+        if (/^(fc|fd|fe80:)/i.test(host.replace(/^\[|\]$/g, ''))) return true;
+        return false;
+      }
+
+      function isTrackerHost(hostname) {
+        const host = hostname.toLowerCase();
+        if (TRACKER_SUFFIXES.some((s) => host === s || host.endsWith(`.${s}`))) return true;
+        return host.split('.').some((label) => TRACKER_LABELS.has(label));
+      }
+
+      function checkHttpsUrl(label, value, errors) {
+        if (typeof value !== 'string') {
+          errors.push(`${label} must be a string.`);
+          return;
+        }
+        let parsed;
+        try {
+          parsed = new URL(value);
+        } catch {
+          errors.push(`${label} is not a valid URL.`);
+          return;
+        }
+        if (parsed.protocol !== 'https:') errors.push(`${label} must use https://.`);
+        if (isDisallowedHost(parsed.hostname)) errors.push(`${label} blocks loopback/private/CGNAT hosts (${parsed.hostname}).`);
+        if (isTrackerHost(parsed.hostname)) errors.push(`${label} targets a blocked tracker host (${parsed.hostname}).`);
+        if (FORBIDDEN_EXTENSIONS.test(parsed.pathname)) errors.push(`${label} references a forbidden executable file.`);
+      }
+
+      function validateManifestText(text) {
+        const bytes = byteLength(text);
+        validatorBytes.textContent = `${bytes} bytes`;
+        const errors = [];
+
+        if (bytes > MAX_BYTES) {
+          errors.push(`Manifest exceeds 64 KB limit (${bytes} bytes).`);
+        }
+
+        let data;
+        try {
+          data = JSON.parse(text);
+        } catch (err) {
+          errors.push(`Invalid JSON syntax: ${err.message}`);
+        }
+
+        if (data && typeof data === 'object' && !Array.isArray(data)) {
+          for (const key of Object.keys(data)) {
+            if (!ALLOWED_TOP_LEVEL.has(key)) errors.push(`Unexpected top-level field: ${key}`);
+          }
+          if (typeof data.id !== 'string' || !/^[A-Za-z0-9._-]{3,80}$/.test(data.id)) {
+            errors.push('id must be 3–80 characters (letters, digits, ".", "_", or "-").');
+          }
+          if (typeof data.name !== 'string' || data.name.trim().length < 1 || data.name.length > 80) {
+            errors.push('name must be 1–80 characters.');
+          }
+          if (data.version !== undefined && (typeof data.version !== 'string' || !data.version.trim() || data.version.length > 40)) {
+            errors.push('version must be 1–40 characters.');
+          }
+          if (data.description !== undefined && (typeof data.description !== 'string' || data.description.length > 240)) {
+            errors.push('description must be at most 240 characters.');
+          }
+          if (!ALLOWED_TYPES.has(data.type)) {
+            errors.push('type must be REST_EMBED or REST_DIRECT.');
+          }
+          checkHttpsUrl('baseUrl', data.baseUrl, errors);
+
+          if (data.safetyParam !== undefined && data.safetyParam !== null) {
+            if (
+              typeof data.safetyParam !== 'object' ||
+              typeof data.safetyParam.query !== 'string' ||
+              !data.safetyParam.query.trim() ||
+              typeof data.safetyParam.safeValue !== 'string' ||
+              !data.safetyParam.safeValue.trim()
+            ) {
+              errors.push('safetyParam must include non-empty query and safeValue strings.');
+            }
+          }
+
+          if (!data.endpoints || typeof data.endpoints !== 'object' || Array.isArray(data.endpoints)) {
+            errors.push('endpoints object is required.');
+          } else {
+            for (const key of Object.keys(data.endpoints)) {
+              if (!ALLOWED_ENDPOINTS.has(key)) errors.push(`Unexpected endpoints field: ${key}`);
+            }
+            for (const key of ['searchPath', 'detailPath', 'lookupPath']) {
+              const val = data.endpoints[key];
+              if (val !== undefined && (typeof val !== 'string' || (val !== '' && !val.startsWith('/')))) {
+                errors.push(`endpoints.${key} must start with "/" when set.`);
+              }
+            }
+            for (const key of ['embedSdkUrl', 'embedPageTemplate']) {
+              const val = data.endpoints[key];
+              if (val !== undefined && val !== null && val !== '') {
+                checkHttpsUrl(`endpoints.${key}`, val, errors);
+              }
+            }
+          }
+
+          if (data.allowedEmbedHosts !== undefined) {
+            if (!Array.isArray(data.allowedEmbedHosts)) {
+              errors.push('allowedEmbedHosts must be an array of hostnames.');
+            } else {
+              for (const host of data.allowedEmbedHosts) {
+                if (typeof host !== 'string' || !HOSTNAME_RE.test(host)) {
+                  errors.push(`Invalid embed hostname (use bare lowercase domain): ${host}`);
+                } else if (isDisallowedHost(host)) {
+                  errors.push(`Embed host blocks private/CGNAT addresses: ${host}`);
+                } else if (isTrackerHost(host)) {
+                  errors.push(`Embed host targets a blocked tracker domain: ${host}`);
+                }
+              }
+            }
+          }
+        } else if (data !== undefined) {
+          errors.push('Root JSON value must be an object.');
+        }
+
+        validationResult.textContent = '';
+        const summary = document.createElement('div');
+        summary.className = `result-summary ${errors.length ? 'err' : 'ok'}`;
+        summary.textContent = errors.length
+          ? `${errors.length} issue${errors.length === 1 ? '' : 's'} found`
+          : `Valid manifest (${bytes} bytes)`;
+        validationResult.appendChild(summary);
+
+        const list = document.createElement('ul');
+        list.className = 'result-list';
+        if (errors.length) {
+          for (const err of errors) {
+            const li = document.createElement('li');
+            li.textContent = err;
+            list.appendChild(li);
+          }
+        } else {
+          const items = [
+            'Ready to host on GitHub raw or download for Aperture.',
+            'Public HTTPS endpoints and host allowlist passed.',
+            'Size is within the 64 KB manifest cap.',
+          ];
+          for (const textItem of items) {
+            const li = document.createElement('li');
+            li.textContent = textItem;
+            list.appendChild(li);
+          }
+        }
+        validationResult.appendChild(list);
+      }
+
+      async function handleCopyUrl() {
+        const entry = currentAddon();
+        const url = entry ? entry.rawUrl : installUrlInput.value;
+        const ok = await copyText(url);
+        if (ok) {
+          flashButton(copyUrlBtn, 'Copied URL');
+          showFeedback('Install URL copied. Paste it in Aperture → Settings → Addons.', 'ok');
+        } else {
+          showFeedback('Could not access clipboard. Select the URL field and copy manually.', 'err');
+        }
+      }
+
+      async function handleCopyJson(triggerBtn) {
+        const entry = currentAddon();
+        if (!entry) return;
+        const ok = await copyText(entry.rawJson);
+        if (ok) {
+          flashButton(triggerBtn, 'Copied JSON');
+          showFeedback('Manifest JSON copied to clipboard.', 'ok');
+        } else {
+          showFeedback('Could not access clipboard. Open raw file to copy manually.', 'err');
+        }
+      }
+
+      function handleDownload(triggerBtn) {
+        const entry = currentAddon();
+        if (!entry) return;
+        downloadTextFile('manifest.json', entry.rawJson);
+        flashButton(triggerBtn, 'Downloaded');
+        showFeedback('Downloaded manifest.json.', 'ok');
+      }
+
+      copyUrlBtn.addEventListener('click', handleCopyUrl);
+      copyJsonBtn.addEventListener('click', () => handleCopyJson(copyJsonBtn));
+      panelCopyBtn.addEventListener('click', () => handleCopyJson(panelCopyBtn));
+      downloadJsonBtn.addEventListener('click', () => handleDownload(downloadJsonBtn));
+      headerDownloadBtn.addEventListener('click', () => handleDownload(headerDownloadBtn));
+      panelDownloadBtn.addEventListener('click', () => handleDownload(panelDownloadBtn));
+
+      validatorTextarea.addEventListener('input', () => {
+        validatorBytes.textContent = `${byteLength(validatorTextarea.value)} bytes`;
+      });
+
+      validateBtn.addEventListener('click', () => validateManifestText(validatorTextarea.value));
+      loadCurrentBtn.addEventListener('click', () => {
+        const entry = currentAddon();
+        if (!entry) return;
+        validatorTextarea.value = entry.rawJson;
+        validateManifestText(entry.rawJson);
+      });
+      copyValidatedBtn.addEventListener('click', async () => {
+        const ok = await copyText(validatorTextarea.value);
+        if (ok) flashButton(copyValidatedBtn, 'Copied');
+      });
+      downloadValidatedBtn.addEventListener('click', () => {
+        downloadTextFile('manifest.json', validatorTextarea.value);
+        flashButton(downloadValidatedBtn, 'Downloaded');
+      });
+
+      async function init() {
+        try {
+          const response = await fetch('/api/addons', { cache: 'no-store' });
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          addons = await response.json();
+        } catch {
+          addons = [];
+        }
+
+        if (addons.length === 0) {
+          specTableBody.textContent = '';
+          addSpecRow(specTableBody, 'Error', 'Could not load addon manifests from /api/addons.', true);
+          manifestCode.textContent = 'No manifests available.';
+          return;
+        }
+
+        renderTabs();
+        renderActiveAddon();
+        validatorTextarea.value = addons[0].rawJson;
+        validateManifestText(addons[0].rawJson);
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>

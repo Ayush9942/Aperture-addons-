@@ -3,33 +3,25 @@ import path from 'node:path';
 
 const MAX_MANIFEST_BYTES = 64 * 1024;
 const ALLOWED_TYPES = new Set(['REST_EMBED', 'REST_DIRECT']);
-const ALLOWED_CAPABILITIES = new Set([
-  'search',
-  'catalog',
-  'details',
-  'episodes',
-  'lookup_mal',
-  'embed_player',
-  'direct_stream',
-  'subtitles',
-]);
 const ALLOWED_TOP_LEVEL = new Set([
-  'schemaVersion',
   'id',
   'name',
   'version',
-  'type',
   'description',
+  'type',
   'baseUrl',
   'capabilities',
   'safetyParam',
-  'auth',
-  'headers',
-  'errorFormat',
   'endpoints',
-  'sourceBadge',
+  'allowedEmbedHosts',
   'supportsDirectDownload',
-  'downloadDisabledReason',
+]);
+const ALLOWED_ENDPOINTS = new Set([
+  'searchPath',
+  'detailPath',
+  'lookupPath',
+  'embedSdkUrl',
+  'embedPageTemplate',
 ]);
 const FORBIDDEN_EXTENSIONS = /\.(dex|jar|apk|so|exe|dll|sh|bat)$/i;
 const TRACKER_HOST_SUFFIXES = [
@@ -43,23 +35,38 @@ const TRACKER_HOST_SUFFIXES = [
   'propellerads.com',
   'adsterra.com',
 ];
+const TRACKER_LABELS = new Set(['ads', 'adserver', 'analytics', 'telemetry', 'track', 'tracking', 'pixel']);
+const HOSTNAME_RE = /^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/;
 
-function isPrivateOrLoopbackHost(hostname) {
+function isDisallowedHost(hostname) {
   const host = hostname.toLowerCase();
-  if (host === 'localhost' || host.endsWith('.localhost') || host === '::1') return true;
+  if (host === 'localhost' || host.endsWith('.localhost') || host === '::1' || host === '[::1]') return true;
   if (/^127\./.test(host)) return true;
   if (/^10\./.test(host)) return true;
   if (/^192\.168\./.test(host)) return true;
   if (/^169\.254\./.test(host)) return true;
+  if (/^0\./.test(host)) return true;
   const match172 = /^172\.(\d{1,3})\./.exec(host);
   if (match172) {
     const second = Number(match172[1]);
     if (second >= 16 && second <= 31) return true;
   }
+  const match100 = /^100\.(\d{1,3})\./.exec(host);
+  if (match100) {
+    const second = Number(match100[1]);
+    if (second >= 64 && second <= 127) return true;
+  }
+  if (/^(fc|fd|fe80:)/i.test(host.replace(/^\[|\]$/g, ''))) return true;
   return false;
 }
 
-function validateHttpsUrl(label, value, errors, requireOriginOnly = false) {
+function isTrackerHost(hostname) {
+  const host = hostname.toLowerCase();
+  if (TRACKER_HOST_SUFFIXES.some((s) => host === s || host.endsWith(`.${s}`))) return true;
+  return host.split('.').some((label) => TRACKER_LABELS.has(label));
+}
+
+function validateHttpsUrl(label, value, errors) {
   if (typeof value !== 'string') {
     errors.push(`${label} must be a string`);
     return;
@@ -74,17 +81,27 @@ function validateHttpsUrl(label, value, errors, requireOriginOnly = false) {
   if (parsed.protocol !== 'https:') {
     errors.push(`${label} must use https:// (got ${parsed.protocol})`);
   }
-  if (isPrivateOrLoopbackHost(parsed.hostname)) {
-    errors.push(`${label} must not target loopback or private hosts: ${parsed.hostname}`);
+  if (isDisallowedHost(parsed.hostname)) {
+    errors.push(`${label} must not target loopback, private, link-local, or CGNAT hosts: ${parsed.hostname}`);
   }
-  if (TRACKER_HOST_SUFFIXES.some((s) => parsed.hostname === s || parsed.hostname.endsWith(`.${s}`))) {
+  if (isTrackerHost(parsed.hostname)) {
     errors.push(`${label} targets a blocked tracker host: ${parsed.hostname}`);
   }
   if (FORBIDDEN_EXTENSIONS.test(parsed.pathname)) {
     errors.push(`${label} references a forbidden executable extension: ${parsed.pathname}`);
   }
-  if (requireOriginOnly && (parsed.pathname !== '/' || parsed.search || parsed.hash)) {
-    errors.push(`${label} must be an origin only (no path, query, or fragment): ${value}`);
+}
+
+function validateBareEmbedHost(label, value, errors) {
+  if (typeof value !== 'string' || !HOSTNAME_RE.test(value)) {
+    errors.push(`${label} must be a lowercase bare hostname (no scheme/path): ${value}`);
+    return;
+  }
+  if (isDisallowedHost(value)) {
+    errors.push(`${label} must not target loopback, private, link-local, or CGNAT hosts: ${value}`);
+  }
+  if (isTrackerHost(value)) {
+    errors.push(`${label} targets a blocked tracker host: ${value}`);
   }
 }
 
@@ -124,75 +141,86 @@ for (const file of manifests) {
     for (const key of Object.keys(data)) {
       if (!ALLOWED_TOP_LEVEL.has(key)) errors.push(`Unexpected top-level field: ${key}`);
     }
-    if (data.schemaVersion !== '1.0') errors.push('schemaVersion must be "1.0"');
-    if (typeof data.id !== 'string' || !/^[a-z0-9]+(\.[a-z0-9-]+)+$/.test(data.id)) {
-      errors.push('id must be lowercase reverse-DNS (e.g., pm.ani.official)');
+    if (typeof data.id !== 'string' || !/^[A-Za-z0-9._-]{3,80}$/.test(data.id)) {
+      errors.push('id must be 3-80 chars containing letters, digits, ".", "_", or "-"');
     }
-    if (typeof data.name !== 'string' || data.name.trim().length === 0) {
-      errors.push('name must be a non-empty string');
+    if (typeof data.name !== 'string' || data.name.trim().length < 1 || data.name.length > 80) {
+      errors.push('name must be 1-80 characters');
     }
-    if (typeof data.version !== 'string' || !/^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/.test(data.version)) {
-      errors.push('version must follow semver (X.Y.Z)');
+    if (data.version !== undefined && (typeof data.version !== 'string' || data.version.trim().length === 0 || data.version.length > 40)) {
+      errors.push('version must be 1-40 characters');
+    }
+    if (data.description !== undefined && (typeof data.description !== 'string' || data.description.length > 240)) {
+      errors.push('description must be at most 240 characters');
     }
     if (!ALLOWED_TYPES.has(data.type)) {
       errors.push(`type must be one of: ${[...ALLOWED_TYPES].join(', ')}`);
     }
     validateHttpsUrl('baseUrl', data.baseUrl, errors);
 
-    if (!Array.isArray(data.capabilities) || data.capabilities.length === 0) {
-      errors.push('capabilities must be a non-empty array');
-    } else {
-      const seen = new Set();
-      for (const cap of data.capabilities) {
-        if (!ALLOWED_CAPABILITIES.has(cap)) errors.push(`Unknown capability: ${cap}`);
-        if (seen.has(cap)) errors.push(`Duplicate capability: ${cap}`);
-        seen.add(cap);
+    if (data.capabilities !== undefined) {
+      if (!Array.isArray(data.capabilities)) {
+        errors.push('capabilities must be an array of strings');
+      } else {
+        const seen = new Set();
+        for (const cap of data.capabilities) {
+          if (typeof cap !== 'string' || cap.trim().length === 0) {
+            errors.push('capabilities entries must be non-empty strings');
+          } else if (seen.has(cap)) {
+            errors.push(`Duplicate capability: ${cap}`);
+          } else {
+            seen.add(cap);
+          }
+        }
       }
     }
 
-    if (
-      !data.safetyParam ||
-      typeof data.safetyParam.query !== 'string' ||
-      !data.safetyParam.query.trim() ||
-      typeof data.safetyParam.safeValue !== 'string' ||
-      !data.safetyParam.safeValue.trim()
-    ) {
-      errors.push('safetyParam must define non-empty query and safeValue strings');
+    if (data.safetyParam !== undefined && data.safetyParam !== null) {
+      if (
+        typeof data.safetyParam !== 'object' ||
+        typeof data.safetyParam.query !== 'string' ||
+        !data.safetyParam.query.trim() ||
+        typeof data.safetyParam.safeValue !== 'string' ||
+        !data.safetyParam.safeValue.trim()
+      ) {
+        errors.push('safetyParam must define non-empty query and safeValue strings');
+      }
     }
 
-    if (typeof data.supportsDirectDownload !== 'boolean') {
+    if (data.supportsDirectDownload !== undefined && typeof data.supportsDirectDownload !== 'boolean') {
       errors.push('supportsDirectDownload must be a boolean');
     }
 
     const endpoints = data.endpoints;
-    if (!endpoints || typeof endpoints !== 'object') {
+    if (!endpoints || typeof endpoints !== 'object' || Array.isArray(endpoints)) {
       errors.push('endpoints object is required');
     } else {
-      for (const key of ['search', 'catalog', 'details', 'lookupMal']) {
-        const ep = endpoints[key];
-        if (!ep) {
-          if (key === 'search' || key === 'details') errors.push(`endpoints.${key} is required`);
-          continue;
-        }
-        if (ep.method !== 'GET') errors.push(`endpoints.${key}.method must be "GET"`);
-        if (typeof ep.path !== 'string' || !ep.path.startsWith('/')) {
-          errors.push(`endpoints.${key}.path must start with "/"`);
+      for (const key of Object.keys(endpoints)) {
+        if (!ALLOWED_ENDPOINTS.has(key)) errors.push(`Unexpected endpoints field: ${key}`);
+      }
+      for (const key of ['searchPath', 'detailPath', 'lookupPath']) {
+        const value = endpoints[key];
+        if (value !== undefined && (typeof value !== 'string' || (value !== '' && !value.startsWith('/')))) {
+          errors.push(`endpoints.${key} must start with "/" when provided`);
         }
       }
-      if (endpoints.embed) {
-        validateHttpsUrl('endpoints.embed.sdkUrl', endpoints.embed.sdkUrl, errors);
-        if (typeof endpoints.embed.postMessageNamespace !== 'string' || !endpoints.embed.postMessageNamespace.trim()) {
-          errors.push('endpoints.embed.postMessageNamespace must be non-empty');
+      for (const key of ['embedSdkUrl', 'embedPageTemplate']) {
+        const value = endpoints[key];
+        if (value !== undefined && value !== null && value !== '') {
+          validateHttpsUrl(`endpoints.${key}`, value, errors);
         }
-        if (!Array.isArray(endpoints.embed.allowedNavigationOrigins) || endpoints.embed.allowedNavigationOrigins.length === 0) {
-          errors.push('endpoints.embed.allowedNavigationOrigins must be a non-empty array');
-        } else {
-          for (const origin of endpoints.embed.allowedNavigationOrigins) {
-            validateHttpsUrl('endpoints.embed.allowedNavigationOrigins[]', origin, errors, true);
-          }
-        }
-        if (endpoints.embed.pageUrlTemplate !== null && endpoints.embed.pageUrlTemplate !== undefined) {
-          validateHttpsUrl('endpoints.embed.pageUrlTemplate', endpoints.embed.pageUrlTemplate, errors);
+      }
+    }
+
+    if (data.allowedEmbedHosts !== undefined) {
+      if (!Array.isArray(data.allowedEmbedHosts)) {
+        errors.push('allowedEmbedHosts must be an array of hostnames');
+      } else {
+        const seen = new Set();
+        for (const host of data.allowedEmbedHosts) {
+          validateBareEmbedHost('allowedEmbedHosts[]', host, errors);
+          if (seen.has(host)) errors.push(`Duplicate host in allowedEmbedHosts: ${host}`);
+          seen.add(host);
         }
       }
     }

@@ -2,47 +2,42 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/Ayush9942/Aperture-addons-/schemas/addon-manifest.schema.json",
   "title": "Aperture Declarative Addon Manifest",
-  "description": "Strict schema for pure declarative JSON addons loaded by Aperture. Dynamic code loading (.dex, .jar, APK, remote scripts) is forbidden.",
+  "description": "Strict schema matching Aperture's data/addon/AddonModels.kt contract. Declarative JSON only — dynamic code loading is forbidden.",
   "type": "object",
   "additionalProperties": false,
   "required": [
-    "schemaVersion",
     "id",
     "name",
-    "version",
     "type",
     "baseUrl",
-    "capabilities",
-    "safetyParam",
-    "endpoints",
-    "supportsDirectDownload"
+    "endpoints"
   ],
   "properties": {
-    "schemaVersion": {
-      "type": "string",
-      "const": "1.0"
-    },
     "id": {
       "type": "string",
-      "pattern": "^[a-z0-9]+(\\.[a-z0-9-]+)+$",
-      "maxLength": 128
+      "minLength": 3,
+      "maxLength": 80,
+      "pattern": "^[A-Za-z0-9._-]{3,80}$"
     },
     "name": {
       "type": "string",
       "minLength": 1,
-      "maxLength": 120
+      "maxLength": 80
     },
     "version": {
       "type": "string",
-      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(-[0-9A-Za-z.-]+)?$"
+      "minLength": 1,
+      "maxLength": 40,
+      "default": "1.0.0"
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 240,
+      "default": ""
     },
     "type": {
       "type": "string",
       "enum": ["REST_EMBED", "REST_DIRECT"]
-    },
-    "description": {
-      "type": "string",
-      "maxLength": 500
     },
     "baseUrl": {
       "type": "string",
@@ -51,24 +46,15 @@
     },
     "capabilities": {
       "type": "array",
-      "minItems": 1,
       "uniqueItems": true,
       "items": {
         "type": "string",
-        "enum": [
-          "search",
-          "catalog",
-          "details",
-          "episodes",
-          "lookup_mal",
-          "embed_player",
-          "direct_stream",
-          "subtitles"
-        ]
+        "minLength": 1,
+        "maxLength": 64
       }
     },
     "safetyParam": {
-      "type": "object",
+      "type": ["object", "null"],
       "additionalProperties": false,
       "required": ["query", "safeValue"],
       "properties": {
@@ -84,127 +70,43 @@
         }
       }
     },
-    "auth": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["required", "type"],
-      "properties": {
-        "required": {
-          "type": "boolean"
-        },
-        "type": {
-          "type": "string",
-          "enum": ["none", "api_key_header", "bearer"]
-        }
-      }
-    },
-    "headers": {
-      "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "apiVersionHeader": {
-          "type": "string",
-          "maxLength": 128
-        }
-      }
-    },
-    "errorFormat": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["envelope", "codeField", "messageField"],
-      "properties": {
-        "envelope": { "type": "string", "minLength": 1 },
-        "codeField": { "type": "string", "minLength": 1 },
-        "messageField": { "type": "string", "minLength": 1 }
-      }
-    },
     "endpoints": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["search", "details"],
       "properties": {
-        "search": { "$ref": "#/$defs/restEndpoint" },
-        "catalog": { "$ref": "#/$defs/restEndpoint" },
-        "details": { "$ref": "#/$defs/restEndpoint" },
-        "lookupMal": { "$ref": "#/$defs/restEndpoint" },
-        "embed": { "$ref": "#/$defs/embedEndpoint" }
+        "searchPath": {
+          "type": "string",
+          "pattern": "^(/.*)?$"
+        },
+        "detailPath": {
+          "type": "string",
+          "pattern": "^(/.*)?$"
+        },
+        "lookupPath": {
+          "type": "string",
+          "pattern": "^(/.*)?$"
+        },
+        "embedSdkUrl": {
+          "type": ["string", "null"],
+          "pattern": "^(https://[^\\s]+)?$"
+        },
+        "embedPageTemplate": {
+          "type": ["string", "null"],
+          "pattern": "^(https://[^\\s]+)?$"
+        }
       }
     },
-    "sourceBadge": {
-      "type": "string",
-      "minLength": 1,
-      "maxLength": 32
+    "allowedEmbedHosts": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$"
+      }
     },
     "supportsDirectDownload": {
-      "type": "boolean"
-    },
-    "downloadDisabledReason": {
-      "type": "string",
-      "maxLength": 200
-    }
-  },
-  "$defs": {
-    "restEndpoint": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["method", "path"],
-      "properties": {
-        "method": {
-          "type": "string",
-          "enum": ["GET"]
-        },
-        "path": {
-          "type": "string",
-          "pattern": "^/[^\\s]*$"
-        },
-        "queryParams": {
-          "type": "object",
-          "additionalProperties": {
-            "type": "string"
-          }
-        }
-      }
-    },
-    "embedEndpoint": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["sdkUrl", "constructor", "postMessageNamespace", "allowedNavigationOrigins"],
-      "properties": {
-        "sdkUrl": {
-          "type": "string",
-          "format": "uri",
-          "pattern": "^https://[^\\s]+$"
-        },
-        "constructor": {
-          "type": "string",
-          "minLength": 1
-        },
-        "postMessageNamespace": {
-          "type": "string",
-          "minLength": 1
-        },
-        "allowedNavigationOrigins": {
-          "type": "array",
-          "minItems": 1,
-          "uniqueItems": true,
-          "items": {
-            "type": "string",
-            "format": "uri",
-            "pattern": "^https://[^\\s/]+$"
-          }
-        },
-        "pageUrlTemplate": {
-          "type": ["string", "null"],
-          "pattern": "^https://[^\\s]+$"
-        },
-        "mediaCdnAllowlistVerified": {
-          "type": "boolean"
-        },
-        "notes": {
-          "type": "string",
-          "maxLength": 1000
-        }
-      }
+      "type": "boolean",
+      "default": false
     }
   }
 }

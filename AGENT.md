@@ -1,54 +1,52 @@
 # AGENT.md — Aperture Declarative Addon Contract
 
-This repository (`Ayush9942/Aperture-addons-`) hosts **standalone, declarative JSON addon manifests** for the Android app **Aperture** (`com.aperture.app`). The main Android app source lives in a separate repository.
+This repository (`Ayush9942/Aperture-addons-`) hosts **standalone, declarative JSON addon manifests** for **Aperture** (`com.aperture.app`). The main Android app source lives in a separate repository; never commit addon manifests inside the main Aperture repo.
 
-## Non-Negotiable Rules
+## Aperture App Storage & Existing Architecture
 
-1. **Zero Arbitrary Code Execution**: Addons are pure declarative JSON manifests only. Never include, reference, or load `.dex`, `.jar`, `.apk`, `.so`, or arbitrary remote code execution hooks.
-2. **Zero Scraping / Official APIs Only**: Do not scrape HTML, extract hidden stream URLs, or bypass embed protections or bot challenges. Use only official documented REST APIs and Embed SDKs.
-3. **Manifest Limits & Validation**:
-   - File size must be `<= 64 KB` (`65536` bytes).
-   - All URLs (`baseUrl`, `sdkUrl`, `pageUrlTemplate`, `allowedNavigationOrigins`, and the manifest install URL itself) must use `https://`.
-   - Reject loopback, private, and link-local hosts (`localhost`, `127.0.0.1`, `169.254.169.254`, `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`).
-   - Run manifest URLs and all runtime requests through `TrackerBlocker` / `TrackerBlockInterceptor`.
-   - Do not modify `signingConfigs`, `debug.keystore`, `.github/workflows/build.yml`, or `InstallationTracker` in the Android app.
-4. **Content Safety Enforcement**:
-   - Every addon manifest must declare `safetyParam` (e.g., `{ "query": "adult", "safeValue": "0" }`).
-   - Whenever Aperture's `prefs.allowNsfwContent` is `false`, `RestEmbedAddonProvider` must unconditionally inject that query parameter on catalog, search, details, and lookup requests.
-5. **Embed Player WebView Sandbox (`EmbedPlayerView`)**:
-   - `allowFileAccess = false`
-   - `allowContentAccess = false`
-   - `javaScriptCanOpenWindowsAutomatically = false`
-   - `setSupportMultipleWindows(false)`
-   - Enforce an explicit origin allowlist in both `shouldOverrideUrlLoading` and `shouldInterceptRequest`, and pass every URL through `TrackerBlocker.isBlockedUrl(...)`.
-   - Scope any JavaScript / `postMessage` bridge strictly to the manifest's `postMessageNamespace` (for Ani.pm: `ns: "anipm.player"`).
-   - Disable offline downloads when `supportsDirectDownload` is `false`.
-   - Leave ExoPlayer untouched for direct-stream providers.
-6. **Do Not Guess Live Schemas**:
-   - Always inspect real API JSON responses and SDK source/docs before defining Kotlin DTOs or bridge control payloads in the Android app.
-   - All endpoint schemas follow `schemas/addon-manifest.schema.json`.
-   - Run `node scripts/validate-manifest.mjs` after adding or editing any manifest under `addons/`.
+- **Storage**: Dedicated DataStore `"aperture_addons"` (`stringPreferencesKey("installed_addons_json")`). Room stays at **version 4** (`aperture.db`) — do NOT add a v4→v5 migration.
+- **Core App Files** (already present in Aperture):
+  - `data/addon/AddonModels.kt`, `AddonRepository.kt`, `RestEmbedAddonClient.kt`
+  - `EmbedPlayerScreen.kt` on route `embed_player` (via `PlaybackSessionHolder.currentEmbedPayload`)
+  - `AddonsSection.kt` in Settings above Playback Providers
+  - R8 keep rules for `com.aperture.app.data.addon.**` (`android.enableR8.fullMode=true`)
+- **Still pending in Aperture**: Wiring `SearchViewModel` and `DetailsScreen` to auto-surface addon catalog items.
 
-## Required Manifest Fields (`schemaVersion: "1.0"`)
+## Manifest Schema (Exact Match to `AddonModels.kt`)
+
+All manifests must pass `schemas/addon-manifest.schema.json` and `node scripts/validate-manifest.mjs`:
 
 | Field | Rule |
 |---|---|
-| `id` | Reverse-DNS lowercase identifier (e.g. `pm.ani.official`) |
-| `name` | Human-readable display name |
-| `version` | Semantic version (`X.Y.Z`) |
-| `type` | `REST_EMBED` or `REST_DIRECT` |
-| `baseUrl` | HTTPS base URL (no trailing whitespace) |
-| `capabilities` | Non-empty unique array (`search`, `catalog`, `details`, `episodes`, `lookup_mal`, `embed_player`, `direct_stream`, `subtitles`) |
-| `safetyParam` | `{ "query": "<param>", "safeValue": "<value>" }` |
-| `endpoints` | Read-only `GET` templates (`search`, `details`, optional `catalog`/`lookupMal`) + optional `embed` block |
-| `supportsDirectDownload` | Boolean (`false` for embed-only providers) |
+| `id` | 3–80 chars: letters, digits, `.`, `_`, `-` |
+| `name` | 1–80 chars |
+| `version` | String (default `"1.0.0"`) |
+| `description` | String (default `""`, max 240 chars) |
+| `type` | `"REST_EMBED"` or `"REST_DIRECT"` |
+| `baseUrl` | Public HTTPS URL (rejects `http`, `localhost`, private/link-local/CGNAT IPs, and `TrackerBlocker` hosts) |
+| `capabilities` | List of strings (e.g. `["search", "detail", "lookup", "embed_playback"]`) |
+| `safetyParam` | Optional `{ "query": "adult", "safeValue": "0" }` (appended whenever `allowNsfwContent == false`) |
+| `endpoints` | `{ searchPath, detailPath, lookupPath, embedSdkUrl, embedPageTemplate }` |
+| `allowedEmbedHosts` | Bare lowercase hostnames (exact or subdomain HTTPS match only) |
+| `supportsDirectDownload` | Boolean (default `false`) |
 
-## Ani.pm (`pm.ani.official`) Notes
+## Non-Negotiable Security Rules
+
+1. **Pure declarative JSON only**: No `.dex`, `.jar`, `.apk`, `.so`, or arbitrary runtime code loading.
+2. **Manifest size cap**: `<= 64 KB` (`65536` bytes), bounded stream read in `AddonRepository.kt`.
+3. **Zero scraping**: Use only official documented Partner REST APIs and Embed SDKs.
+4. **Tracker & network protection**: `RestEmbedAddonClient` uses the singleton `OkHttpClient` (inherits `TrackerBlockInterceptor`, `DNT: 1`, `Sec-GPC: 1`). `ani.pm` and `anipm.pk` are allowed; tracker subdomains (e.g. `ads.ani.pm`) are blocked.
+5. **Embed WebView sandbox** (`EmbedPlayerScreen.kt`):
+   - `allowFileAccess = false`, `allowContentAccess = false`, `javaScriptCanOpenWindowsAutomatically = false`, `setSupportMultipleWindows(false)`, `mixedContentMode = MIXED_CONTENT_NEVER_ALLOW`, `databaseEnabled = false`.
+   - `shouldOverrideUrlLoading` enforces `AddonValidator.isHostAllowedForEmbed(url, allowedEmbedHosts)`.
+   - `shouldInterceptRequest` blocks any URL matching `TrackerBlocker.isBlockedUrl(url)` with an empty HTTP 403 response.
+   - Escape SDK parameters via `JSONObject.quote(...)` and leave ExoPlayer untouched for direct-stream providers.
+6. **Do not modify**: `signingConfigs`, `debug.keystore`, `.github/workflows/build.yml`, or `InstallationTracker` in the Android app.
+
+## Ani.pm (`pm.ani.official`) Status
 
 - Manifest path: `addons/anipm/manifest.json`
-- Partner REST API base: `https://ani.pm/api/partner/v1` (read-only, no auth required)
-- Version header: `X-AniPM-API-Version`
-- Error JSON envelope: `{ "error": { "code", "message" } }`
-- Safety param: `adult=0` when `allowNsfwContent == false`
-- Embed SDK: `https://ani.pm/embed/sdk/v1.js` (`new AniPM.Player(container, { anime, episode })`, `postMessage` namespace `anipm.player`)
-- Pending verification: `mediaCdnAllowlistVerified` is `false` and `pageUrlTemplate` is `null` until real API responses, CDN origins, and SDK options are captured from a network not blocked by Cloudflare.
+- Partner REST API base: `https://ani.pm/api/partner/v1`
+- Embed SDK: `https://ani.pm/embed/sdk/v1.js`
+- `allowedEmbedHosts`: `["ani.pm", "anipm.pk"]` (do NOT add unverified CDN hosts until confirmed from real DevTools network captures)
+- `embedPageTemplate`: `""` (empty until confirmed from live Ani.pm docs or browser network captures)

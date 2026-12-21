@@ -1,35 +1,32 @@
 # Aperture Addons
 
-Standalone, GitHub-hostable declarative JSON manifests for **Aperture** (`com.aperture.app`).
+Standalone, GitHub-hostable declarative JSON addon manifests for **Aperture** (`com.aperture.app`).
 
 ## Contents
 
-- `addons/anipm/manifest.json` — Official Ani.pm Partner REST API & Embed Player SDK addon (`pm.ani.official`).
-- `schemas/addon-manifest.schema.json` — JSON Schema (`1.0`) for all declarative Aperture addons.
-- `scripts/validate-manifest.mjs` — Zero-dependency validator enforcing size, HTTPS, safety parameter, and non-executable manifest rules.
-- `AGENT.md` — Addon architecture contract and WebView sandbox rules for contributors and automation.
+- `addons/anipm/manifest.json` — Official Ani.pm Partner REST API & Embed Player SDK addon (`pm.ani.official`), matched 1:1 to Aperture's `data/addon/AddonModels.kt` contract.
+- `schemas/addon-manifest.schema.json` — JSON Schema matching `AddonModels.kt`.
+- `scripts/validate-manifest.mjs` — Zero-dependency validator enforcing size (`<= 64 KB`), public HTTPS URLs, private/CGNAT IP rejection, tracker host checks, and non-executable rules.
+- `server.js` — Lightweight local preview and JSON server (`npm run dev` on port `3000`).
+- `AGENT.md` — Addon contract and security rules for future manifests.
 
-## Raw Manifest URL (Ani.pm)
+## Install URL in Aperture (Settings → Addons)
 
 ```text
 https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/anipm/manifest.json
 ```
 
-## Validate Manifests
+## Validate Locally
 
 ```bash
-node scripts/validate-manifest.mjs
+npm run lint
 ```
 
-## Next Steps for Android Integration (`com.aperture.app`)
+## Pending Live Verification (Ani.pm)
 
-The main Aperture Android codebase is not in this repository, and `ani.pm` returns a Cloudflare HTTP 403 challenge to automated cloud requests. To generate exact Kotlin DTOs, `RestEmbedAddonProvider`, `EmbedPlayerView`, and unit tests without guessing any field names:
-
-1. Capture live outputs from a normal network/browser:
-   ```bash
-   curl -i "https://ani.pm/api/partner/v1/titles?q=frieren&limit=5"
-   curl -i "https://ani.pm/api/partner/v1/series/154587"
-   curl -i "https://ani.pm/api/partner/v1/lookup?mal=52991,21"
-   curl -i "https://ani.pm/embed/sdk/v1.js"
-   ```
-2. Open the main `Aperture` Android project alongside those responses so the addon loader, DTOs, `EmbedPlayerView`, `TrackerBlocker` allowlist, and Gradle unit tests match your real codebase.
+Once you capture real outputs from a network not blocked by Cloudflare, paste:
+- `GET https://ani.pm/api/partner/v1/titles?q=frieren&limit=5`
+- `GET https://ani.pm/api/partner/v1/series/154587`
+- `GET https://ani.pm/api/partner/v1/lookup?mal=52991,21`
+- `GET https://ani.pm/embed/sdk/v1.js`
+- Any confirmed `embedPageTemplate` URL and video/image CDN hostnames from DevTools to add to `allowedEmbedHosts`.
