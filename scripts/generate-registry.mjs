@@ -10,10 +10,19 @@ if (!fs.existsSync(ADDONS_DIR)) {
   process.exit(1);
 }
 
+const PREFERRED_ORDER = ['moviebox', 'anipm', 'hdhub4u', 'multimovies', 'fourkhdhub', 'vegamovies'];
+
 const entries = fs
   .readdirSync(ADDONS_DIR, { withFileTypes: true })
   .filter((d) => d.isDirectory())
-  .sort((a, b) => a.name.localeCompare(b.name));
+  .sort((a, b) => {
+    const ia = PREFERRED_ORDER.indexOf(a.name);
+    const ib = PREFERRED_ORDER.indexOf(b.name);
+    if (ia !== -1 && ib !== -1) return ia - ib;
+    if (ia !== -1) return -1;
+    if (ib !== -1) return 1;
+    return a.name.localeCompare(b.name);
+  });
 
 const addons = [];
 for (const entry of entries) {
@@ -43,6 +52,7 @@ for (const entry of entries) {
     languages,
     capabilities: Array.isArray(data.capabilities) ? data.capabilities : [],
     safetyParam: data.safetyParam || null,
+    skipTimings: data.skipTimings || null,
     supportsDirectDownload: Boolean(data.supportsDirectDownload),
     manifestPath: relativePath,
     rawUrl: `${RAW_BASE}/${relativePath}`,

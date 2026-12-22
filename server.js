@@ -26,12 +26,25 @@ function isInsideDir(resolvedPath, baseDir) {
   return resolvedPath === baseDir || resolvedPath.startsWith(baseDir + path.sep);
 }
 
+const PREFERRED_ORDER = ['moviebox', 'anipm', 'hdhub4u', 'multimovies', 'fourkhdhub', 'vegamovies'];
+
 function loadAddons() {
   const addons = [];
   if (!fs.existsSync(ADDONS_DIR)) return addons;
 
-  for (const entry of fs.readdirSync(ADDONS_DIR, { withFileTypes: true })) {
-    if (!entry.isDirectory()) continue;
+  const dirs = fs
+    .readdirSync(ADDONS_DIR, { withFileTypes: true })
+    .filter((d) => d.isDirectory())
+    .sort((a, b) => {
+      const ia = PREFERRED_ORDER.indexOf(a.name);
+      const ib = PREFERRED_ORDER.indexOf(b.name);
+      if (ia !== -1 && ib !== -1) return ia - ib;
+      if (ia !== -1) return -1;
+      if (ib !== -1) return 1;
+      return a.name.localeCompare(b.name);
+    });
+
+  for (const entry of dirs) {
     const manifestPath = path.resolve(ADDONS_DIR, entry.name, 'manifest.json');
     if (!isInsideDir(manifestPath, ADDONS_DIR) || !fs.existsSync(manifestPath)) continue;
     try {

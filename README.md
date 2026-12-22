@@ -1,23 +1,18 @@
 # Aperture Addons
 
-Multi-addon repository hosting declarative JSON manifests and extended addon support providers (with provider logos) for **Aperture** (`com.aperture.app`).
+Curated declarative JSON addon manifests and provider packs for **Aperture** (`com.aperture.app`).
 
-## Contents
+## Included Addons
 
-- `index.html` — Static multi-addon catalog website (search, type filter, provider logos, one-click copy URL/JSON, download, and validator). Works on GitHub Pages with zero build step or locally via `npm run dev`.
-- `addons/<slug>/manifest.json` — Individual addon manifests (e.g. `addons/anipm/manifest.json`, `addons/moviebox/manifest.json`, `addons/extended-pack/manifest.json`, and individual extended addon support providers with `provider.js` and `logo.png`).
-- `addons/index.json` — Auto-generated registry index read by `index.html` on static hosts.
-- `schemas/addon-manifest.schema.json` — JSON Schema matching Aperture's `data/addon/AddonModels.kt` contract (`REST_EMBED`, `REST_DIRECT`, and `PROVIDER_REPO`).
-- `scripts/validate-manifest.mjs` — Zero-dependency validator enforcing `<= 64 KB`, public HTTPS URLs, private/CGNAT IP rejection, tracker host checks, and forbidden executable extension rejection.
-- `scripts/generate-registry.mjs` — Scans `addons/*/manifest.json` and updates `addons/index.json`.
-- `server.js` — Local preview and JSON server (`npm run dev` on port `3000`).
-- `AGENT.md` — Addon contract and security rules for contributors.
+1. **MovieBox Aperture** (`addons/moviebox/`) — Direct MP4/HLS/DASH streams, subtitles, movies, web series, anime, and TV shows.
+2. **Ani.pm (Official Anime API)** (`addons/anipm/`) — Official Partner API, sandboxed embed player, MAL lookup, `adult=0` safety filter, and AniSkip intro/outro (`op`/`ed`) timings.
+3. **HDHub4u** (`addons/hdhub4u/`) — Movies & web series provider (English / Hindi).
+4. **MultiMovies** (`addons/multimovies/`) — Movies & series provider (Hindi / English).
+5. **4K HDHub** (`addons/fourkhdhub/`) — 4K HDR movies & web series provider.
+6. **VegaMovies** (`addons/vegamovies/`) — Latest releases, web series, and dual-audio provider.
 
-## Adding a New Addon
+## Build & Validate
 
-1. Create `addons/<your-addon>/manifest.json` following `schemas/addon-manifest.schema.json`.
-2. Run validation and regenerate the static registry index:
-   ```bash
-   npm run build
-   ```
-3. Push to GitHub — the website (`index.html`) will list, search, validate, copy, and download it automatically.
+```bash
+npm run build
+```

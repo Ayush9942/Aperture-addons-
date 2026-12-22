@@ -1,11 +1,4 @@
 {
-  "anipm": {
-    "bestFor": [
-      "Anime"
-    ],
-    "summary": "Best for watching anime using Ani.pm's official Partner REST API and sandboxed embed player, with MAL ID lookup and built-in adult=0 safe filtering.",
-    "playback": "Embed player (streaming only, offline download disabled)"
-  },
   "moviebox": {
     "bestFor": [
       "Movies",
@@ -13,52 +6,19 @@
       "Anime",
       "TV Shows"
     ],
-    "summary": "Best all-in-one addon for watching movies, web series, anime, and TV shows with direct MP4, HLS, and DASH streams plus subtitle captions.",
+    "status": "official",
+    "language": "Multi-language",
+    "summary": "All-in-one addon for watching movies, web series, anime, and TV shows with direct MP4, HLS, and DASH streams plus subtitle captions.",
     "playback": "Direct stream (offline download supported)"
   },
-  "aniembed": {
+  "anipm": {
     "bestFor": [
       "Anime"
     ],
-    "status": "live",
-    "language": "English",
-    "runtime": "On-device (no server needed)",
-    "summary": "Trending anime catalog, search, details, and episode playback links in English. Fetches directly on Android after install.",
-    "playback": "Direct stream via Aperture Player (extended addon support)"
-  },
-  "anikoto": {
-    "bestFor": [
-      "Anime"
-    ],
-    "status": "live",
-    "language": "English",
-    "runtime": "On-device (no server needed)",
-    "summary": "Anime sub & dub streaming with Top Anime / Recently Updated feeds, search, episode lists, and subtitle tracks. Runs on Android after install.",
-    "playback": "Direct stream via Aperture Player (extended addon support)"
-  },
-  "fourkhdhub": {
-    "bestFor": [
-      "Movies",
-      "Web Series",
-      "TV Shows"
-    ],
-    "status": "live",
-    "language": "English / Hindi",
-    "runtime": "On-device (no server needed)",
-    "summary": "Latest Movies, Episodes, 4K HDR, Hindi Movies, and Korean Series catalogs with search, details, and multi-quality direct links.",
-    "playback": "Direct stream via Aperture Player (extended addon support)"
-  },
-  "uhdmovies": {
-    "bestFor": [
-      "Movies",
-      "Web Series",
-      "TV Shows"
-    ],
-    "status": "cf-gated",
-    "language": "English",
-    "runtime": "On-device (upstream Cloudflare gate)",
-    "summary": "4K HDR movies & web series provider. Note: upstream host currently presents a Cloudflare challenge (HTTP 403) and is not bypassed.",
-    "playback": "Direct stream when upstream host allows access"
+    "status": "official",
+    "language": "Sub / Dub",
+    "summary": "Official Ani.pm Partner API and sandboxed embed player for watching anime, with MAL ID lookup, adult=0 safe filtering, and AniSkip intro/outro timings.",
+    "playback": "Embed player + AniSkip OP/ED timings (streaming only)"
   },
   "hdhub4u": {
     "bestFor": [
@@ -68,31 +28,8 @@
     ],
     "status": "live",
     "language": "English / Hindi",
-    "runtime": "On-device (no server needed)",
-    "summary": "Bollywood, Hollywood, Hindi Dubbed, and Web Series catalogs (150+ titles on Home) with Typesense search, details, and direct files.",
-    "playback": "Direct stream via Aperture Player (extended addon support)"
-  },
-  "hianime": {
-    "bestFor": [
-      "Anime"
-    ],
-    "status": "live",
-    "language": "English",
-    "runtime": "On-device (no server needed)",
-    "summary": "Spotlight, Trending, Latest Episode, New Releases, and Top Upcoming anime rows with sub/dub episode lists and HLS playback.",
-    "playback": "Direct stream via Aperture Player (extended addon support)"
-  },
-  "vegamovies": {
-    "bestFor": [
-      "Movies",
-      "Web Series",
-      "TV Shows"
-    ],
-    "status": "live",
-    "language": "Hindi / Dual Audio",
-    "runtime": "On-device (no server needed)",
-    "summary": "Latest releases, Netflix, Amazon Prime, Anime Series, and Korean Series catalogs with automatic live domain resolution.",
-    "playback": "Direct stream via Aperture Player (extended addon support)"
+    "summary": "Bollywood, Hollywood, Hindi Dubbed, and Web Series catalogs with fast search, details, and multi-quality direct links.",
+    "playback": "Direct stream via Aperture Player"
   },
   "multimovies": {
     "bestFor": [
@@ -102,53 +39,29 @@
     ],
     "status": "live",
     "language": "Hindi / English",
-    "runtime": "On-device (no server needed)",
-    "summary": "Movies, TV Shows, Bollywood, Hindi Anime, Action, and Animation catalogs (180+ titles on Home) running directly on Android.",
-    "playback": "Direct stream via Aperture Player (extended addon support)"
+    "summary": "Movies, TV Shows, Bollywood, Hindi Anime, Action, and Animation catalogs running directly on Android.",
+    "playback": "Direct stream via Aperture Player"
   },
-  "animecube": {
-    "bestFor": [
-      "Anime"
-    ],
-    "status": "live",
-    "language": "Chinese (Donghua)",
-    "runtime": "On-device (no server needed)",
-    "summary": "Donghua & Chinese anime streaming with New Episodes, Ongoing, and All Donghua catalogs running directly on Android.",
-    "playback": "Direct stream via Aperture Player (extended addon support)"
-  },
-  "torbox": {
+  "fourkhdhub": {
     "bestFor": [
       "Movies",
       "Web Series",
       "TV Shows"
     ],
-    "status": "api-key",
-    "language": "English",
-    "runtime": "On-device (requires your own API keys)",
-    "summary": "Debrid movie & series provider that unlocks cached HTTPS streams using your own TorBox and TMDB API keys.",
-    "playback": "Direct HTTPS stream (API key required)"
-  },
-  "kartoons": {
-    "bestFor": [
-      "Anime"
-    ],
     "status": "live",
-    "language": "English",
-    "runtime": "On-device (no server needed)",
-    "summary": "Popular, Trending, and Latest animated shows & movies (100+ titles on Home) running directly on Android.",
-    "playback": "Direct stream via Aperture Player (extended addon support)"
+    "language": "English / Hindi",
+    "summary": "Latest Movies, Episodes, 4K HDR, Hindi Movies, and Korean Series catalogs with search, details, and multi-quality direct links.",
+    "playback": "Direct stream via Aperture Player"
   },
-  "extended-pack": {
+  "vegamovies": {
     "bestFor": [
-      "Anime",
       "Movies",
       "Web Series",
       "TV Shows"
     ],
     "status": "live",
-    "language": "Multi-language",
-    "runtime": "On-device bundle (11 providers, no server)",
-    "summary": "All-in-one pack installing all 11 extended streaming providers at once—each with its own logo, toggle, and on-device storage.",
-    "playback": "Direct stream via Aperture Player (extended addon support)"
+    "language": "Hindi / Dual Audio",
+    "summary": "Latest releases, Netflix, Amazon Prime, Anime Series, and Korean Series catalogs with automatic live domain resolution.",
+    "playback": "Direct stream via Aperture Player"
   }
 }

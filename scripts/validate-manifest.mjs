@@ -17,6 +17,7 @@ const ALLOWED_TOP_LEVEL = new Set([
   'providers',
   'safetyParam',
   'endpoints',
+  'skipTimings',
   'allowedEmbedHosts',
   'supportsDirectDownload',
   'isNsfw',
@@ -201,6 +202,19 @@ for (const file of manifests) {
     }
     if (data.websiteUrl !== undefined && data.websiteUrl !== null && data.websiteUrl !== '') {
       validateHttpsUrl('websiteUrl', data.websiteUrl, errors);
+    }
+    if (data.skipTimings !== undefined && data.skipTimings !== null) {
+      if (typeof data.skipTimings !== 'object' || Array.isArray(data.skipTimings)) {
+        errors.push('skipTimings must be an object');
+      } else {
+        if (typeof data.skipTimings.provider !== 'string' || !data.skipTimings.provider.trim()) {
+          errors.push('skipTimings.provider is required');
+        }
+        validateHttpsUrl('skipTimings.baseUrl', data.skipTimings.baseUrl, errors);
+        if (typeof data.skipTimings.pathTemplate !== 'string' || !data.skipTimings.pathTemplate.startsWith('/')) {
+          errors.push('skipTimings.pathTemplate must start with "/"');
+        }
+      }
     }
     if (data.isNsfw !== undefined && typeof data.isNsfw !== 'boolean') {
       errors.push('isNsfw must be a boolean');

@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Aperture Addons</title>
-  <meta name="description" content="Browse, search, copy install URLs, validate, and download declarative JSON addon manifests for Aperture on Android." />
+  <meta name="description" content="Minimal catalog of declarative addons for Aperture on Android with one-click copy URL and download." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -13,18 +13,16 @@
       color-scheme: dark;
       --bg: #000000;
       --surface: #0b0b0d;
-      --surface-elevated: #111115;
-      --border: #232329;
-      --border-strong: #34343d;
+      --surface-elevated: #141418;
+      --border: #222228;
+      --border-strong: #32323b;
       --text: #f5f5f7;
       --text-secondary: #c4c4cc;
       --muted: #8f8f9b;
       --accent: #ffffff;
       --accent-ink: #000000;
       --ok: #22c55e;
-      --ok-bg: rgba(34, 197, 94, 0.12);
       --err: #ef4444;
-      --err-bg: rgba(239, 68, 68, 0.12);
       --radius: 12px;
       --sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
@@ -62,7 +60,7 @@
       padding: 0 24px;
     }
 
-    /* Top Bar Contract: 3 zones, single row */
+    /* Top Bar */
     .topbar {
       position: sticky;
       top: 0;
@@ -77,7 +75,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 32px;
-      height: 68px;
+      height: 64px;
     }
 
     .brand {
@@ -120,14 +118,14 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
-      min-height: 48px;
-      padding: 0 18px;
+      min-height: 44px;
+      padding: 0 16px;
       border-radius: 10px;
       border: 1px solid var(--border-strong);
       background: var(--surface-elevated);
       color: var(--text);
       font-family: var(--sans);
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       font-weight: 600;
       text-decoration: none;
       white-space: nowrap;
@@ -136,18 +134,13 @@
       transition: background-color 160ms var(--ease), border-color 160ms var(--ease), color 160ms var(--ease), transform 120ms var(--ease);
     }
 
-    .btn:hover:not(:disabled) {
+    .btn:hover {
       border-color: #52525e;
-      background: #18181d;
+      background: #1c1c22;
     }
 
-    .btn:active:not(:disabled) {
+    .btn:active {
       transform: scale(0.98);
-    }
-
-    .btn:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
     }
 
     .btn:focus-visible {
@@ -161,15 +154,9 @@
       border-color: var(--accent);
     }
 
-    .btn-primary:hover:not(:disabled) {
+    .btn-primary:hover {
       background: #e4e4e7;
       border-color: #e4e4e7;
-    }
-
-    .btn-sm {
-      min-height: 40px;
-      padding: 0 13px;
-      font-size: 0.82rem;
     }
 
     .btn.is-done {
@@ -185,7 +172,7 @@
 
     /* Hero */
     .hero {
-      padding: 60px 0 40px;
+      padding: 52px 0 36px;
       border-bottom: 1px solid var(--border);
     }
 
@@ -196,13 +183,13 @@
       gap: 8px;
       font-size: 0.82rem;
       color: var(--muted);
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       font-variant-numeric: tabular-nums;
     }
 
     .hero h1 {
-      margin: 0 0 14px;
-      font-size: clamp(2rem, 4.2vw, 3.25rem);
+      margin: 0 0 12px;
+      font-size: clamp(2rem, 4vw, 3rem);
       font-weight: 700;
       line-height: 1.1;
       letter-spacing: -0.03em;
@@ -211,21 +198,14 @@
     }
 
     .hero-lead {
-      margin: 0 0 26px;
-      font-size: 1.05rem;
+      margin: 0;
+      font-size: 1rem;
       color: var(--text-secondary);
-      max-width: 64ch;
-    }
-
-    .hero-actions {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
+      max-width: 58ch;
     }
 
     .feedback {
-      margin-top: 12px;
+      margin-top: 14px;
       min-height: 22px;
       font-size: 0.86rem;
       color: var(--muted);
@@ -241,7 +221,7 @@
 
     /* Sections */
     .section {
-      padding: 52px 0;
+      padding: 48px 0;
       border-bottom: 1px solid var(--border);
     }
 
@@ -256,7 +236,7 @@
 
     .section-head h2 {
       margin: 0;
-      font-size: 1.5rem;
+      font-size: 1.45rem;
       font-weight: 700;
       letter-spacing: -0.02em;
     }
@@ -267,7 +247,7 @@
       font-size: 0.94rem;
     }
 
-    /* Catalog Toolbar */
+    /* Toolbar */
     .toolbar {
       display: flex;
       flex-wrap: wrap;
@@ -278,8 +258,8 @@
     }
 
     .search-input {
-      flex: 1 1 280px;
-      max-width: 440px;
+      flex: 1 1 260px;
+      max-width: 420px;
       min-height: 44px;
       padding: 0 14px;
       border-radius: 10px;
@@ -308,6 +288,7 @@
 
     .tabs {
       display: inline-flex;
+      flex-wrap: wrap;
       gap: 4px;
       padding: 4px;
       border-radius: 10px;
@@ -342,37 +323,32 @@
       white-space: nowrap;
     }
 
-    /* Catalog Grid */
-    .catalog-grid {
+    /* Grids & Cards */
+    .cards-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 16px;
     }
 
-    .addon-card {
+    .card {
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 12px;
       padding: 20px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      transition: border-color 160ms var(--ease);
     }
 
-    .addon-card.is-selected {
-      border-color: #636372;
-    }
-
-    .addon-card-head {
+    .card-head {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 14px;
     }
 
     .addon-logo {
-      width: 44px;
-      height: 44px;
+      width: 46px;
+      height: 46px;
       border-radius: 10px;
       object-fit: cover;
       background: #141419;
@@ -381,8 +357,8 @@
     }
 
     .addon-logo-fallback {
-      width: 44px;
-      height: 44px;
+      width: 46px;
+      height: 46px;
       border-radius: 10px;
       display: inline-flex;
       align-items: center;
@@ -395,67 +371,42 @@
       flex-shrink: 0;
     }
 
-    .addon-logo-strip {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      align-items: center;
+    .card-head-text {
+      min-width: 0;
     }
 
-    .addon-logo-mini {
-      width: 24px;
-      height: 24px;
-      border-radius: 6px;
-      object-fit: cover;
-      background: #141419;
-      border: 1px solid var(--border);
-    }
-
-    .addon-logo-mini {
-      width: 24px;
-      height: 24px;
-      border-radius: 6px;
-      object-fit: cover;
-      background: #141419;
-      border: 1px solid var(--border);
-    }
-
-    .status-badge {
-      display: inline-flex;
-      align-items: center;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 0.72rem;
+    .card-title {
+      margin: 0;
+      font-size: 1.08rem;
       font-weight: 600;
-      letter-spacing: 0.01em;
-      white-space: nowrap;
-      border: 1px solid var(--border);
+      letter-spacing: -0.01em;
+    }
+
+    .card-meta {
+      margin-top: 2px;
+      font-size: 0.79rem;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+      word-break: break-word;
+    }
+
+    .card-desc {
+      margin: 0;
+      font-size: 0.92rem;
       color: var(--text-secondary);
-      background: #141419;
+      line-height: 1.55;
     }
 
-    .status-badge.live {
-      color: #4ade80;
-      border-color: rgba(74, 222, 128, 0.35);
-      background: rgba(34, 197, 94, 0.12);
-    }
-
-    .status-badge.warn {
-      color: #fbbf24;
-      border-color: rgba(251, 191, 36, 0.35);
-      background: rgba(245, 158, 11, 0.12);
-    }
-
-    .status-badge.official {
-      color: #e4e4e7;
-      border-color: rgba(255, 255, 255, 0.25);
-      background: rgba(255, 255, 255, 0.08);
+    .card-detail {
+      font-size: 0.82rem;
+      color: var(--muted);
     }
 
     .direct-links {
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 12px;
       font-family: var(--mono);
       font-size: 0.76rem;
     }
@@ -471,38 +422,7 @@
       color: var(--text);
     }
 
-    .addon-card-title {
-      margin: 0 0 4px;
-      font-size: 1.08rem;
-      font-weight: 600;
-      letter-spacing: -0.01em;
-    }
-
-    .addon-card-meta {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
-      font-size: 0.8rem;
-      color: var(--muted);
-      font-family: var(--mono);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .addon-card-desc {
-      margin: 0;
-      font-size: 0.9rem;
-      color: var(--text-secondary);
-      line-height: 1.5;
-    }
-
-    .addon-card-caps {
-      font-size: 0.82rem;
-      color: var(--muted);
-      margin: 0;
-    }
-
-    .addon-card-actions {
+    .card-actions {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
@@ -525,228 +445,9 @@
       color: var(--muted);
     }
 
-    /* Split Explorer */
-    .explorer-grid {
-      display: grid;
-      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-      gap: 24px;
-      align-items: start;
-    }
-
-    .panel {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      overflow: hidden;
-    }
-
-    .panel-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 14px 18px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .panel-title {
-      font-size: 0.9rem;
-      font-weight: 600;
-      color: var(--text);
-    }
-
-    .panel-sub {
-      font-family: var(--mono);
-      font-size: 0.78rem;
-      color: var(--muted);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .panel-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .url-bar {
-      display: flex;
-      align-items: stretch;
-      gap: 10px;
-      margin-bottom: 20px;
-    }
-
-    .url-input {
-      flex: 1;
-      min-width: 0;
-      min-height: 48px;
-      padding: 0 16px;
-      border-radius: 10px;
-      border: 1px solid var(--border-strong);
-      background: var(--surface);
-      color: var(--text);
-      font-family: var(--mono);
-      font-size: 0.82rem;
-    }
-
-    .url-input:focus-visible {
-      outline: 2px solid var(--accent);
-      outline-offset: 2px;
-    }
-
-    .spec-table {
-      width: 100%;
-      border-collapse: collapse;
-    }
-
-    .spec-table tr {
-      border-bottom: 1px solid var(--border);
-    }
-
-    .spec-table tr:last-child {
-      border-bottom: none;
-    }
-
-    .spec-table th,
-    .spec-table td {
-      padding: 12px 18px;
-      text-align: left;
-      vertical-align: top;
-      font-size: 0.86rem;
-    }
-
-    .spec-table th {
-      width: 38%;
-      color: var(--muted);
-      font-weight: 500;
-    }
-
-    .spec-table td {
-      color: var(--text);
-      font-family: var(--mono);
-      font-size: 0.82rem;
-      word-break: break-word;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .spec-table td.prose {
-      font-family: var(--sans);
-      font-size: 0.86rem;
-    }
-
-    .code-view {
-      margin: 0;
-      padding: 18px;
-      font-family: var(--mono);
-      font-size: 0.82rem;
-      line-height: 1.65;
-      color: #e4e4e7;
-      overflow-x: auto;
-      white-space: pre;
-      max-height: 460px;
-      overflow-y: auto;
-    }
-
-    /* Guide Steps */
-    .steps-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 24px;
-    }
-
-    .step {
-      padding-top: 18px;
-      border-top: 1px solid var(--border-strong);
-    }
-
-    .step h3 {
-      margin: 0 0 8px;
-      font-size: 1rem;
-      font-weight: 600;
-    }
-
-    .step p {
-      margin: 0;
-      font-size: 0.92rem;
-      color: var(--text-secondary);
-    }
-
-    .step code {
-      font-family: var(--mono);
-      font-size: 0.82rem;
-      color: var(--text);
-    }
-
-    /* Validator */
-    .validator-layout {
-      display: grid;
-      grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
-      gap: 24px;
-      align-items: start;
-    }
-
-    .validator-input {
-      display: block;
-      width: 100%;
-      min-height: 290px;
-      padding: 16px 18px;
-      border: none;
-      background: var(--surface);
-      color: var(--text);
-      font-family: var(--mono);
-      font-size: 0.82rem;
-      line-height: 1.6;
-      resize: vertical;
-    }
-
-    .validator-input:focus-visible {
-      outline: 2px solid var(--accent);
-      outline-offset: -2px;
-    }
-
-    .validator-toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      padding: 14px 18px;
-      border-top: 1px solid var(--border);
-    }
-
-    .result-body {
-      padding: 18px;
-    }
-
-    .result-summary {
-      padding: 12px 14px;
-      border-radius: 8px;
-      font-size: 0.88rem;
-      font-weight: 600;
-      margin-bottom: 14px;
-    }
-
-    .result-summary.ok {
-      background: var(--ok-bg);
-      color: var(--ok);
-    }
-
-    .result-summary.err {
-      background: var(--err-bg);
-      color: var(--err);
-    }
-
-    .result-list {
-      margin: 0;
-      padding-left: 18px;
-      font-size: 0.86rem;
-      color: var(--text-secondary);
-    }
-
-    .result-list li {
-      margin-bottom: 6px;
-    }
-
     /* Footer */
     footer {
-      padding: 36px 0 48px;
+      padding: 32px 0 44px;
       color: var(--muted);
       font-size: 0.86rem;
     }
@@ -774,76 +475,17 @@
       color: var(--text);
     }
 
-    /* What addon do you need? */
-    .guide-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 16px;
-    }
-
-    .guide-card {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      padding: 22px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-    }
-
-    .guide-kicker {
-      font-size: 0.8rem;
-      font-weight: 600;
-      color: var(--muted);
-    }
-
-    .guide-card h3 {
-      margin: 0;
-      font-size: 1.15rem;
-      font-weight: 600;
-      letter-spacing: -0.01em;
-    }
-
-    .guide-card p {
-      margin: 0;
-      font-size: 0.92rem;
-      color: var(--text-secondary);
-      line-height: 1.55;
-    }
-
-    .guide-detail {
-      font-size: 0.83rem;
-      color: var(--muted);
-    }
-
-    .guide-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: auto;
-      padding-top: 14px;
-      border-top: 1px solid var(--border);
-    }
-
     @media (max-width: 900px) {
       .nav {
         display: none;
       }
 
-      .catalog-grid,
-      .explorer-grid,
-      .validator-layout,
-      .steps-grid,
-      .guide-grid {
+      .cards-grid {
         grid-template-columns: 1fr;
       }
 
-      .url-bar {
-        flex-direction: column;
-      }
-
       .hero {
-        padding: 44px 0 32px;
+        padding: 40px 0 28px;
       }
     }
 
@@ -855,7 +497,7 @@
       .btn,
       .tab-btn,
       .nav a,
-      .addon-card {
+      .direct-links a {
         transition: none;
       }
     }
@@ -866,14 +508,11 @@
     <div class="container topbar-inner">
       <a class="brand" href="#top">Aperture Addons</a>
       <nav class="nav" aria-label="Primary">
-        <a href="#guide">Which Addon?</a>
-        <a href="#catalog">Catalog</a>
-        <a href="#explorer">Explorer</a>
-        <a href="#validator">Validator</a>
-        <a href="./schemas/addon-manifest.schema.json" target="_blank" rel="noopener noreferrer">Schema</a>
+        <a href="#catalog">All Addons</a>
+        <a href="./addons/index.json" target="_blank" rel="noopener noreferrer">Registry JSON</a>
       </nav>
       <div class="topbar-cta">
-        <button id="headerDownloadBtn" class="btn btn-primary btn-sm" type="button" disabled>Download JSON</button>
+        <a class="btn btn-primary" href="#catalog">Browse Addons</a>
       </div>
     </div>
   </header>
@@ -884,42 +523,15 @@
         <div class="hero-meta">
           <span>com.aperture.app</span>
           <span aria-hidden="true">·</span>
-          <span id="heroAddonCount">Loading catalog…</span>
-          <span aria-hidden="true">·</span>
-          <span>Extended addon support</span>
+          <span id="heroAddonCount">Loading addons…</span>
           <span aria-hidden="true">·</span>
           <span>HTTPS enforced</span>
         </div>
         <h1>Official addons for Aperture</h1>
         <p class="hero-lead">
-          Browse, search, validate, and install official and extended addon support providers for Aperture on Android—each with its own provider logo and one-click install link.
+          Copy an install URL or download a manifest JSON file in one tap, then paste it into Aperture → Settings → Addons.
         </p>
-
-        <div class="hero-actions">
-          <a class="btn btn-primary" href="#catalog">Browse Addons</a>
-          <a class="btn" href="#validator">Validate Manifest</a>
-          <a class="btn" href="./addons/index.json" target="_blank" rel="noopener noreferrer">Registry JSON</a>
-        </div>
-
         <div id="actionFeedback" class="feedback" role="status" aria-live="polite"></div>
-      </div>
-    </section>
-
-    <section id="guide" class="section">
-      <div class="container">
-        <div class="section-head">
-          <div>
-            <h2>What addon do you need?</h2>
-            <p>Pick what you want to watch to see which addon fits best and what each one does.</p>
-          </div>
-          <div id="guideTabs" class="tabs" role="tablist" aria-label="Filter addons by what you want to watch"></div>
-        </div>
-
-        <div id="guideGrid" class="guide-grid">
-          <div class="empty-state">
-            <p>Loading addon guide…</p>
-          </div>
-        </div>
       </div>
     </section>
 
@@ -937,150 +549,23 @@
             id="searchInput"
             class="search-input"
             type="search"
-            placeholder="Search by name, ID, host, or capability…"
+            placeholder="Search addons by name, language, or feature…"
             aria-label="Search addons"
           />
           <div class="toolbar-right">
             <div class="tabs" role="tablist" aria-label="Filter addons by type">
               <button class="tab-btn active" type="button" data-type="ALL" role="tab" aria-selected="true">All</button>
-              <button class="tab-btn" type="button" data-type="REST_EMBED" role="tab" aria-selected="false">REST_EMBED</button>
-              <button class="tab-btn" type="button" data-type="REST_DIRECT" role="tab" aria-selected="false">REST_DIRECT</button>
+              <button class="tab-btn" type="button" data-type="REST_DIRECT" role="tab" aria-selected="false">Direct</button>
+              <button class="tab-btn" type="button" data-type="REST_EMBED" role="tab" aria-selected="false">Embed</button>
               <button class="tab-btn" type="button" data-type="PROVIDER_REPO" role="tab" aria-selected="false">Extended</button>
             </div>
             <span id="resultCount" class="count-label">0 addons</span>
           </div>
         </div>
 
-        <div id="catalogGrid" class="catalog-grid">
+        <div id="catalogGrid" class="cards-grid">
           <div class="empty-state">
             <p>Loading addon manifests…</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section id="explorer" class="section">
-      <div class="container">
-        <div class="section-head">
-          <div>
-            <h2>Manifest Explorer</h2>
-            <p>Inspect the selected addon’s install URL and exact fields matching Aperture’s <code>AddonModels.kt</code> contract.</p>
-          </div>
-        </div>
-
-        <div class="url-bar">
-          <input
-            id="installUrlInput"
-            class="url-input"
-            type="text"
-            readonly
-            aria-label="Selected addon raw manifest install URL"
-            value=""
-            placeholder="Select an addon from the catalog above"
-          />
-          <button id="copyUrlBtn" class="btn btn-primary" type="button" disabled>Copy Install URL</button>
-        </div>
-
-        <div class="explorer-grid">
-          <div class="panel">
-            <div class="panel-head">
-              <span class="panel-title">Addon Details</span>
-              <span id="detailBadge" class="panel-sub">—</span>
-            </div>
-            <table class="spec-table" aria-label="Selected addon manifest properties">
-              <tbody id="specTableBody">
-                <tr>
-                  <th>Status</th>
-                  <td class="prose">Select an addon to inspect its details.</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-
-          <div class="panel">
-            <div class="panel-head">
-              <div class="panel-title" id="codeFileName">manifest.json</div>
-              <div class="panel-actions">
-                <button id="panelCopyBtn" class="btn btn-sm" type="button" disabled>Copy JSON</button>
-                <button id="panelDownloadBtn" class="btn btn-sm" type="button" disabled>Download</button>
-                <a id="openRawLink" class="btn btn-sm" href="./addons/index.json" target="_blank" rel="noopener noreferrer">Raw</a>
-              </div>
-            </div>
-            <pre id="manifestCode" class="code-view">Select an addon from the catalog.</pre>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section id="install" class="section">
-      <div class="container">
-        <div class="section-head">
-          <div>
-            <h2>Install or Contribute Addons</h2>
-            <p>Stored on-device in Aperture’s dedicated <code>aperture_addons</code> DataStore (Room stays at version 4).</p>
-          </div>
-        </div>
-
-        <div class="steps-grid">
-          <div class="step">
-            <h3>01. Copy URL or download</h3>
-            <p>Tap <strong>Copy URL</strong> on any addon card for a GitHub raw install link, or grab the <strong>Extended Addon Pack</strong> to add all 11 providers at once.</p>
-          </div>
-          <div class="step">
-            <h3>02. Runs locally on Android</h3>
-            <p>Open <strong>Settings → Addons</strong>, paste the HTTPS raw URL, and install. Extended addons download their script &amp; logo directly to your device and fetch from their own sources—no server to host.</p>
-          </div>
-          <div class="step">
-            <h3>03. Publish a new addon</h3>
-            <p>Create <code>addons/&lt;slug&gt;/manifest.json</code> (plus optional <code>provider.js</code> &amp; <code>logo.png</code>), run <code>npm run build</code> to validate and refresh <code>addons/index.json</code>, then push.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section id="validator" class="section">
-      <div class="container">
-        <div class="section-head">
-          <div>
-            <h2>Manifest Validator</h2>
-            <p>Test any new addon JSON against Aperture’s exact contract before adding it to this catalog.</p>
-          </div>
-        </div>
-
-        <div class="validator-layout">
-          <div class="panel">
-            <div class="panel-head">
-              <span class="panel-title">JSON Input</span>
-              <span id="validatorBytes" class="panel-sub">0 bytes</span>
-            </div>
-            <textarea
-              id="validatorTextarea"
-              class="validator-input"
-              spellcheck="false"
-              aria-label="Manifest JSON to validate"
-            ></textarea>
-            <div class="validator-toolbar">
-              <button id="validateBtn" class="btn btn-primary btn-sm" type="button">Validate JSON</button>
-              <button id="loadSelectedBtn" class="btn btn-sm" type="button" disabled>Load Selected</button>
-              <button id="loadSampleBtn" class="btn btn-sm" type="button">Load Template</button>
-              <button id="copyValidatedBtn" class="btn btn-sm" type="button">Copy JSON</button>
-              <button id="downloadValidatedBtn" class="btn btn-sm" type="button">Download JSON</button>
-            </div>
-          </div>
-
-          <div class="panel">
-            <div class="panel-head">
-              <span class="panel-title">Validation Result</span>
-              <span class="panel-sub">Max 64 KB</span>
-            </div>
-            <div id="validationResult" class="result-body">
-              <div class="result-summary ok">Ready to validate</div>
-              <ul class="result-list">
-                <li>Checks <code>id</code>, <code>name</code>, <code>type</code>, <code>baseUrl</code>, and <code>endpoints</code>.</li>
-                <li>Blocks HTTP, loopback/private/CGNAT IPs, and tracker hosts.</li>
-                <li>Rejects executable extensions such as <code>.dex</code>, <code>.jar</code>, and <code>.apk</code>.</li>
-              </ul>
-            </div>
           </div>
         </div>
       </div>
@@ -1092,7 +577,6 @@
       <span>Aperture Addons · MIT License</span>
       <div class="footer-links">
         <a href="./addons/index.json" target="_blank" rel="noopener noreferrer">Registry Index</a>
-        <a href="./schemas/addon-manifest.schema.json" target="_blank" rel="noopener noreferrer">JSON Schema</a>
         <a href="https://github.com/Ayush9942/Aperture-addons-" target="_blank" rel="noopener noreferrer">GitHub Repository</a>
       </div>
     </div>
@@ -1100,110 +584,20 @@
 
   <script>
     (() => {
-      const MAX_BYTES = 64 * 1024;
       const RAW_BASE = 'https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main';
-      const ALLOWED_TYPES = new Set(['REST_EMBED', 'REST_DIRECT', 'PROVIDER_REPO']);
-      const ALLOWED_TOP_LEVEL = new Set([
-        'id',
-        'name',
-        'version',
-        'description',
-        'type',
-        'ecosystem',
-        'baseUrl',
-        'websiteUrl',
-        'logoUrl',
-        'capabilities',
-        'providers',
-        'safetyParam',
-        'endpoints',
-        'allowedEmbedHosts',
-        'supportsDirectDownload',
-        'isNsfw',
-      ]);
-      const ALLOWED_ENDPOINTS = new Set([
-        'searchPath',
-        'detailPath',
-        'lookupPath',
-        'embedSdkUrl',
-        'embedPageTemplate',
-      ]);
-      const FORBIDDEN_EXTENSIONS = /\.(dex|jar|apk|so|exe|dll|sh|bat)$/i;
-      const TRACKER_SUFFIXES = [
-        'doubleclick.net',
-        'googlesyndication.com',
-        'googleadservices.com',
-        'google-analytics.com',
-        'googletagmanager.com',
-        'facebook.net',
-        'popads.net',
-        'propellerads.com',
-        'adsterra.com',
-      ];
-      const TRACKER_LABELS = new Set(['ads', 'adserver', 'analytics', 'telemetry', 'track', 'tracking', 'pixel']);
-      const HOSTNAME_RE = /^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/;
-
-      const SAMPLE_TEMPLATE = JSON.stringify(
-        {
-          id: 'com.example.addon',
-          name: 'Example Official API',
-          version: '1.0.0',
-          type: 'REST_EMBED',
-          baseUrl: 'https://api.example.com/v1',
-          capabilities: ['search', 'detail', 'embed_playback'],
-          safetyParam: {
-            query: 'adult',
-            safeValue: '0',
-          },
-          endpoints: {
-            searchPath: '/titles',
-            detailPath: '/series/{id}',
-            lookupPath: '/lookup',
-            embedSdkUrl: 'https://example.com/embed/sdk.js',
-            embedPageTemplate: '',
-          },
-          allowedEmbedHosts: ['example.com'],
-          supportsDirectDownload: false,
-        },
-        null,
-        2
-      );
+      const PREFERRED_ORDER = ['moviebox', 'anipm', 'hdhub4u', 'multimovies', 'fourkhdhub', 'vegamovies'];
 
       let addons = [];
       let guideMap = {};
-      let activeGuideCategory = 'All';
-      let selectedSlug = null;
       let activeType = 'ALL';
       let searchQuery = '';
 
       const heroAddonCount = document.getElementById('heroAddonCount');
       const actionFeedback = document.getElementById('actionFeedback');
-      const guideTabs = document.getElementById('guideTabs');
-      const guideGrid = document.getElementById('guideGrid');
       const searchInput = document.getElementById('searchInput');
       const resultCount = document.getElementById('resultCount');
       const catalogGrid = document.getElementById('catalogGrid');
       const typeTabButtons = Array.from(document.querySelectorAll('.tab-btn[data-type]'));
-
-      const installUrlInput = document.getElementById('installUrlInput');
-      const copyUrlBtn = document.getElementById('copyUrlBtn');
-      const headerDownloadBtn = document.getElementById('headerDownloadBtn');
-      const panelCopyBtn = document.getElementById('panelCopyBtn');
-      const panelDownloadBtn = document.getElementById('panelDownloadBtn');
-      const openRawLink = document.getElementById('openRawLink');
-      const detailBadge = document.getElementById('detailBadge');
-      const specTableBody = document.getElementById('specTableBody');
-      const codeFileName = document.getElementById('codeFileName');
-      const manifestCode = document.getElementById('manifestCode');
-
-      const validatorTextarea = document.getElementById('validatorTextarea');
-      const validatorBytes = document.getElementById('validatorBytes');
-      const validateBtn = document.getElementById('validateBtn');
-      const loadSelectedBtn = document.getElementById('loadSelectedBtn');
-      const loadSampleBtn = document.getElementById('loadSampleBtn');
-      const copyValidatedBtn = document.getElementById('copyValidatedBtn');
-      const downloadValidatedBtn = document.getElementById('downloadValidatedBtn');
-      const validationResult = document.getElementById('validationResult');
 
       function byteLength(text) {
         return new TextEncoder().encode(text).length;
@@ -1211,6 +605,17 @@
 
       function pluralAddons(n) {
         return `${n} addon${n === 1 ? '' : 's'}`;
+      }
+
+      function sortAddons(list) {
+        return [...list].sort((a, b) => {
+          const ia = PREFERRED_ORDER.indexOf(a.slug);
+          const ib = PREFERRED_ORDER.indexOf(b.slug);
+          if (ia !== -1 && ib !== -1) return ia - ib;
+          if (ia !== -1) return -1;
+          if (ib !== -1) return 1;
+          return a.slug.localeCompare(b.slug);
+        });
       }
 
       function showFeedback(message, type = 'ok') {
@@ -1268,8 +673,107 @@
         setTimeout(() => URL.revokeObjectURL(url), 1000);
       }
 
-      function getSelectedAddon() {
-        return addons.find((a) => a.slug === selectedSlug) || null;
+      function createAddonLogoEl(entry) {
+        const m = entry.manifest || {};
+        const name = m.name || entry.slug || 'A';
+        const firstProvLogo = Array.isArray(m.providers) && m.providers.length === 1 ? m.providers[0].logo : '';
+        const remoteLogo = m.logoUrl || firstProvLogo || '';
+        const localLogo = `./addons/${entry.slug}/logo.png`;
+
+        const img = document.createElement('img');
+        img.className = 'addon-logo';
+        img.src = localLogo;
+        img.alt = `${name} logo`;
+        img.loading = 'lazy';
+        img.referrerPolicy = 'no-referrer';
+        img.onerror = () => {
+          if (remoteLogo && img.src !== remoteLogo && !img.dataset.triedRemote) {
+            img.dataset.triedRemote = '1';
+            img.src = remoteLogo;
+            return;
+          }
+          const fb = document.createElement('div');
+          fb.className = 'addon-logo-fallback';
+          fb.textContent = name.slice(0, 2).toUpperCase();
+          img.replaceWith(fb);
+        };
+        return img;
+      }
+
+      function getGuideInfo(entry) {
+        const m = entry.manifest || {};
+        const custom = guideMap[entry.slug] || guideMap[m.id] || null;
+        if (custom) {
+          return {
+            bestFor: Array.isArray(custom.bestFor) ? custom.bestFor : [],
+            language: custom.language || '',
+            summary: custom.summary || m.description || 'Declarative JSON addon for Aperture.',
+            playback:
+              custom.playback ||
+              (m.supportsDirectDownload
+                ? 'Direct stream (offline download supported)'
+                : 'Embed player (streaming only)'),
+          };
+        }
+        return {
+          bestFor: ['General'],
+          language: '',
+          summary: m.description || 'Declarative JSON addon for Aperture.',
+          playback: m.supportsDirectDownload
+            ? 'Direct stream (offline download supported)'
+            : 'Embed player (streaming only)',
+        };
+      }
+
+      function makeActionButtons(entry, includeCopyJson = false) {
+        const m = entry.manifest || {};
+        const actions = document.createElement('div');
+        actions.className = 'card-actions';
+
+        const copyUrlBtn = document.createElement('button');
+        copyUrlBtn.type = 'button';
+        copyUrlBtn.className = 'btn btn-primary';
+        copyUrlBtn.textContent = 'Copy URL';
+        copyUrlBtn.addEventListener('click', async () => {
+          const ok = await copyText(entry.rawUrl);
+          if (ok) {
+            flashButton(copyUrlBtn, 'Copied URL');
+            showFeedback(`Copied install URL for ${m.name || entry.slug}.`, 'ok');
+          } else {
+            showFeedback('Clipboard unavailable. Open manifest.json directly to copy the URL.', 'err');
+          }
+        });
+        actions.appendChild(copyUrlBtn);
+
+        if (includeCopyJson) {
+          const copyJsonBtn = document.createElement('button');
+          copyJsonBtn.type = 'button';
+          copyJsonBtn.className = 'btn';
+          copyJsonBtn.textContent = 'Copy JSON';
+          copyJsonBtn.addEventListener('click', async () => {
+            const ok = await copyText(entry.rawJson);
+            if (ok) {
+              flashButton(copyJsonBtn, 'Copied JSON');
+              showFeedback(`Copied JSON for ${m.name || entry.slug}.`, 'ok');
+            } else {
+              showFeedback('Clipboard unavailable. Use Download to save the file.', 'err');
+            }
+          });
+          actions.appendChild(copyJsonBtn);
+        }
+
+        const dlBtn = document.createElement('button');
+        dlBtn.type = 'button';
+        dlBtn.className = 'btn';
+        dlBtn.textContent = 'Download';
+        dlBtn.addEventListener('click', () => {
+          downloadTextFile(`${entry.slug}-manifest.json`, entry.rawJson);
+          flashButton(dlBtn, 'Downloaded');
+          showFeedback(`Downloaded ${entry.slug}-manifest.json.`, 'ok');
+        });
+        actions.appendChild(dlBtn);
+
+        return actions;
       }
 
       function getFilteredAddons() {
@@ -1278,76 +782,23 @@
           const m = entry.manifest || {};
           if (activeType !== 'ALL' && m.type !== activeType) return false;
           if (!q) return true;
+          const info = getGuideInfo(entry);
           const haystack = [
             entry.slug,
             m.id,
             m.name,
             m.description,
             m.type,
-            m.baseUrl,
+            info.language,
+            info.summary,
+            ...(info.bestFor || []),
             ...(Array.isArray(m.capabilities) ? m.capabilities : []),
-            ...(Array.isArray(m.allowedEmbedHosts) ? m.allowedEmbedHosts : []),
           ]
             .filter(Boolean)
             .join(' ')
             .toLowerCase();
           return haystack.includes(q);
         });
-      }
-
-      function addSpecRow(tbody, label, value, isProse = false) {
-        const tr = document.createElement('tr');
-        const th = document.createElement('th');
-        th.textContent = label;
-        const td = document.createElement('td');
-        td.textContent = value;
-        if (isProse) td.className = 'prose';
-        tr.appendChild(th);
-        tr.appendChild(td);
-        tbody.appendChild(tr);
-      }
-
-      function createAddonLogoEl(entry) {
-        const m = entry.manifest || {};
-        const name = m.name || entry.slug || 'A';
-        const firstProvLogo = Array.isArray(m.providers) && m.providers.length === 1 ? m.providers[0].logo : '';
-        const localLogo = m.logoUrl || firstProvLogo || '';
-        if (localLogo) {
-          const img = document.createElement('img');
-          img.className = 'addon-logo';
-          img.src = localLogo;
-          img.alt = `${name} logo`;
-          img.loading = 'lazy';
-          img.onerror = () => {
-            const fb = document.createElement('div');
-            fb.className = 'addon-logo-fallback';
-            fb.textContent = name.slice(0, 2).toUpperCase();
-            img.replaceWith(fb);
-          };
-          return img;
-        }
-        const fb = document.createElement('div');
-        fb.className = 'addon-logo-fallback';
-        fb.textContent = name.slice(0, 2).toUpperCase();
-        return fb;
-      }
-
-      function createProviderLogoStrip(manifest) {
-        const provs = Array.isArray(manifest?.providers) ? manifest.providers : [];
-        if (provs.length <= 1) return null;
-        const strip = document.createElement('div');
-        strip.className = 'addon-logo-strip';
-        provs.forEach((p) => {
-          if (!p.logo) return;
-          const img = document.createElement('img');
-          img.className = 'addon-logo-mini';
-          img.src = p.logo;
-          img.alt = p.name || p.id;
-          img.title = p.name || p.id;
-          img.loading = 'lazy';
-          strip.appendChild(img);
-        });
-        return strip.childNodes.length ? strip : null;
       }
 
       function renderCatalog() {
@@ -1361,14 +812,14 @@
           const msg = document.createElement('p');
           msg.textContent =
             addons.length === 0
-              ? 'No addon manifests found in addons/index.json yet.'
-              : 'No addons match your current search or type filter.';
+              ? 'No addon manifests found.'
+              : 'No addons match your search or filter.';
           empty.appendChild(msg);
 
           if (addons.length > 0) {
             const resetBtn = document.createElement('button');
             resetBtn.type = 'button';
-            resetBtn.className = 'btn btn-sm';
+            resetBtn.className = 'btn';
             resetBtn.textContent = 'Clear filters';
             resetBtn.addEventListener('click', () => {
               searchQuery = '';
@@ -1386,63 +837,66 @@
 
         filtered.forEach((entry) => {
           const m = entry.manifest || {};
-          const bytes = entry.bytes ?? byteLength(entry.rawJson || '');
-          const card = document.createElement('article');
-          card.className = `addon-card${entry.slug === selectedSlug ? ' is-selected' : ''}`;
-
-          const top = document.createElement('div');
-          top.className = 'addon-card-head';
-          top.appendChild(createAddonLogoEl(entry));
-
-          const topText = document.createElement('div');
-          const title = document.createElement('h3');
-          title.className = 'addon-card-title';
-          title.textContent = m.name || m.id || entry.slug;
-          topText.appendChild(title);
-
           const info = getGuideInfo(entry);
+          const bytes = entry.bytes ?? byteLength(entry.rawJson || '');
+
+          const card = document.createElement('article');
+          card.className = 'card';
+
+          const head = document.createElement('div');
+          head.className = 'card-head';
+          head.appendChild(createAddonLogoEl(entry));
+
+          const headText = document.createElement('div');
+          headText.className = 'card-head-text';
+
+          const title = document.createElement('h3');
+          title.className = 'card-title';
+          title.textContent = m.name || m.id || entry.slug;
+          headText.appendChild(title);
+
           const meta = document.createElement('div');
-          meta.className = 'addon-card-meta';
+          meta.className = 'card-meta';
           meta.textContent = [
             m.id || entry.slug,
             `v${m.version || '1.0.0'}`,
             m.type || 'REST_EMBED',
             info.language || null,
             `${bytes} B`,
-          ].filter(Boolean).join(' · ');
-          topText.appendChild(meta);
-          top.appendChild(topText);
+          ]
+            .filter(Boolean)
+            .join(' · ');
+          headText.appendChild(meta);
 
-          if (info.status) {
-            const badge = document.createElement('span');
-            badge.className = `status-badge ${info.status === 'live' ? 'live' : info.status === 'official' ? 'official' : 'warn'}`;
-            badge.textContent = info.status === 'live' ? 'Live' : info.status === 'api-key' ? 'API key' : info.status === 'cf-gated' ? 'CF-gated' : 'Official';
-            badge.style.marginLeft = 'auto';
-            top.appendChild(badge);
-          }
-          card.appendChild(top);
+          head.appendChild(headText);
+          card.appendChild(head);
 
-          const strip = createProviderLogoStrip(m);
-          if (strip) card.appendChild(strip);
+          const desc = document.createElement('p');
+          desc.className = 'card-desc';
+          desc.textContent = info.summary || m.description;
+          card.appendChild(desc);
 
-          if (m.description || info.summary) {
-            const desc = document.createElement('p');
-            desc.className = 'addon-card-desc';
-            desc.textContent = info.summary || m.description;
-            card.appendChild(desc);
-          }
+          const caps = document.createElement('div');
+          caps.className = 'card-detail';
+          const capList = Array.isArray(m.capabilities) && m.capabilities.length
+            ? m.capabilities.join(' · ')
+            : 'No capabilities listed';
+          const skipText = m.skipTimings ? ' · Intro/Outro timings (AniSkip)' : '';
+          caps.textContent = `${capList}${skipText}`;
+          card.appendChild(caps);
 
           const linkRow = document.createElement('div');
           linkRow.className = 'direct-links';
           const manifestLink = document.createElement('a');
-          manifestLink.href = entry.rawUrl;
+          manifestLink.href = `./${entry.relativePath}`;
           manifestLink.target = '_blank';
           manifestLink.rel = 'noopener noreferrer';
           manifestLink.textContent = 'manifest.json ↗';
           linkRow.appendChild(manifestLink);
+
           if (Array.isArray(m.providers) && m.providers.length === 1 && m.providers[0].url) {
             const scriptLink = document.createElement('a');
-            scriptLink.href = m.providers[0].url;
+            scriptLink.href = `./addons/${entry.slug}/provider.js`;
             scriptLink.target = '_blank';
             scriptLink.rel = 'noopener noreferrer';
             scriptLink.textContent = 'provider.js ↗';
@@ -1450,160 +904,9 @@
           }
           card.appendChild(linkRow);
 
-          const caps = document.createElement('p');
-          caps.className = 'addon-card-caps';
-          const capList = Array.isArray(m.capabilities) && m.capabilities.length
-            ? m.capabilities.join(' · ')
-            : 'No capabilities listed';
-          const safetyText = m.safetyParam
-            ? `Safe param: ${m.safetyParam.query}=${m.safetyParam.safeValue}`
-            : 'No safety param';
-          caps.textContent = `${capList} · ${safetyText}`;
-          card.appendChild(caps);
-
-          const actions = document.createElement('div');
-          actions.className = 'addon-card-actions';
-
-          const copyUrlCardBtn = document.createElement('button');
-          copyUrlCardBtn.type = 'button';
-          copyUrlCardBtn.className = 'btn btn-primary btn-sm';
-          copyUrlCardBtn.textContent = 'Copy URL';
-          copyUrlCardBtn.addEventListener('click', async () => {
-            const ok = await copyText(entry.rawUrl);
-            if (ok) {
-              flashButton(copyUrlCardBtn, 'Copied');
-              showFeedback(`Copied install URL for ${m.name || entry.slug}.`, 'ok');
-            } else {
-              showFeedback('Clipboard unavailable. Select Inspect to copy manually.', 'err');
-            }
-          });
-
-          const copyJsonCardBtn = document.createElement('button');
-          copyJsonCardBtn.type = 'button';
-          copyJsonCardBtn.className = 'btn btn-sm';
-          copyJsonCardBtn.textContent = 'Copy JSON';
-          copyJsonCardBtn.addEventListener('click', async () => {
-            const ok = await copyText(entry.rawJson);
-            if (ok) {
-              flashButton(copyJsonCardBtn, 'Copied');
-              showFeedback(`Copied JSON for ${m.name || entry.slug}.`, 'ok');
-            } else {
-              showFeedback('Clipboard unavailable. Open raw file to copy manually.', 'err');
-            }
-          });
-
-          const dlBtn = document.createElement('button');
-          dlBtn.type = 'button';
-          dlBtn.className = 'btn btn-sm';
-          dlBtn.textContent = 'Download';
-          dlBtn.addEventListener('click', () => {
-            downloadTextFile(`${entry.slug}-manifest.json`, entry.rawJson);
-            flashButton(dlBtn, 'Downloaded');
-            showFeedback(`Downloaded ${entry.slug}-manifest.json.`, 'ok');
-          });
-
-          const inspectBtn = document.createElement('button');
-          inspectBtn.type = 'button';
-          inspectBtn.className = 'btn btn-sm';
-          inspectBtn.textContent = 'Inspect';
-          inspectBtn.addEventListener('click', () => {
-            selectedSlug = entry.slug;
-            renderCatalog();
-            renderExplorer();
-            document.getElementById('explorer').scrollIntoView({ behavior: 'smooth' });
-          });
-
-          actions.appendChild(copyUrlCardBtn);
-          actions.appendChild(copyJsonCardBtn);
-          actions.appendChild(dlBtn);
-          actions.appendChild(inspectBtn);
-          card.appendChild(actions);
-
+          card.appendChild(makeActionButtons(entry, true));
           catalogGrid.appendChild(card);
         });
-      }
-
-      function renderExplorer() {
-        const entry = getSelectedAddon();
-        const enabled = Boolean(entry);
-        copyUrlBtn.disabled = !enabled;
-        headerDownloadBtn.disabled = !enabled;
-        panelCopyBtn.disabled = !enabled;
-        panelDownloadBtn.disabled = !enabled;
-        loadSelectedBtn.disabled = !enabled;
-
-        if (!entry) {
-          installUrlInput.value = '';
-          detailBadge.textContent = '—';
-          codeFileName.textContent = 'manifest.json';
-          manifestCode.textContent = 'No addon selected.';
-          specTableBody.textContent = '';
-          addSpecRow(specTableBody, 'Status', 'Select an addon from the catalog.', true);
-          return;
-        }
-
-        const m = entry.manifest || {};
-        const pretty = entry.rawJson || JSON.stringify(m, null, 2);
-        const bytes = entry.bytes ?? byteLength(pretty);
-
-        installUrlInput.value = entry.rawUrl;
-        openRawLink.href = `./${entry.relativePath}`;
-        detailBadge.textContent = `${m.type || 'REST_EMBED'} · ${bytes} B`;
-        codeFileName.textContent = entry.relativePath;
-        manifestCode.textContent = pretty;
-
-        specTableBody.textContent = '';
-        const info = getGuideInfo(entry);
-        addSpecRow(specTableBody, 'Name', m.name || '—', true);
-        addSpecRow(specTableBody, 'ID', m.id || '—');
-        addSpecRow(specTableBody, 'Version', m.version || '1.0.0');
-        addSpecRow(specTableBody, 'Type', m.type || '—');
-        addSpecRow(specTableBody, 'Runtime', info.runtime || (m.type === 'PROVIDER_REPO' ? 'On-device (no server needed)' : 'Remote REST API'), true);
-        if (info.bestFor.length) addSpecRow(specTableBody, 'Best for', info.bestFor.join(' · '), true);
-        if (info.language) addSpecRow(specTableBody, 'Language', info.language, true);
-        addSpecRow(specTableBody, 'Manifest URL', entry.rawUrl);
-        if (m.logoUrl) addSpecRow(specTableBody, 'Logo URL', m.logoUrl);
-        addSpecRow(specTableBody, 'Base URL', m.baseUrl || '—');
-        if (Array.isArray(m.providers) && m.providers.length > 0) {
-          addSpecRow(
-            specTableBody,
-            'Providers',
-            `${m.providers.length} (${m.providers.map((p) => p.name || p.id).join(', ')})`,
-            true
-          );
-          if (m.providers.length === 1 && m.providers[0].url) {
-            addSpecRow(specTableBody, 'Script URL', m.providers[0].url);
-          }
-        }
-        addSpecRow(
-          specTableBody,
-          'Capabilities',
-          Array.isArray(m.capabilities) && m.capabilities.length ? m.capabilities.join(' · ') : 'None',
-          true
-        );
-        addSpecRow(
-          specTableBody,
-          'Safety parameter',
-          m.safetyParam ? `${m.safetyParam.query}=${m.safetyParam.safeValue}` : 'None'
-        );
-        addSpecRow(specTableBody, 'Search path', m.endpoints?.searchPath || '—');
-        addSpecRow(specTableBody, 'Detail path', m.endpoints?.detailPath || '—');
-        addSpecRow(specTableBody, 'Lookup path', m.endpoints?.lookupPath || '—');
-        addSpecRow(specTableBody, 'Embed SDK URL', m.endpoints?.embedSdkUrl || 'Not set');
-        addSpecRow(specTableBody, 'Embed page template', m.endpoints?.embedPageTemplate || 'Not set');
-        addSpecRow(
-          specTableBody,
-          'Allowed embed hosts',
-          Array.isArray(m.allowedEmbedHosts) && m.allowedEmbedHosts.length
-            ? m.allowedEmbedHosts.join(', ')
-            : 'None'
-        );
-        addSpecRow(
-          specTableBody,
-          'Direct downloads',
-          m.supportsDirectDownload ? 'Supported' : 'Disabled (embed only)',
-          true
-        );
       }
 
       function updateTypeTabs() {
@@ -1612,177 +915,6 @@
           btn.classList.toggle('active', isActive);
           btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
         });
-      }
-
-      function isDisallowedHost(hostname) {
-        const host = hostname.toLowerCase();
-        if (host === 'localhost' || host.endsWith('.localhost') || host === '::1' || host === '[::1]') return true;
-        if (/^(127|10|0)\./.test(host)) return true;
-        if (/^(192\.168|169\.254)\./.test(host)) return true;
-        const m172 = /^172\.(\d{1,3})\./.exec(host);
-        if (m172 && Number(m172[1]) >= 16 && Number(m172[1]) <= 31) return true;
-        const m100 = /^100\.(\d{1,3})\./.exec(host);
-        if (m100 && Number(m100[1]) >= 64 && Number(m100[1]) <= 127) return true;
-        if (/^(fc|fd|fe80:)/i.test(host.replace(/^\[|\]$/g, ''))) return true;
-        return false;
-      }
-
-      function isTrackerHost(hostname) {
-        const host = hostname.toLowerCase();
-        if (TRACKER_SUFFIXES.some((s) => host === s || host.endsWith(`.${s}`))) return true;
-        return host.split('.').some((label) => TRACKER_LABELS.has(label));
-      }
-
-      function checkHttpsUrl(label, value, errors) {
-        if (typeof value !== 'string') {
-          errors.push(`${label} must be a string.`);
-          return;
-        }
-        let parsed;
-        try {
-          parsed = new URL(value);
-        } catch {
-          errors.push(`${label} is not a valid URL.`);
-          return;
-        }
-        if (parsed.protocol !== 'https:') errors.push(`${label} must use https://.`);
-        if (isDisallowedHost(parsed.hostname)) errors.push(`${label} blocks loopback/private/CGNAT hosts (${parsed.hostname}).`);
-        if (isTrackerHost(parsed.hostname)) errors.push(`${label} targets a blocked tracker host (${parsed.hostname}).`);
-        if (FORBIDDEN_EXTENSIONS.test(parsed.pathname)) errors.push(`${label} references a forbidden executable file.`);
-      }
-
-      function validateManifestText(text) {
-        const bytes = byteLength(text);
-        validatorBytes.textContent = `${bytes} bytes`;
-        const errors = [];
-
-        if (bytes > MAX_BYTES) {
-          errors.push(`Manifest exceeds 64 KB limit (${bytes} bytes).`);
-        }
-
-        let data;
-        try {
-          data = JSON.parse(text);
-        } catch (err) {
-          errors.push(`Invalid JSON syntax: ${err.message}`);
-        }
-
-        if (data && typeof data === 'object' && !Array.isArray(data)) {
-          for (const key of Object.keys(data)) {
-            if (!ALLOWED_TOP_LEVEL.has(key)) errors.push(`Unexpected top-level field: ${key}`);
-          }
-          if (typeof data.id !== 'string' || !/^[A-Za-z0-9._-]{3,80}$/.test(data.id)) {
-            errors.push('id must be 3–80 characters (letters, digits, ".", "_", or "-").');
-          }
-          if (typeof data.name !== 'string' || data.name.trim().length < 1 || data.name.length > 80) {
-            errors.push('name must be 1–80 characters.');
-          }
-          if (data.version !== undefined && (typeof data.version !== 'string' || !data.version.trim() || data.version.length > 40)) {
-            errors.push('version must be 1–40 characters.');
-          }
-          if (data.description !== undefined && (typeof data.description !== 'string' || data.description.length > 240)) {
-            errors.push('description must be at most 240 characters.');
-          }
-          if (!ALLOWED_TYPES.has(data.type)) {
-            errors.push('type must be REST_EMBED, REST_DIRECT, or PROVIDER_REPO.');
-          }
-          checkHttpsUrl('baseUrl', data.baseUrl, errors);
-          if (data.logoUrl) checkHttpsUrl('logoUrl', data.logoUrl, errors);
-          if (data.websiteUrl) checkHttpsUrl('websiteUrl', data.websiteUrl, errors);
-
-          if (data.safetyParam !== undefined && data.safetyParam !== null) {
-            if (
-              typeof data.safetyParam !== 'object' ||
-              typeof data.safetyParam.query !== 'string' ||
-              !data.safetyParam.query.trim() ||
-              typeof data.safetyParam.safeValue !== 'string' ||
-              !data.safetyParam.safeValue.trim()
-            ) {
-              errors.push('safetyParam must include non-empty query and safeValue strings.');
-            }
-          }
-
-          if (data.type === 'PROVIDER_REPO') {
-            if (!Array.isArray(data.providers) || data.providers.length === 0) {
-              errors.push('PROVIDER_REPO manifests require a non-empty providers array.');
-            } else {
-              for (const p of data.providers) {
-                if (!p || typeof p !== 'object' || !p.id || !p.name) {
-                  errors.push('Each provider entry requires id and name.');
-                } else {
-                  if (p.url) checkHttpsUrl(`providers[${p.id}].url`, p.url, errors);
-                  if (p.logo) checkHttpsUrl(`providers[${p.id}].logo`, p.logo, errors);
-                }
-              }
-            }
-          } else if (!data.endpoints || typeof data.endpoints !== 'object' || Array.isArray(data.endpoints)) {
-            errors.push('endpoints object is required.');
-          } else {
-            for (const key of Object.keys(data.endpoints)) {
-              if (!ALLOWED_ENDPOINTS.has(key)) errors.push(`Unexpected endpoints field: ${key}`);
-            }
-            for (const key of ['searchPath', 'detailPath', 'lookupPath']) {
-              const val = data.endpoints[key];
-              if (val !== undefined && (typeof val !== 'string' || (val !== '' && !val.startsWith('/')))) {
-                errors.push(`endpoints.${key} must start with "/" when set.`);
-              }
-            }
-            for (const key of ['embedSdkUrl', 'embedPageTemplate']) {
-              const val = data.endpoints[key];
-              if (val !== undefined && val !== null && val !== '') {
-                checkHttpsUrl(`endpoints.${key}`, val, errors);
-              }
-            }
-          }
-
-          if (data.allowedEmbedHosts !== undefined) {
-            if (!Array.isArray(data.allowedEmbedHosts)) {
-              errors.push('allowedEmbedHosts must be an array of hostnames.');
-            } else {
-              for (const host of data.allowedEmbedHosts) {
-                if (typeof host !== 'string' || !HOSTNAME_RE.test(host)) {
-                  errors.push(`Invalid embed hostname (use bare lowercase domain): ${host}`);
-                } else if (isDisallowedHost(host)) {
-                  errors.push(`Embed host blocks private/CGNAT addresses: ${host}`);
-                } else if (isTrackerHost(host)) {
-                  errors.push(`Embed host targets a blocked tracker domain: ${host}`);
-                }
-              }
-            }
-          }
-        } else if (data !== undefined) {
-          errors.push('Root JSON value must be an object.');
-        }
-
-        validationResult.textContent = '';
-        const summary = document.createElement('div');
-        summary.className = `result-summary ${errors.length ? 'err' : 'ok'}`;
-        summary.textContent = errors.length
-          ? `${errors.length} issue${errors.length === 1 ? '' : 's'} found`
-          : `Valid manifest (${bytes} bytes)`;
-        validationResult.appendChild(summary);
-
-        const list = document.createElement('ul');
-        list.className = 'result-list';
-        if (errors.length) {
-          for (const err of errors) {
-            const li = document.createElement('li');
-            li.textContent = err;
-            list.appendChild(li);
-          }
-        } else {
-          const items = [
-            'Ready to add under addons/<slug>/manifest.json.',
-            'Public HTTPS endpoints and host allowlist passed.',
-            'Size is within the 64 KB manifest cap.',
-          ];
-          for (const textItem of items) {
-            const li = document.createElement('li');
-            li.textContent = textItem;
-            list.appendChild(li);
-          }
-        }
-        validationResult.appendChild(list);
       }
 
       searchInput.addEventListener('input', () => {
@@ -1796,64 +928,6 @@
           updateTypeTabs();
           renderCatalog();
         });
-      });
-
-      copyUrlBtn.addEventListener('click', async () => {
-        const entry = getSelectedAddon();
-        if (!entry) return;
-        const ok = await copyText(entry.rawUrl);
-        if (ok) {
-          flashButton(copyUrlBtn, 'Copied URL');
-          showFeedback(`Install URL copied for ${entry.manifest?.name || entry.slug}.`, 'ok');
-        } else {
-          showFeedback('Clipboard unavailable. Select the URL field and copy manually.', 'err');
-        }
-      });
-
-      panelCopyBtn.addEventListener('click', async () => {
-        const entry = getSelectedAddon();
-        if (!entry) return;
-        const ok = await copyText(entry.rawJson);
-        if (ok) {
-          flashButton(panelCopyBtn, 'Copied');
-          showFeedback('Manifest JSON copied to clipboard.', 'ok');
-        } else {
-          showFeedback('Clipboard unavailable. Open raw file to copy manually.', 'err');
-        }
-      });
-
-      function downloadSelected(btn) {
-        const entry = getSelectedAddon();
-        if (!entry) return;
-        downloadTextFile(`${entry.slug}-manifest.json`, entry.rawJson);
-        flashButton(btn, 'Downloaded');
-        showFeedback(`Downloaded ${entry.slug}-manifest.json.`, 'ok');
-      }
-
-      panelDownloadBtn.addEventListener('click', () => downloadSelected(panelDownloadBtn));
-      headerDownloadBtn.addEventListener('click', () => downloadSelected(headerDownloadBtn));
-
-      validatorTextarea.addEventListener('input', () => {
-        validatorBytes.textContent = `${byteLength(validatorTextarea.value)} bytes`;
-      });
-      validateBtn.addEventListener('click', () => validateManifestText(validatorTextarea.value));
-      loadSelectedBtn.addEventListener('click', () => {
-        const entry = getSelectedAddon();
-        if (!entry) return;
-        validatorTextarea.value = entry.rawJson;
-        validateManifestText(entry.rawJson);
-      });
-      loadSampleBtn.addEventListener('click', () => {
-        validatorTextarea.value = SAMPLE_TEMPLATE;
-        validateManifestText(SAMPLE_TEMPLATE);
-      });
-      copyValidatedBtn.addEventListener('click', async () => {
-        const ok = await copyText(validatorTextarea.value);
-        if (ok) flashButton(copyValidatedBtn, 'Copied');
-      });
-      downloadValidatedBtn.addEventListener('click', () => {
-        downloadTextFile('manifest.json', validatorTextarea.value);
-        flashButton(downloadValidatedBtn, 'Downloaded');
       });
 
       async function loadFromRegistry() {
@@ -1878,183 +952,6 @@
           })
         );
         return loaded.filter(Boolean);
-      }
-
-      function getGuideInfo(entry) {
-        const m = entry.manifest || {};
-        const custom = guideMap[entry.slug] || guideMap[m.id] || null;
-        if (custom) {
-          return {
-            bestFor: Array.isArray(custom.bestFor) ? custom.bestFor : [],
-            status: custom.status || (entry.slug === 'anipm' || entry.slug === 'moviebox' ? 'official' : ''),
-            language: custom.language || '',
-            runtime: custom.runtime || '',
-            summary: custom.summary || m.description || 'Declarative JSON addon for Aperture.',
-            playback:
-              custom.playback ||
-              (m.supportsDirectDownload
-                ? 'Direct stream (offline download supported)'
-                : 'Embed player (streaming only)'),
-          };
-        }
-        return {
-          bestFor: ['General'],
-          status: '',
-          language: '',
-          runtime: '',
-          summary: m.description || 'Declarative JSON addon for Aperture.',
-          playback: m.supportsDirectDownload
-            ? 'Direct stream (offline download supported)'
-            : 'Embed player (streaming only)',
-        };
-      }
-
-      function renderGuide() {
-        const categories = ['All'];
-        const seen = new Set(categories);
-        addons.forEach((entry) => {
-          getGuideInfo(entry).bestFor.forEach((cat) => {
-            if (!seen.has(cat)) {
-              seen.add(cat);
-              categories.push(cat);
-            }
-          });
-        });
-
-        if (!seen.has(activeGuideCategory)) activeGuideCategory = 'All';
-
-        guideTabs.textContent = '';
-        categories.forEach((cat) => {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.role = 'tab';
-          btn.className = `tab-btn${cat === activeGuideCategory ? ' active' : ''}`;
-          btn.setAttribute('aria-selected', cat === activeGuideCategory ? 'true' : 'false');
-          btn.textContent = cat;
-          btn.addEventListener('click', () => {
-            activeGuideCategory = cat;
-            renderGuide();
-          });
-          guideTabs.appendChild(btn);
-        });
-
-        const matching = addons.filter((entry) => {
-          if (activeGuideCategory === 'All') return true;
-          return getGuideInfo(entry).bestFor.includes(activeGuideCategory);
-        });
-
-        guideGrid.textContent = '';
-        if (matching.length === 0) {
-          const empty = document.createElement('div');
-          empty.className = 'empty-state';
-          const p = document.createElement('p');
-          p.textContent = 'No addons listed for this category yet.';
-          empty.appendChild(p);
-          guideGrid.appendChild(empty);
-          return;
-        }
-
-        matching.forEach((entry) => {
-          const m = entry.manifest || {};
-          const info = getGuideInfo(entry);
-
-          const card = document.createElement('article');
-          card.className = 'guide-card';
-
-          const head = document.createElement('div');
-          head.className = 'addon-card-head';
-          head.appendChild(createAddonLogoEl(entry));
-
-          const headText = document.createElement('div');
-          const kicker = document.createElement('div');
-          kicker.className = 'guide-kicker';
-          kicker.textContent = info.bestFor.length
-            ? `Best for ${info.bestFor.join(' · ')}`
-            : 'General addon';
-          headText.appendChild(kicker);
-
-          const heading = document.createElement('h3');
-          heading.textContent = m.name || m.id || entry.slug;
-          headText.appendChild(heading);
-          head.appendChild(headText);
-          if (info.status) {
-            const badge = document.createElement('span');
-            badge.className = `status-badge ${info.status === 'live' ? 'live' : info.status === 'official' ? 'official' : 'warn'}`;
-            badge.textContent = info.status === 'live' ? 'Live' : info.status === 'api-key' ? 'API key' : info.status === 'cf-gated' ? 'CF-gated' : 'Official';
-            badge.style.marginLeft = 'auto';
-            head.appendChild(badge);
-          }
-          card.appendChild(head);
-
-          const gStrip = createProviderLogoStrip(m);
-          if (gStrip) card.appendChild(gStrip);
-
-          const summary = document.createElement('p');
-          summary.textContent = info.summary;
-          card.appendChild(summary);
-
-          const detail = document.createElement('div');
-          detail.className = 'guide-detail';
-          const langNote = info.language ? ` · ${info.language}` : '';
-          const runNote = info.runtime ? ` · ${info.runtime}` : '';
-          const safetyNote = m.safetyParam
-            ? ` · Safe mode: ${m.safetyParam.query}=${m.safetyParam.safeValue}`
-            : '';
-          detail.textContent = `${info.playback}${langNote}${runNote}${safetyNote}`;
-          card.appendChild(detail);
-
-          const gLinks = document.createElement('div');
-          gLinks.className = 'direct-links';
-          const gManifest = document.createElement('a');
-          gManifest.href = entry.rawUrl;
-          gManifest.target = '_blank';
-          gManifest.rel = 'noopener noreferrer';
-          gManifest.textContent = 'manifest.json ↗';
-          gLinks.appendChild(gManifest);
-          if (Array.isArray(m.providers) && m.providers.length === 1 && m.providers[0].url) {
-            const gScript = document.createElement('a');
-            gScript.href = m.providers[0].url;
-            gScript.target = '_blank';
-            gScript.rel = 'noopener noreferrer';
-            gScript.textContent = 'provider.js ↗';
-            gLinks.appendChild(gScript);
-          }
-          card.appendChild(gLinks);
-
-          const actions = document.createElement('div');
-          actions.className = 'guide-actions';
-
-          const copyBtn = document.createElement('button');
-          copyBtn.type = 'button';
-          copyBtn.className = 'btn btn-primary btn-sm';
-          copyBtn.textContent = 'Copy URL';
-          copyBtn.addEventListener('click', async () => {
-            const ok = await copyText(entry.rawUrl);
-            if (ok) {
-              flashButton(copyBtn, 'Copied');
-              showFeedback(`Copied install URL for ${m.name || entry.slug}.`, 'ok');
-            } else {
-              showFeedback('Clipboard unavailable. Select Inspect to copy manually.', 'err');
-            }
-          });
-
-          const inspectBtn = document.createElement('button');
-          inspectBtn.type = 'button';
-          inspectBtn.className = 'btn btn-sm';
-          inspectBtn.textContent = 'View Details';
-          inspectBtn.addEventListener('click', () => {
-            selectedSlug = entry.slug;
-            renderCatalog();
-            renderExplorer();
-            document.getElementById('explorer').scrollIntoView({ behavior: 'smooth' });
-          });
-
-          actions.appendChild(copyBtn);
-          actions.appendChild(inspectBtn);
-          card.appendChild(actions);
-
-          guideGrid.appendChild(card);
-        });
       }
 
       async function loadGuide() {
@@ -2086,20 +983,11 @@
           loadGuide(),
         ]);
 
+        addons = sortAddons(addons);
         guideMap = loadedGuide;
         heroAddonCount.textContent = pluralAddons(addons.length);
-        if (addons.length > 0) {
-          selectedSlug = addons[0].slug;
-          validatorTextarea.value = addons[0].rawJson;
-          validateManifestText(addons[0].rawJson);
-        } else {
-          validatorTextarea.value = SAMPLE_TEMPLATE;
-          validateManifestText(SAMPLE_TEMPLATE);
-        }
 
-        renderGuide();
         renderCatalog();
-        renderExplorer();
       }
 
       init();

@@ -142,6 +142,17 @@
         "pattern": "^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$"
       }
     },
+    "skipTimings": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["provider", "baseUrl", "pathTemplate"],
+      "properties": {
+        "provider": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "baseUrl": { "type": "string", "format": "uri", "pattern": "^https://[^\\s]+$" },
+        "pathTemplate": { "type": "string", "pattern": "^/[^\\s]*$" },
+        "idSource": { "type": "string", "maxLength": 40 }
+      }
+    },
     "supportsDirectDownload": {
       "type": "boolean",
       "default": false

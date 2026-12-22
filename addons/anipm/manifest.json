@@ -2,13 +2,17 @@
   "id": "pm.ani.official",
   "name": "Ani.pm (Official Anime API)",
   "version": "1.0.0",
+  "description": "Official Ani.pm Partner REST API & sandboxed Embed Player SDK with MAL lookup and AniSkip intro/outro timings.",
   "type": "REST_EMBED",
+  "ecosystem": "aperture",
   "baseUrl": "https://ani.pm/api/partner/v1",
+  "logoUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/anipm/logo.png",
   "capabilities": [
     "search",
     "detail",
     "lookup",
-    "embed_playback"
+    "embed_playback",
+    "skip_segments"
   ],
   "safetyParam": {
     "query": "adult",
@@ -20,6 +24,12 @@
     "lookupPath": "/lookup",
     "embedSdkUrl": "https://ani.pm/embed/sdk/v1.js",
     "embedPageTemplate": ""
+  },
+  "skipTimings": {
+    "provider": "aniskip",
+    "baseUrl": "https://api.aniskip.com/v2",
+    "pathTemplate": "/skip-times/{malId}/{episode}?types[]=op&types[]=ed&episodeLength=0",
+    "idSource": "malId"
   },
   "allowedEmbedHosts": [
     "ani.pm",

@@ -1,104 +1,43 @@
 {
   "generatedAt": "2026-12-22",
-  "count": 14,
+  "count": 6,
   "addons": [
     {
-      "slug": "aniembed",
-      "id": "com.aperture.provider.aniembed",
-      "name": "AniEmbed",
-      "version": "1.0.2",
-      "description": "Anime streaming provider (English). Extended addon support.",
-      "type": "PROVIDER_REPO",
+      "slug": "moviebox",
+      "id": "com.aperture.moviebox",
+      "name": "MovieBox Aperture",
+      "version": "1.0.0",
+      "description": "MovieBox (Aoneroom BFF) catalog and direct MP4/HLS/DASH stream addon with subtitle caption support.",
+      "type": "REST_DIRECT",
       "ecosystem": "aperture",
-      "baseUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/aniembed",
-      "logoUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/aniembed/logo.png",
-      "providersCount": 1,
-      "types": [
-        "anime"
-      ],
-      "languages": [
-        "en"
-      ],
+      "baseUrl": "https://h5-api.aoneroom.com/wefeed-h5api-bff",
+      "logoUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/moviebox/logo.png",
+      "providersCount": 0,
+      "types": [],
+      "languages": [],
       "capabilities": [
-        "catalog",
-        "meta",
-        "stream",
-        "providers"
+        "search",
+        "detail",
+        "direct_stream",
+        "subtitles"
       ],
       "safetyParam": null,
+      "skipTimings": null,
       "supportsDirectDownload": true,
-      "manifestPath": "addons/aniembed/manifest.json",
-      "rawUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/aniembed/manifest.json",
-      "bytes": 1135
-    },
-    {
-      "slug": "anikoto",
-      "id": "com.aperture.provider.anikoto",
-      "name": "AniKoto",
-      "version": "1.0.9",
-      "description": "Anime streaming provider (English). Extended addon support.",
-      "type": "PROVIDER_REPO",
-      "ecosystem": "aperture",
-      "baseUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/anikoto",
-      "logoUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/anikoto/logo.png",
-      "providersCount": 1,
-      "types": [
-        "anime"
-      ],
-      "languages": [
-        "en"
-      ],
-      "capabilities": [
-        "catalog",
-        "meta",
-        "stream",
-        "providers"
-      ],
-      "safetyParam": null,
-      "supportsDirectDownload": true,
-      "manifestPath": "addons/anikoto/manifest.json",
-      "rawUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/anikoto/manifest.json",
-      "bytes": 1127
-    },
-    {
-      "slug": "animecube",
-      "id": "com.aperture.provider.animecube",
-      "name": "AnimeCube",
-      "version": "1.1.0",
-      "description": "Anime streaming provider (Chinese). Extended addon support.",
-      "type": "PROVIDER_REPO",
-      "ecosystem": "aperture",
-      "baseUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/animecube",
-      "logoUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/animecube/logo.png",
-      "providersCount": 1,
-      "types": [
-        "anime"
-      ],
-      "languages": [
-        "zh"
-      ],
-      "capabilities": [
-        "catalog",
-        "meta",
-        "stream",
-        "providers"
-      ],
-      "safetyParam": null,
-      "supportsDirectDownload": true,
-      "manifestPath": "addons/animecube/manifest.json",
-      "rawUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/animecube/manifest.json",
-      "bytes": 1143
+      "manifestPath": "addons/moviebox/manifest.json",
+      "rawUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/moviebox/manifest.json",
+      "bytes": 1070
     },
     {
       "slug": "anipm",
       "id": "pm.ani.official",
       "name": "Ani.pm (Official Anime API)",
       "version": "1.0.0",
-      "description": "",
+      "description": "Official Ani.pm Partner REST API & sandboxed Embed Player SDK with MAL lookup and AniSkip intro/outro timings.",
       "type": "REST_EMBED",
       "ecosystem": "aperture",
       "baseUrl": "https://ani.pm/api/partner/v1",
-      "logoUrl": "",
+      "logoUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/anipm/logo.png",
       "providersCount": 0,
       "types": [],
       "languages": [],
@@ -106,77 +45,23 @@
         "search",
         "detail",
         "lookup",
-        "embed_playback"
+        "embed_playback",
+        "skip_segments"
       ],
       "safetyParam": {
         "query": "adult",
         "safeValue": "0"
       },
+      "skipTimings": {
+        "provider": "aniskip",
+        "baseUrl": "https://api.aniskip.com/v2",
+        "pathTemplate": "/skip-times/{malId}/{episode}?types[]=op&types[]=ed&episodeLength=0",
+        "idSource": "malId"
+      },
       "supportsDirectDownload": false,
       "manifestPath": "addons/anipm/manifest.json",
       "rawUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/anipm/manifest.json",
-      "bytes": 607
-    },
-    {
-      "slug": "extended-pack",
-      "id": "com.aperture.extended.pack",
-      "name": "Extended Addon Pack",
-      "version": "1.0.0",
-      "description": "All 11 extended streaming providers with logos in one installable pack. Extended addon support.",
-      "type": "PROVIDER_REPO",
-      "ecosystem": "aperture",
-      "baseUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons",
-      "logoUrl": "",
-      "providersCount": 11,
-      "types": [
-        "anime",
-        "movie"
-      ],
-      "languages": [
-        "en",
-        "hi",
-        "zh"
-      ],
-      "capabilities": [
-        "catalog",
-        "meta",
-        "stream",
-        "providers"
-      ],
-      "safetyParam": null,
-      "supportsDirectDownload": true,
-      "manifestPath": "addons/extended-pack/manifest.json",
-      "rawUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/extended-pack/manifest.json",
-      "bytes": 6643
-    },
-    {
-      "slug": "fourkhdhub",
-      "id": "com.aperture.provider.fourkhdhub",
-      "name": "4K HDHub",
-      "version": "1.0.8",
-      "description": "Movies & Series streaming provider (English). Extended addon support.",
-      "type": "PROVIDER_REPO",
-      "ecosystem": "aperture",
-      "baseUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/fourkhdhub",
-      "logoUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/fourkhdhub/logo.png",
-      "providersCount": 1,
-      "types": [
-        "movie"
-      ],
-      "languages": [
-        "en"
-      ],
-      "capabilities": [
-        "catalog",
-        "meta",
-        "stream",
-        "providers"
-      ],
-      "safetyParam": null,
-      "supportsDirectDownload": true,
-      "manifestPath": "addons/fourkhdhub/manifest.json",
-      "rawUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/fourkhdhub/manifest.json",
-      "bytes": 1167
+      "bytes": 1101
     },
     {
       "slug": "hdhub4u",
@@ -202,93 +87,11 @@
         "providers"
       ],
       "safetyParam": null,
+      "skipTimings": null,
       "supportsDirectDownload": true,
       "manifestPath": "addons/hdhub4u/manifest.json",
       "rawUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/hdhub4u/manifest.json",
       "bytes": 1147
-    },
-    {
-      "slug": "hianime",
-      "id": "com.aperture.provider.hianime",
-      "name": "HiAnime",
-      "version": "1.2.2",
-      "description": "Anime streaming provider (English). Extended addon support.",
-      "type": "PROVIDER_REPO",
-      "ecosystem": "aperture",
-      "baseUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/hianime",
-      "logoUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/hianime/logo.png",
-      "providersCount": 1,
-      "types": [
-        "anime"
-      ],
-      "languages": [
-        "en"
-      ],
-      "capabilities": [
-        "catalog",
-        "meta",
-        "stream",
-        "providers"
-      ],
-      "safetyParam": null,
-      "supportsDirectDownload": true,
-      "manifestPath": "addons/hianime/manifest.json",
-      "rawUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/hianime/manifest.json",
-      "bytes": 1127
-    },
-    {
-      "slug": "kartoons",
-      "id": "com.aperture.provider.kartoons",
-      "name": "Kartoons",
-      "version": "1.0.7",
-      "description": "Anime streaming provider (English). Extended addon support.",
-      "type": "PROVIDER_REPO",
-      "ecosystem": "aperture",
-      "baseUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/kartoons",
-      "logoUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/kartoons/logo.png",
-      "providersCount": 1,
-      "types": [
-        "anime"
-      ],
-      "languages": [
-        "en"
-      ],
-      "capabilities": [
-        "catalog",
-        "meta",
-        "stream",
-        "providers"
-      ],
-      "safetyParam": null,
-      "supportsDirectDownload": true,
-      "manifestPath": "addons/kartoons/manifest.json",
-      "rawUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/kartoons/manifest.json",
-      "bytes": 1135
-    },
-    {
-      "slug": "moviebox",
-      "id": "com.aperture.moviebox",
-      "name": "MovieBox Aperture",
-      "version": "1.0.0",
-      "description": "MovieBox (Aoneroom BFF) catalog and direct MP4/HLS/DASH stream addon with subtitle caption support.",
-      "type": "REST_DIRECT",
-      "ecosystem": "aperture",
-      "baseUrl": "https://h5-api.aoneroom.com/wefeed-h5api-bff",
-      "logoUrl": "",
-      "providersCount": 0,
-      "types": [],
-      "languages": [],
-      "capabilities": [
-        "search",
-        "detail",
-        "direct_stream",
-        "subtitles"
-      ],
-      "safetyParam": null,
-      "supportsDirectDownload": true,
-      "manifestPath": "addons/moviebox/manifest.json",
-      "rawUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/moviebox/manifest.json",
-      "bytes": 936
     },
     {
       "slug": "multimovies",
@@ -314,21 +117,22 @@
         "providers"
       ],
       "safetyParam": null,
+      "skipTimings": null,
       "supportsDirectDownload": true,
       "manifestPath": "addons/multimovies/manifest.json",
       "rawUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/multimovies/manifest.json",
       "bytes": 1175
     },
     {
-      "slug": "torbox",
-      "id": "com.aperture.provider.torbox",
-      "name": "TorBox",
-      "version": "1.0.1",
+      "slug": "fourkhdhub",
+      "id": "com.aperture.provider.fourkhdhub",
+      "name": "4K HDHub",
+      "version": "1.0.8",
       "description": "Movies & Series streaming provider (English). Extended addon support.",
       "type": "PROVIDER_REPO",
       "ecosystem": "aperture",
-      "baseUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/torbox",
-      "logoUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/torbox/logo.png",
+      "baseUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/fourkhdhub",
+      "logoUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/fourkhdhub/logo.png",
       "providersCount": 1,
       "types": [
         "movie"
@@ -343,39 +147,11 @@
         "providers"
       ],
       "safetyParam": null,
+      "skipTimings": null,
       "supportsDirectDownload": true,
-      "manifestPath": "addons/torbox/manifest.json",
-      "rawUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/torbox/manifest.json",
-      "bytes": 1139
-    },
-    {
-      "slug": "uhdmovies",
-      "id": "com.aperture.provider.uhdmovies",
-      "name": "UHD Movies",
-      "version": "1.0.4",
-      "description": "Movies & Series streaming provider (English). Extended addon support.",
-      "type": "PROVIDER_REPO",
-      "ecosystem": "aperture",
-      "baseUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/uhdmovies",
-      "logoUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/uhdmovies/logo.png",
-      "providersCount": 1,
-      "types": [
-        "movie"
-      ],
-      "languages": [
-        "en"
-      ],
-      "capabilities": [
-        "catalog",
-        "meta",
-        "stream",
-        "providers"
-      ],
-      "safetyParam": null,
-      "supportsDirectDownload": true,
-      "manifestPath": "addons/uhdmovies/manifest.json",
-      "rawUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/uhdmovies/manifest.json",
-      "bytes": 1165
+      "manifestPath": "addons/fourkhdhub/manifest.json",
+      "rawUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/fourkhdhub/manifest.json",
+      "bytes": 1167
     },
     {
       "slug": "vegamovies",
@@ -401,6 +177,7 @@
         "providers"
       ],
       "safetyParam": null,
+      "skipTimings": null,
       "supportsDirectDownload": true,
       "manifestPath": "addons/vegamovies/manifest.json",
       "rawUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/vegamovies/manifest.json",

@@ -4,7 +4,9 @@
   "version": "1.0.0",
   "description": "MovieBox (Aoneroom BFF) catalog and direct MP4/HLS/DASH stream addon with subtitle caption support.",
   "type": "REST_DIRECT",
+  "ecosystem": "aperture",
   "baseUrl": "https://h5-api.aoneroom.com/wefeed-h5api-bff",
+  "logoUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/moviebox/logo.png",
   "capabilities": [
     "search",
     "detail",
