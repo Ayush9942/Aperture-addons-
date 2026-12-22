@@ -405,13 +405,19 @@
     }
 
     .addon-logo {
-      width: 46px;
-      height: 46px;
+      width: 48px;
+      height: 48px;
       border-radius: 10px;
-      object-fit: cover;
+      object-fit: contain;
+      padding: 4px;
       background: #141419;
       border: 1px solid var(--border);
       flex-shrink: 0;
+    }
+
+    .addon-logo.is-light {
+      background: #f5f5f7;
+      border-color: #d4d4d8;
     }
 
     .addon-logo-fallback {
@@ -459,6 +465,30 @@
     .card-detail {
       font-size: 0.82rem;
       color: var(--muted);
+    }
+
+    .skip-box {
+      padding: 10px 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+
+    .skip-box-title {
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .skip-box-line {
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      color: var(--muted);
+      overflow-wrap: anywhere;
     }
 
     .direct-links {
@@ -749,6 +779,8 @@
         setTimeout(() => URL.revokeObjectURL(url), 1000);
       }
 
+      const LIGHT_BACKING_SLUGS = new Set(['fourkhdhub']);
+
       function createAddonLogoEl(entry) {
         const m = entry.manifest || {};
         const name = m.name || entry.slug || 'A';
@@ -757,10 +789,13 @@
         const localLogo = `./addons/${entry.slug}/logo.png`;
 
         const img = document.createElement('img');
-        img.className = 'addon-logo';
+        img.className = `addon-logo${LIGHT_BACKING_SLUGS.has(entry.slug) ? ' is-light' : ''}`;
         img.src = localLogo;
         img.alt = `${name} logo`;
-        img.loading = 'lazy';
+        img.width = 48;
+        img.height = 48;
+        img.loading = 'eager';
+        img.decoding = 'sync';
         img.referrerPolicy = 'no-referrer';
         img.onerror = () => {
           if (remoteLogo && img.src !== remoteLogo && !img.dataset.triedRemote) {
@@ -774,6 +809,45 @@
           img.replaceWith(fb);
         };
         return img;
+      }
+
+      function skipLabel(p) {
+        if (p === 'aniskip') return 'AniSkip';
+        if (p === 'theintrodb') return 'TheIntroDB';
+        if (p === 'introdb') return 'IntroDB';
+        return p;
+      }
+
+      function buildSkipBox(skipTimings) {
+        if (!skipTimings || typeof skipTimings !== 'object') return null;
+        const box = document.createElement('div');
+        box.className = 'skip-box';
+
+        const title = document.createElement('div');
+        title.className = 'skip-box-title';
+        const providers = [skipTimings.provider, skipTimings.fallback && skipTimings.fallback.provider]
+          .filter(Boolean)
+          .map(skipLabel)
+          .join(' → ');
+        const segments = skipTimings.provider === 'aniskip' ? 'OP / ED' : 'Intro / Recap / Outro / Post-credits';
+        title.textContent = `Skip timings: ${providers} (${segments})`;
+        box.appendChild(title);
+
+        const primaryLine = document.createElement('div');
+        primaryLine.className = 'skip-box-line';
+        const idTag = skipTimings.idSource ? `[${skipTimings.idSource}] ` : '';
+        primaryLine.textContent = `${idTag}${skipTimings.baseUrl}${skipTimings.pathTemplate}`;
+        box.appendChild(primaryLine);
+
+        if (skipTimings.fallback && skipTimings.fallback.baseUrl) {
+          const fbLine = document.createElement('div');
+          fbLine.className = 'skip-box-line';
+          const fbId = skipTimings.fallback.idSource ? `[${skipTimings.fallback.idSource}] ` : '';
+          fbLine.textContent = `Fallback: ${fbId}${skipTimings.fallback.baseUrl}${skipTimings.fallback.pathTemplate}`;
+          box.appendChild(fbLine);
+        }
+
+        return box;
       }
 
       function getGuideInfo(entry) {
@@ -867,6 +941,8 @@
             m.type,
             info.language,
             info.summary,
+            m.skipTimings && m.skipTimings.provider,
+            m.skipTimings && m.skipTimings.fallback && m.skipTimings.fallback.provider,
             ...(info.bestFor || []),
             ...(Array.isArray(m.capabilities) ? m.capabilities : []),
           ]
@@ -954,20 +1030,13 @@
 
           const caps = document.createElement('div');
           caps.className = 'card-detail';
-          const capList = Array.isArray(m.capabilities) && m.capabilities.length
+          caps.textContent = Array.isArray(m.capabilities) && m.capabilities.length
             ? m.capabilities.join(' · ')
             : 'No capabilities listed';
-          const skipLabel = (p) => {
-            if (p === 'aniskip') return 'AniSkip';
-            if (p === 'theintrodb') return 'TheIntroDB';
-            if (p === 'introdb') return 'IntroDB';
-            return p;
-          };
-          const skipText = m.skipTimings
-            ? ` · Skip timings (${[m.skipTimings.provider, m.skipTimings.fallback && m.skipTimings.fallback.provider].filter(Boolean).map(skipLabel).join(' / ')})`
-            : '';
-          caps.textContent = `${capList}${skipText}`;
           card.appendChild(caps);
+
+          const skipBox = buildSkipBox(m.skipTimings);
+          if (skipBox) card.appendChild(skipBox);
 
           const linkRow = document.createElement('div');
           linkRow.className = 'direct-links';
@@ -977,6 +1046,13 @@
           manifestLink.rel = 'noopener noreferrer';
           manifestLink.textContent = 'manifest.json ↗';
           linkRow.appendChild(manifestLink);
+
+          const logoLink = document.createElement('a');
+          logoLink.href = `./addons/${entry.slug}/logo.png`;
+          logoLink.target = '_blank';
+          logoLink.rel = 'noopener noreferrer';
+          logoLink.textContent = 'logo.png ↗';
+          linkRow.appendChild(logoLink);
 
           if (Array.isArray(m.providers) && m.providers.length === 1 && m.providers[0].url) {
             const scriptLink = document.createElement('a');

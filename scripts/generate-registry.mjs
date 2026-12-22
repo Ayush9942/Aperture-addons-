@@ -37,6 +37,9 @@ for (const entry of entries) {
   const types = [...new Set(providers.flatMap((p) => (Array.isArray(p.types) ? p.types : [])))];
   const languages = [...new Set(providers.flatMap((p) => (Array.isArray(p.languages) ? p.languages : [])))];
 
+  const providerUrl =
+    providers.length === 1 && providers[0].url ? providers[0].url : null;
+
   addons.push({
     slug: entry.name,
     id: data.id,
@@ -55,6 +58,8 @@ for (const entry of entries) {
     skipTimings: data.skipTimings || null,
     supportsDirectDownload: Boolean(data.supportsDirectDownload),
     manifestPath: relativePath,
+    manifestUrl: `${RAW_BASE}/${relativePath}`,
+    providerUrl,
     rawUrl: `${RAW_BASE}/${relativePath}`,
     bytes: Buffer.byteLength(raw, 'utf8'),
   });

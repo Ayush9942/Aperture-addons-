@@ -1,7 +1,7 @@
 {
   "id": "com.aperture.provider.multimovies",
   "name": "MultiMovies",
-  "version": "1.1",
+  "version": "1.2",
   "description": "Movies & Series streaming provider (Hindi). Extended addon support.",
   "type": "PROVIDER_REPO",
   "ecosystem": "aperture",

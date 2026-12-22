@@ -35,7 +35,22 @@ function _domains() {
 function getInfo() {
   return {
     name: 'VegaMovies', lang: 'hi', baseUrl: DEFAULT_MAIN,
-    logo: DEFAULT_MAIN + '/favicon.ico', type: 'movie', version: '1.1'
+    logo: 'https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/vegamovies/logo.png',
+    type: 'movie', version: '1.2',
+    skipTimings: {
+      provider: 'theintrodb',
+      baseUrl: 'https://api.theintrodb.org/v4',
+      pathTemplate: '/media?tmdb_id={tmdbId}&season={season}&episode={episode}',
+      moviePathTemplate: '/media?tmdb_id={tmdbId}',
+      idSource: 'tmdbId',
+      fallback: {
+        provider: 'introdb',
+        baseUrl: 'https://api.introdb.app',
+        pathTemplate: '/segments?imdb_id={imdbId}&season={season}&episode={episode}',
+        moviePathTemplate: '/segments?imdb_id={imdbId}&is_movie=true',
+        idSource: 'imdbId'
+      }
+    }
   };
 }
 
