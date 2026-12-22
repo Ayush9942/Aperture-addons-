@@ -411,6 +411,66 @@
       border: 1px solid var(--border);
     }
 
+    .addon-logo-mini {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      object-fit: cover;
+      background: #141419;
+      border: 1px solid var(--border);
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      background: #141419;
+    }
+
+    .status-badge.live {
+      color: #4ade80;
+      border-color: rgba(74, 222, 128, 0.35);
+      background: rgba(34, 197, 94, 0.12);
+    }
+
+    .status-badge.warn {
+      color: #fbbf24;
+      border-color: rgba(251, 191, 36, 0.35);
+      background: rgba(245, 158, 11, 0.12);
+    }
+
+    .status-badge.official {
+      color: #e4e4e7;
+      border-color: rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .direct-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-family: var(--mono);
+      font-size: 0.76rem;
+    }
+
+    .direct-links a {
+      color: var(--muted);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      transition: color 160ms var(--ease);
+    }
+
+    .direct-links a:hover {
+      color: var(--text);
+    }
+
     .addon-card-title {
       margin: 0 0 4px;
       font-size: 1.08rem;
@@ -964,15 +1024,15 @@
         <div class="steps-grid">
           <div class="step">
             <h3>01. Copy URL or download</h3>
-            <p>Tap <strong>Copy URL</strong> on any addon card for a GitHub raw install link, or tap <strong>Download</strong> to save <code>manifest.json</code> locally.</p>
+            <p>Tap <strong>Copy URL</strong> on any addon card for a GitHub raw install link, or grab the <strong>Extended Addon Pack</strong> to add all 11 providers at once.</p>
           </div>
           <div class="step">
-            <h3>02. Add inside Aperture</h3>
-            <p>Open <strong>Settings → Addons</strong> (above Playback Providers), paste the HTTPS raw URL, and tap Install.</p>
+            <h3>02. Runs locally on Android</h3>
+            <p>Open <strong>Settings → Addons</strong>, paste the HTTPS raw URL, and install. Extended addons download their script &amp; logo directly to your device and fetch from their own sources—no server to host.</p>
           </div>
           <div class="step">
             <h3>03. Publish a new addon</h3>
-            <p>Create <code>addons/&lt;slug&gt;/manifest.json</code>, run <code>npm run build</code> to validate and refresh <code>addons/index.json</code>, then push to GitHub.</p>
+            <p>Create <code>addons/&lt;slug&gt;/manifest.json</code> (plus optional <code>provider.js</code> &amp; <code>logo.png</code>), run <code>npm run build</code> to validate and refresh <code>addons/index.json</code>, then push.</p>
           </div>
         </div>
       </div>
@@ -1340,27 +1400,55 @@
           title.textContent = m.name || m.id || entry.slug;
           topText.appendChild(title);
 
+          const info = getGuideInfo(entry);
           const meta = document.createElement('div');
           meta.className = 'addon-card-meta';
           meta.textContent = [
             m.id || entry.slug,
             `v${m.version || '1.0.0'}`,
             m.type || 'REST_EMBED',
+            info.language || null,
             `${bytes} B`,
-          ].join(' · ');
+          ].filter(Boolean).join(' · ');
           topText.appendChild(meta);
           top.appendChild(topText);
+
+          if (info.status) {
+            const badge = document.createElement('span');
+            badge.className = `status-badge ${info.status === 'live' ? 'live' : info.status === 'official' ? 'official' : 'warn'}`;
+            badge.textContent = info.status === 'live' ? 'Live' : info.status === 'api-key' ? 'API key' : info.status === 'cf-gated' ? 'CF-gated' : 'Official';
+            badge.style.marginLeft = 'auto';
+            top.appendChild(badge);
+          }
           card.appendChild(top);
 
           const strip = createProviderLogoStrip(m);
           if (strip) card.appendChild(strip);
 
-          if (m.description) {
+          if (m.description || info.summary) {
             const desc = document.createElement('p');
             desc.className = 'addon-card-desc';
-            desc.textContent = m.description;
+            desc.textContent = info.summary || m.description;
             card.appendChild(desc);
           }
+
+          const linkRow = document.createElement('div');
+          linkRow.className = 'direct-links';
+          const manifestLink = document.createElement('a');
+          manifestLink.href = entry.rawUrl;
+          manifestLink.target = '_blank';
+          manifestLink.rel = 'noopener noreferrer';
+          manifestLink.textContent = 'manifest.json ↗';
+          linkRow.appendChild(manifestLink);
+          if (Array.isArray(m.providers) && m.providers.length === 1 && m.providers[0].url) {
+            const scriptLink = document.createElement('a');
+            scriptLink.href = m.providers[0].url;
+            scriptLink.target = '_blank';
+            scriptLink.rel = 'noopener noreferrer';
+            scriptLink.textContent = 'provider.js ↗';
+            linkRow.appendChild(scriptLink);
+          }
+          card.appendChild(linkRow);
 
           const caps = document.createElement('p');
           caps.className = 'addon-card-caps';
@@ -1465,10 +1553,16 @@
         manifestCode.textContent = pretty;
 
         specTableBody.textContent = '';
+        const info = getGuideInfo(entry);
         addSpecRow(specTableBody, 'Name', m.name || '—', true);
         addSpecRow(specTableBody, 'ID', m.id || '—');
         addSpecRow(specTableBody, 'Version', m.version || '1.0.0');
         addSpecRow(specTableBody, 'Type', m.type || '—');
+        addSpecRow(specTableBody, 'Runtime', info.runtime || (m.type === 'PROVIDER_REPO' ? 'On-device (no server needed)' : 'Remote REST API'), true);
+        if (info.bestFor.length) addSpecRow(specTableBody, 'Best for', info.bestFor.join(' · '), true);
+        if (info.language) addSpecRow(specTableBody, 'Language', info.language, true);
+        addSpecRow(specTableBody, 'Manifest URL', entry.rawUrl);
+        if (m.logoUrl) addSpecRow(specTableBody, 'Logo URL', m.logoUrl);
         addSpecRow(specTableBody, 'Base URL', m.baseUrl || '—');
         if (Array.isArray(m.providers) && m.providers.length > 0) {
           addSpecRow(
@@ -1477,6 +1571,9 @@
             `${m.providers.length} (${m.providers.map((p) => p.name || p.id).join(', ')})`,
             true
           );
+          if (m.providers.length === 1 && m.providers[0].url) {
+            addSpecRow(specTableBody, 'Script URL', m.providers[0].url);
+          }
         }
         addSpecRow(
           specTableBody,
@@ -1789,6 +1886,9 @@
         if (custom) {
           return {
             bestFor: Array.isArray(custom.bestFor) ? custom.bestFor : [],
+            status: custom.status || (entry.slug === 'anipm' || entry.slug === 'moviebox' ? 'official' : ''),
+            language: custom.language || '',
+            runtime: custom.runtime || '',
             summary: custom.summary || m.description || 'Declarative JSON addon for Aperture.',
             playback:
               custom.playback ||
@@ -1799,6 +1899,9 @@
         }
         return {
           bestFor: ['General'],
+          status: '',
+          language: '',
+          runtime: '',
           summary: m.description || 'Declarative JSON addon for Aperture.',
           playback: m.supportsDirectDownload
             ? 'Direct stream (offline download supported)'
@@ -1874,6 +1977,13 @@
           heading.textContent = m.name || m.id || entry.slug;
           headText.appendChild(heading);
           head.appendChild(headText);
+          if (info.status) {
+            const badge = document.createElement('span');
+            badge.className = `status-badge ${info.status === 'live' ? 'live' : info.status === 'official' ? 'official' : 'warn'}`;
+            badge.textContent = info.status === 'live' ? 'Live' : info.status === 'api-key' ? 'API key' : info.status === 'cf-gated' ? 'CF-gated' : 'Official';
+            badge.style.marginLeft = 'auto';
+            head.appendChild(badge);
+          }
           card.appendChild(head);
 
           const gStrip = createProviderLogoStrip(m);
@@ -1885,11 +1995,31 @@
 
           const detail = document.createElement('div');
           detail.className = 'guide-detail';
+          const langNote = info.language ? ` · ${info.language}` : '';
+          const runNote = info.runtime ? ` · ${info.runtime}` : '';
           const safetyNote = m.safetyParam
             ? ` · Safe mode: ${m.safetyParam.query}=${m.safetyParam.safeValue}`
             : '';
-          detail.textContent = `${info.playback}${safetyNote}`;
+          detail.textContent = `${info.playback}${langNote}${runNote}${safetyNote}`;
           card.appendChild(detail);
+
+          const gLinks = document.createElement('div');
+          gLinks.className = 'direct-links';
+          const gManifest = document.createElement('a');
+          gManifest.href = entry.rawUrl;
+          gManifest.target = '_blank';
+          gManifest.rel = 'noopener noreferrer';
+          gManifest.textContent = 'manifest.json ↗';
+          gLinks.appendChild(gManifest);
+          if (Array.isArray(m.providers) && m.providers.length === 1 && m.providers[0].url) {
+            const gScript = document.createElement('a');
+            gScript.href = m.providers[0].url;
+            gScript.target = '_blank';
+            gScript.rel = 'noopener noreferrer';
+            gScript.textContent = 'provider.js ↗';
+            gLinks.appendChild(gScript);
+          }
+          card.appendChild(gLinks);
 
           const actions = document.createElement('div');
           actions.className = 'guide-actions';
