@@ -11,6 +11,14 @@ Curated declarative JSON addon manifests and provider packs for **Aperture** (`c
 5. **4K HDHub** (`addons/fourkhdhub/`) — 4K HDR movies & web series provider.
 6. **VegaMovies** (`addons/vegamovies/`) — Latest releases, web series, and dual-audio provider.
 
+## All-in-One Repository URL
+
+Add this single URL in Aperture to discover and download any addon from this repo:
+
+```text
+https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/repo.json
+```
+
 ## Build & Validate
 
 ```bash

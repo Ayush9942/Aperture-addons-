@@ -204,6 +204,64 @@
       max-width: 58ch;
     }
 
+    .repo-bar {
+      margin-top: 24px;
+      padding: 16px 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .repo-bar-info {
+      flex: 1 1 320px;
+      min-width: 0;
+    }
+
+    .repo-bar-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .repo-bar-label a {
+      color: var(--muted);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      font-weight: 500;
+      transition: color 160ms var(--ease);
+    }
+
+    .repo-bar-label a:hover {
+      color: var(--text);
+    }
+
+    .repo-url {
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      color: var(--text);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      display: block;
+    }
+
+    .repo-bar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
     .feedback {
       margin-top: 14px;
       min-height: 22px;
@@ -509,6 +567,7 @@
       <a class="brand" href="#top">Aperture Addons</a>
       <nav class="nav" aria-label="Primary">
         <a href="#catalog">All Addons</a>
+        <a href="./repo.json" target="_blank" rel="noopener noreferrer">Repo JSON</a>
         <a href="./addons/index.json" target="_blank" rel="noopener noreferrer">Registry JSON</a>
       </nav>
       <div class="topbar-cta">
@@ -529,8 +588,21 @@
         </div>
         <h1>Official addons for Aperture</h1>
         <p class="hero-lead">
-          Copy an install URL or download a manifest JSON file in one tap, then paste it into Aperture → Settings → Addons.
+          Add the single repository URL below to access every addon at once, or copy and download individual manifests into Aperture → Settings → Addons.
         </p>
+        <div class="repo-bar" aria-label="All-in-one addon repository">
+          <div class="repo-bar-info">
+            <div class="repo-bar-label">
+              <span>All-in-one Repository URL</span>
+              <a href="./repo.json" target="_blank" rel="noopener noreferrer">repo.json ↗</a>
+            </div>
+            <code id="repoUrlText" class="repo-url">https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/repo.json</code>
+          </div>
+          <div class="repo-bar-actions">
+            <button id="copyRepoUrlBtn" class="btn btn-primary" type="button">Copy Repo URL</button>
+            <button id="downloadRepoBtn" class="btn" type="button">Download repo.json</button>
+          </div>
+        </div>
         <div id="actionFeedback" class="feedback" role="status" aria-live="polite"></div>
       </div>
     </section>
@@ -576,6 +648,7 @@
     <div class="container footer-inner">
       <span>Aperture Addons · MIT License</span>
       <div class="footer-links">
+        <a href="./repo.json" target="_blank" rel="noopener noreferrer">Repo JSON</a>
         <a href="./addons/index.json" target="_blank" rel="noopener noreferrer">Registry Index</a>
         <a href="https://github.com/Ayush9942/Aperture-addons-" target="_blank" rel="noopener noreferrer">GitHub Repository</a>
       </div>
@@ -585,6 +658,7 @@
   <script>
     (() => {
       const RAW_BASE = 'https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main';
+      const REPO_RAW_URL = `${RAW_BASE}/repo.json`;
       const PREFERRED_ORDER = ['moviebox', 'anipm', 'hdhub4u', 'multimovies', 'fourkhdhub', 'vegamovies'];
 
       let addons = [];
@@ -594,6 +668,8 @@
 
       const heroAddonCount = document.getElementById('heroAddonCount');
       const actionFeedback = document.getElementById('actionFeedback');
+      const copyRepoUrlBtn = document.getElementById('copyRepoUrlBtn');
+      const downloadRepoBtn = document.getElementById('downloadRepoBtn');
       const searchInput = document.getElementById('searchInput');
       const resultCount = document.getElementById('resultCount');
       const catalogGrid = document.getElementById('catalogGrid');
@@ -936,6 +1012,29 @@
           updateTypeTabs();
           renderCatalog();
         });
+      });
+
+      copyRepoUrlBtn.addEventListener('click', async () => {
+        const ok = await copyText(REPO_RAW_URL);
+        if (ok) {
+          flashButton(copyRepoUrlBtn, 'Copied URL');
+          showFeedback('Copied all-in-one repository URL (repo.json).', 'ok');
+        } else {
+          showFeedback('Clipboard unavailable. Open repo.json directly to copy the URL.', 'err');
+        }
+      });
+
+      downloadRepoBtn.addEventListener('click', async () => {
+        try {
+          const res = await fetch('./repo.json', { cache: 'no-store' });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const text = await res.text();
+          downloadTextFile('aperture-addons-repo.json', text);
+          flashButton(downloadRepoBtn, 'Downloaded');
+          showFeedback('Downloaded aperture-addons-repo.json.', 'ok');
+        } catch {
+          showFeedback('Could not download repo.json right now.', 'err');
+        }
       });
 
       async function loadFromRegistry() {

@@ -7,6 +7,7 @@ const PORT = Number(process.env.PORT) || 3000;
 const HOST = '0.0.0.0';
 const ROOT_DIR = path.dirname(fileURLToPath(import.meta.url));
 const INDEX_FILE = path.resolve(ROOT_DIR, 'index.html');
+const REPO_FILE = path.resolve(ROOT_DIR, 'repo.json');
 const ADDONS_DIR = path.resolve(ROOT_DIR, 'addons');
 const SCHEMAS_DIR = path.resolve(ROOT_DIR, 'schemas');
 
@@ -113,6 +114,19 @@ const server = http.createServer((req, res) => {
       return;
     }
     send(res, 200, 'text/html; charset=utf-8', fs.readFileSync(INDEX_FILE, 'utf8'));
+    return;
+  }
+
+  if (pathname === '/repo.json' || pathname === '/download/repo.json') {
+    if (!fs.existsSync(REPO_FILE)) {
+      send(res, 404, 'application/json; charset=utf-8', JSON.stringify({ error: 'Not found' }));
+      return;
+    }
+    const headers = { 'Access-Control-Allow-Origin': '*' };
+    if (pathname === '/download/repo.json') {
+      headers['Content-Disposition'] = 'attachment; filename="aperture-addons-repo.json"';
+    }
+    send(res, 200, 'application/json; charset=utf-8', fs.readFileSync(REPO_FILE), headers);
     return;
   }
 
