@@ -38,7 +38,7 @@ function getInfo() {
     // no /favicon.ico on this install, the theme icon is the only one served
     logo: DEFAULT_MAIN + '/wp-content/uploads/2024/01/'
       + 'cropped-CompressJPEG.online_512x512_image-192x192.png',
-    type: 'movie', version: '1.0.4'
+    type: 'movie', version: '1.1'
   };
 }
 

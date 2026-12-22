@@ -881,7 +881,15 @@
           const capList = Array.isArray(m.capabilities) && m.capabilities.length
             ? m.capabilities.join(' · ')
             : 'No capabilities listed';
-          const skipText = m.skipTimings ? ' · Intro/Outro timings (AniSkip)' : '';
+          const skipLabel = (p) => {
+            if (p === 'aniskip') return 'AniSkip';
+            if (p === 'theintrodb') return 'TheIntroDB';
+            if (p === 'introdb') return 'IntroDB';
+            return p;
+          };
+          const skipText = m.skipTimings
+            ? ` · Skip timings (${[m.skipTimings.provider, m.skipTimings.fallback && m.skipTimings.fallback.provider].filter(Boolean).map(skipLabel).join(' / ')})`
+            : '';
           caps.textContent = `${capList}${skipText}`;
           card.appendChild(caps);
 

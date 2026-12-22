@@ -34,7 +34,7 @@ function _domains() {
 function getInfo() {
   return {
     name: '4K HDHub', lang: 'en', baseUrl: 'https://4khdhub.link',
-    logo: 'https://4khdhub.link/favicon.ico', type: 'movie', version: '1.0.8'
+    logo: 'https://4khdhub.link/favicon.ico', type: 'movie', version: '1.1'
   };
 }
 

@@ -1,7 +1,7 @@
 {
   "id": "pm.ani.official",
   "name": "Ani.pm (Official Anime API)",
-  "version": "1.0.0",
+  "version": "1.1",
   "description": "Official Ani.pm Partner REST API & sandboxed Embed Player SDK with MAL lookup and AniSkip intro/outro timings.",
   "type": "REST_EMBED",
   "ecosystem": "aperture",

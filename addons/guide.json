@@ -8,8 +8,8 @@
     ],
     "status": "official",
     "language": "Multi-language",
-    "summary": "All-in-one addon for watching movies, web series, anime, and TV shows with direct MP4, HLS, and DASH streams plus subtitle captions.",
-    "playback": "Direct stream (offline download supported)"
+    "summary": "All-in-one addon for watching movies, web series, anime, and TV shows with direct MP4, HLS, and DASH streams, subtitle captions, and TheIntroDB/IntroDB skip timings.",
+    "playback": "Direct stream + skip timings (offline download supported)"
   },
   "anipm": {
     "bestFor": [
@@ -28,8 +28,8 @@
     ],
     "status": "live",
     "language": "English / Hindi",
-    "summary": "Bollywood, Hollywood, Hindi Dubbed, and Web Series catalogs with fast search, details, and multi-quality direct links.",
-    "playback": "Direct stream via Aperture Player"
+    "summary": "Bollywood, Hollywood, Hindi Dubbed, and Web Series catalogs with fast search, TMDB details, TheIntroDB/IntroDB skip timings, and multi-quality direct links.",
+    "playback": "Direct stream + skip timings via Aperture Player"
   },
   "multimovies": {
     "bestFor": [
@@ -39,8 +39,8 @@
     ],
     "status": "live",
     "language": "Hindi / English",
-    "summary": "Movies, TV Shows, Bollywood, Hindi Anime, Action, and Animation catalogs running directly on Android.",
-    "playback": "Direct stream via Aperture Player"
+    "summary": "Movies, TV Shows, Bollywood, Hindi Anime, Action, and Animation catalogs with IMDb/TMDB IDs and TheIntroDB/IntroDB skip timings.",
+    "playback": "Direct stream + skip timings via Aperture Player"
   },
   "fourkhdhub": {
     "bestFor": [
@@ -50,8 +50,8 @@
     ],
     "status": "live",
     "language": "English / Hindi",
-    "summary": "Latest Movies, Episodes, 4K HDR, Hindi Movies, and Korean Series catalogs with search, details, and multi-quality direct links.",
-    "playback": "Direct stream via Aperture Player"
+    "summary": "Latest Movies, Episodes, 4K HDR, Hindi Movies, and Korean Series catalogs with TMDB details, TheIntroDB/IntroDB skip timings, and multi-quality direct links.",
+    "playback": "Direct stream + skip timings via Aperture Player"
   },
   "vegamovies": {
     "bestFor": [
@@ -61,7 +61,7 @@
     ],
     "status": "live",
     "language": "Hindi / Dual Audio",
-    "summary": "Latest releases, Netflix, Amazon Prime, Anime Series, and Korean Series catalogs with automatic live domain resolution.",
-    "playback": "Direct stream via Aperture Player"
+    "summary": "Latest releases, Netflix, Amazon Prime, Anime Series, and Korean Series catalogs with automatic live domain resolution, TMDB IDs, and TheIntroDB/IntroDB skip timings.",
+    "playback": "Direct stream + skip timings via Aperture Player"
   }
 }

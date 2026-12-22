@@ -36,7 +36,7 @@ function _domains() {
 function getInfo() {
   return {
     name: 'HDHub4u', lang: 'hi', baseUrl: FALLBACK,
-    logo: FALLBACK + '/favicon.ico', type: 'movie', version: '1.2.5'
+    logo: FALLBACK + '/favicon.ico', type: 'movie', version: '1.1'
   };
 }
 

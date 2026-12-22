@@ -204,16 +204,25 @@ for (const file of manifests) {
       validateHttpsUrl('websiteUrl', data.websiteUrl, errors);
     }
     if (data.skipTimings !== undefined && data.skipTimings !== null) {
-      if (typeof data.skipTimings !== 'object' || Array.isArray(data.skipTimings)) {
-        errors.push('skipTimings must be an object');
-      } else {
-        if (typeof data.skipTimings.provider !== 'string' || !data.skipTimings.provider.trim()) {
-          errors.push('skipTimings.provider is required');
+      const validateSkipConfig = (label, cfg) => {
+        if (typeof cfg !== 'object' || Array.isArray(cfg)) {
+          errors.push(`${label} must be an object`);
+          return;
         }
-        validateHttpsUrl('skipTimings.baseUrl', data.skipTimings.baseUrl, errors);
-        if (typeof data.skipTimings.pathTemplate !== 'string' || !data.skipTimings.pathTemplate.startsWith('/')) {
-          errors.push('skipTimings.pathTemplate must start with "/"');
+        if (typeof cfg.provider !== 'string' || !cfg.provider.trim()) {
+          errors.push(`${label}.provider is required`);
         }
+        validateHttpsUrl(`${label}.baseUrl`, cfg.baseUrl, errors);
+        if (typeof cfg.pathTemplate !== 'string' || !cfg.pathTemplate.startsWith('/')) {
+          errors.push(`${label}.pathTemplate must start with "/"`);
+        }
+        if (cfg.moviePathTemplate !== undefined && (typeof cfg.moviePathTemplate !== 'string' || !cfg.moviePathTemplate.startsWith('/'))) {
+          errors.push(`${label}.moviePathTemplate must start with "/"`);
+        }
+      };
+      validateSkipConfig('skipTimings', data.skipTimings);
+      if (data.skipTimings.fallback !== undefined && data.skipTimings.fallback !== null) {
+        validateSkipConfig('skipTimings.fallback', data.skipTimings.fallback);
       }
     }
     if (data.isNsfw !== undefined && typeof data.isNsfw !== 'boolean') {

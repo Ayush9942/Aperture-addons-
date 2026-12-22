@@ -35,7 +35,7 @@ function _domains() {
 function getInfo() {
   return {
     name: 'VegaMovies', lang: 'hi', baseUrl: DEFAULT_MAIN,
-    logo: DEFAULT_MAIN + '/favicon.ico', type: 'movie', version: '1.0.5'
+    logo: DEFAULT_MAIN + '/favicon.ico', type: 'movie', version: '1.1'
   };
 }
 
@@ -187,6 +187,29 @@ function _movieLinks(html) {
   return _uniq(out);
 }
 
+var _TMDB = 'https://api.themoviedb.org/3';
+function _tj(url) {
+  return fetch(url, { headers: { 'User-Agent': UA }, timeoutMs: 7000 })
+    .then(function (r) { try { return JSON.parse(r.body || 'null'); } catch (e) { return null; } })
+    .catch(function () { return null; });
+}
+function _tmdbFind(title, year, isTv) {
+  var q = String(title || '').replace(/\bseason\b.*$/i, '').replace(/\(.*$/, '').trim();
+  if (!q) return Promise.resolve(null);
+  return _tj(_TMDB + '/search/' + (isTv ? 'tv' : 'movie') + '?query=' + encodeURIComponent(q))
+    .then(function (j) {
+      var res = (j && j.results) || [];
+      if (!res.length) return null;
+      if (year) {
+        for (var i = 0; i < res.length; i++) {
+          var dt = (res[i].first_air_date || res[i].release_date || '');
+          if (dt.slice(0, 4) === String(year)) return res[i].id;
+        }
+      }
+      return res[0].id;
+    });
+}
+
 function getDetail(url, opts) {
   return _domains().then(function (main) {
     var u = _abs(url, main);
@@ -210,19 +233,30 @@ function getDetail(url, opts) {
         sourceId: SOURCE_ID, year: year, subCount: 0, dubCount: 0, episodes: []
       };
 
-      if (!isSeries) {
-        var links = _movieLinks(html);
-        base.episodes = links.length
-          ? [{ id: 'movie', title: title, number: 1, url: _epUrl(links) }]
-          : [];
-        base.subCount = base.episodes.length;
-        return base;
-      }
-      return _seriesEpisodes(html, main).then(function (eps) {
-        base.type = 'movie'; // app type stays movie for non-anime sources
-        base.episodes = eps;
-        base.subCount = eps.length;
-        return base;
+      var p = !isSeries
+        ? Promise.resolve((function () {
+            var links = _movieLinks(html);
+            base.episodes = links.length
+              ? [{ id: 'movie', title: title, number: 1, url: _epUrl(links) }]
+              : [];
+            base.subCount = base.episodes.length;
+            return base;
+          })())
+        : _seriesEpisodes(html, main).then(function (eps) {
+            base.type = 'movie'; // app type stays movie for non-anime sources
+            base.episodes = eps;
+            base.subCount = eps.length;
+            return base;
+          });
+
+      return p.then(function (detail) {
+        return _tmdbFind(title, year, isSeries).then(function (id) {
+          if (id) {
+            detail.tmdbId = parseInt(id, 10);
+            detail.tmdbIsTv = !!isSeries;
+          }
+          return detail;
+        }).catch(function () { return detail; });
       });
     });
   });

@@ -43,6 +43,11 @@ All manifests must pass `schemas/addon-manifest.schema.json` and `node scripts/v
    - Escape SDK parameters via `JSONObject.quote(...)` and leave ExoPlayer untouched for direct-stream providers.
 6. **Do not modify**: `signingConfigs`, `debug.keystore`, `.github/workflows/build.yml`, or `InstallationTracker` in the Android app.
 
+## Versioning Rule
+
+- All addons start at version `"1.1"`.
+- Every time any addon is modified (`manifest.json` or `provider.js`), increment its `version` by `+0.1` (e.g., `1.1` → `1.2` → `1.3`) in both `manifest.json` and `provider.js` (when present), then rebuild `addons/index.json` with `npm run build`.
+
 ## Ani.pm (`pm.ani.official`) Status
 
 - Manifest path: `addons/anipm/manifest.json`

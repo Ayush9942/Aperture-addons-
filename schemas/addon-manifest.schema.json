@@ -150,7 +150,20 @@
         "provider": { "type": "string", "minLength": 1, "maxLength": 40 },
         "baseUrl": { "type": "string", "format": "uri", "pattern": "^https://[^\\s]+$" },
         "pathTemplate": { "type": "string", "pattern": "^/[^\\s]*$" },
-        "idSource": { "type": "string", "maxLength": 40 }
+        "moviePathTemplate": { "type": "string", "pattern": "^/[^\\s]*$" },
+        "idSource": { "type": "string", "maxLength": 40 },
+        "fallback": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "required": ["provider", "baseUrl", "pathTemplate"],
+          "properties": {
+            "provider": { "type": "string", "minLength": 1, "maxLength": 40 },
+            "baseUrl": { "type": "string", "format": "uri", "pattern": "^https://[^\\s]+$" },
+            "pathTemplate": { "type": "string", "pattern": "^/[^\\s]*$" },
+            "moviePathTemplate": { "type": "string", "pattern": "^/[^\\s]*$" },
+            "idSource": { "type": "string", "maxLength": 40 }
+          }
+        }
       }
     },
     "supportsDirectDownload": {
