@@ -52,9 +52,19 @@ function loadAddons() {
   return addons;
 }
 
-function serveJsonFile(res, baseDir, relativeFile, download = false) {
+const ASSET_TYPES = {
+  '.json': 'application/json; charset=utf-8',
+  '.js': 'application/javascript; charset=utf-8',
+  '.png': 'image/png',
+  '.ico': 'image/x-icon',
+  '.svg': 'image/svg+xml',
+};
+
+function serveAddonFile(res, baseDir, relativeFile, download = false) {
   const resolved = path.resolve(baseDir, relativeFile);
-  if (!isInsideDir(resolved, baseDir) || !resolved.endsWith('.json')) {
+  const ext = path.extname(resolved).toLowerCase();
+  const contentType = ASSET_TYPES[ext];
+  if (!isInsideDir(resolved, baseDir) || !contentType) {
     send(res, 404, 'application/json; charset=utf-8', JSON.stringify({ error: 'Not found' }));
     return;
   }
@@ -62,12 +72,12 @@ function serveJsonFile(res, baseDir, relativeFile, download = false) {
     send(res, 404, 'application/json; charset=utf-8', JSON.stringify({ error: 'Not found' }));
     return;
   }
-  const content = fs.readFileSync(resolved, 'utf8');
+  const content = fs.readFileSync(resolved);
   const headers = { 'Access-Control-Allow-Origin': '*' };
   if (download) {
-    headers['Content-Disposition'] = 'attachment; filename="manifest.json"';
+    headers['Content-Disposition'] = `attachment; filename="${path.basename(resolved)}"`;
   }
-  send(res, 200, 'application/json; charset=utf-8', content, headers);
+  send(res, 200, contentType, content, headers);
 }
 
 const server = http.createServer((req, res) => {
@@ -107,19 +117,19 @@ const server = http.createServer((req, res) => {
 
   if (pathname.startsWith('/download/addons/')) {
     const rel = pathname.slice('/download/addons/'.length);
-    serveJsonFile(res, ADDONS_DIR, rel, true);
+    serveAddonFile(res, ADDONS_DIR, rel, true);
     return;
   }
 
   if (pathname.startsWith('/addons/')) {
     const rel = pathname.slice('/addons/'.length);
-    serveJsonFile(res, ADDONS_DIR, rel, false);
+    serveAddonFile(res, ADDONS_DIR, rel, false);
     return;
   }
 
   if (pathname.startsWith('/schemas/')) {
     const rel = pathname.slice('/schemas/'.length);
-    serveJsonFile(res, SCHEMAS_DIR, rel, false);
+    serveAddonFile(res, SCHEMAS_DIR, rel, false);
     return;
   }
 

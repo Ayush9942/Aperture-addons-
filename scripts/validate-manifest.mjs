@@ -2,19 +2,24 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const MAX_MANIFEST_BYTES = 64 * 1024;
-const ALLOWED_TYPES = new Set(['REST_EMBED', 'REST_DIRECT']);
+const ALLOWED_TYPES = new Set(['REST_EMBED', 'REST_DIRECT', 'PROVIDER_REPO']);
 const ALLOWED_TOP_LEVEL = new Set([
   'id',
   'name',
   'version',
   'description',
   'type',
+  'ecosystem',
   'baseUrl',
+  'websiteUrl',
+  'logoUrl',
   'capabilities',
+  'providers',
   'safetyParam',
   'endpoints',
   'allowedEmbedHosts',
   'supportsDirectDownload',
+  'isNsfw',
 ]);
 const ALLOWED_ENDPOINTS = new Set([
   'searchPath',
@@ -191,24 +196,57 @@ for (const file of manifests) {
       errors.push('supportsDirectDownload must be a boolean');
     }
 
+    if (data.logoUrl !== undefined && data.logoUrl !== null && data.logoUrl !== '') {
+      validateHttpsUrl('logoUrl', data.logoUrl, errors);
+    }
+    if (data.websiteUrl !== undefined && data.websiteUrl !== null && data.websiteUrl !== '') {
+      validateHttpsUrl('websiteUrl', data.websiteUrl, errors);
+    }
+    if (data.isNsfw !== undefined && typeof data.isNsfw !== 'boolean') {
+      errors.push('isNsfw must be a boolean');
+    }
+
+    if (data.type === 'PROVIDER_REPO') {
+      if (!Array.isArray(data.providers) || data.providers.length === 0) {
+        errors.push('PROVIDER_REPO manifests must include a non-empty providers array');
+      } else {
+        for (const p of data.providers) {
+          if (!p || typeof p !== 'object') {
+            errors.push('providers[] entries must be objects');
+            continue;
+          }
+          if (typeof p.id !== 'string' || !p.id.trim()) errors.push('providers[].id is required');
+          if (typeof p.name !== 'string' || !p.name.trim()) errors.push('providers[].name is required');
+          if (p.url) validateHttpsUrl(`providers[${p.id || '?'}].url`, p.url, errors);
+          if (p.logo) validateHttpsUrl(`providers[${p.id || '?'}].logo`, p.logo, errors);
+        }
+      }
+    }
+
     const endpoints = data.endpoints;
-    if (!endpoints || typeof endpoints !== 'object' || Array.isArray(endpoints)) {
-      errors.push('endpoints object is required');
-    } else {
+    if (data.type !== 'PROVIDER_REPO') {
+      if (!endpoints || typeof endpoints !== 'object' || Array.isArray(endpoints)) {
+        errors.push('endpoints object is required');
+      } else {
+        for (const key of Object.keys(endpoints)) {
+          if (!ALLOWED_ENDPOINTS.has(key)) errors.push(`Unexpected endpoints field: ${key}`);
+        }
+        for (const key of ['searchPath', 'detailPath', 'lookupPath']) {
+          const value = endpoints[key];
+          if (value !== undefined && (typeof value !== 'string' || (value !== '' && !value.startsWith('/')))) {
+            errors.push(`endpoints.${key} must start with "/" when provided`);
+          }
+        }
+        for (const key of ['embedSdkUrl', 'embedPageTemplate']) {
+          const value = endpoints[key];
+          if (value !== undefined && value !== null && value !== '') {
+            validateHttpsUrl(`endpoints.${key}`, value, errors);
+          }
+        }
+      }
+    } else if (endpoints && typeof endpoints === 'object' && !Array.isArray(endpoints)) {
       for (const key of Object.keys(endpoints)) {
         if (!ALLOWED_ENDPOINTS.has(key)) errors.push(`Unexpected endpoints field: ${key}`);
-      }
-      for (const key of ['searchPath', 'detailPath', 'lookupPath']) {
-        const value = endpoints[key];
-        if (value !== undefined && (typeof value !== 'string' || (value !== '' && !value.startsWith('/')))) {
-          errors.push(`endpoints.${key} must start with "/" when provided`);
-        }
-      }
-      for (const key of ['embedSdkUrl', 'embedPageTemplate']) {
-        const value = endpoints[key];
-        if (value !== undefined && value !== null && value !== '') {
-          validateHttpsUrl(`endpoints.${key}`, value, errors);
-        }
       }
     }
 

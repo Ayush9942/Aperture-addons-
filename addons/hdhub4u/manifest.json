@@ -1,0 +1,37 @@
+{
+  "id": "com.aperture.provider.hdhub4u",
+  "name": "HDHub4u",
+  "version": "1.2.5",
+  "description": "Movies & Series streaming provider (English). Extended addon support.",
+  "type": "PROVIDER_REPO",
+  "ecosystem": "aperture",
+  "baseUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/hdhub4u",
+  "logoUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/hdhub4u/logo.png",
+  "capabilities": [
+    "catalog",
+    "meta",
+    "stream",
+    "providers"
+  ],
+  "providers": [
+    {
+      "id": "hdhub4u",
+      "name": "HDHub4u",
+      "types": [
+        "movie"
+      ],
+      "languages": [
+        "en"
+      ],
+      "url": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/hdhub4u/provider.js",
+      "format": "js",
+      "scriptFormat": "zangetsu",
+      "logo": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/hdhub4u/logo.png",
+      "description": "Movies & Series streaming provider (English). Extended addon support.",
+      "enabled": true,
+      "isNsfw": false
+    }
+  ],
+  "supportsDirectDownload": true,
+  "isNsfw": false
+}

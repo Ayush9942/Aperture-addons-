@@ -364,6 +364,53 @@
       border-color: #636372;
     }
 
+    .addon-card-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .addon-logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      object-fit: cover;
+      background: #141419;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .addon-logo-fallback {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #16161c;
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.95rem;
+      flex-shrink: 0;
+    }
+
+    .addon-logo-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .addon-logo-mini {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      object-fit: cover;
+      background: #141419;
+      border: 1px solid var(--border);
+    }
+
     .addon-card-title {
       margin: 0 0 4px;
       font-size: 1.08rem;
@@ -779,13 +826,13 @@
           <span aria-hidden="true">·</span>
           <span id="heroAddonCount">Loading catalog…</span>
           <span aria-hidden="true">·</span>
-          <span>Declarative JSON only</span>
+          <span>Extended addon support</span>
           <span aria-hidden="true">·</span>
           <span>HTTPS enforced</span>
         </div>
         <h1>Official addons for Aperture</h1>
         <p class="hero-lead">
-          Browse, search, validate, and install declarative JSON addons for Aperture on Android. Add new manifests under <code>addons/&lt;slug&gt;/manifest.json</code> and they appear here automatically.
+          Browse, search, validate, and install official and extended addon support providers for Aperture on Android—each with its own provider logo and one-click install link.
         </p>
 
         <div class="hero-actions">
@@ -838,6 +885,7 @@
               <button class="tab-btn active" type="button" data-type="ALL" role="tab" aria-selected="true">All</button>
               <button class="tab-btn" type="button" data-type="REST_EMBED" role="tab" aria-selected="false">REST_EMBED</button>
               <button class="tab-btn" type="button" data-type="REST_DIRECT" role="tab" aria-selected="false">REST_DIRECT</button>
+              <button class="tab-btn" type="button" data-type="PROVIDER_REPO" role="tab" aria-selected="false">Extended</button>
             </div>
             <span id="resultCount" class="count-label">0 addons</span>
           </div>
@@ -994,19 +1042,24 @@
     (() => {
       const MAX_BYTES = 64 * 1024;
       const RAW_BASE = 'https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main';
-      const ALLOWED_TYPES = new Set(['REST_EMBED', 'REST_DIRECT']);
+      const ALLOWED_TYPES = new Set(['REST_EMBED', 'REST_DIRECT', 'PROVIDER_REPO']);
       const ALLOWED_TOP_LEVEL = new Set([
         'id',
         'name',
         'version',
         'description',
         'type',
+        'ecosystem',
         'baseUrl',
+        'websiteUrl',
+        'logoUrl',
         'capabilities',
+        'providers',
         'safetyParam',
         'endpoints',
         'allowedEmbedHosts',
         'supportsDirectDownload',
+        'isNsfw',
       ]);
       const ALLOWED_ENDPOINTS = new Set([
         'searchPath',
@@ -1194,6 +1247,49 @@
         tbody.appendChild(tr);
       }
 
+      function createAddonLogoEl(entry) {
+        const m = entry.manifest || {};
+        const name = m.name || entry.slug || 'A';
+        const firstProvLogo = Array.isArray(m.providers) && m.providers.length === 1 ? m.providers[0].logo : '';
+        const localLogo = m.logoUrl || firstProvLogo || '';
+        if (localLogo) {
+          const img = document.createElement('img');
+          img.className = 'addon-logo';
+          img.src = localLogo;
+          img.alt = `${name} logo`;
+          img.loading = 'lazy';
+          img.onerror = () => {
+            const fb = document.createElement('div');
+            fb.className = 'addon-logo-fallback';
+            fb.textContent = name.slice(0, 2).toUpperCase();
+            img.replaceWith(fb);
+          };
+          return img;
+        }
+        const fb = document.createElement('div');
+        fb.className = 'addon-logo-fallback';
+        fb.textContent = name.slice(0, 2).toUpperCase();
+        return fb;
+      }
+
+      function createProviderLogoStrip(manifest) {
+        const provs = Array.isArray(manifest?.providers) ? manifest.providers : [];
+        if (provs.length <= 1) return null;
+        const strip = document.createElement('div');
+        strip.className = 'addon-logo-strip';
+        provs.forEach((p) => {
+          if (!p.logo) return;
+          const img = document.createElement('img');
+          img.className = 'addon-logo-mini';
+          img.src = p.logo;
+          img.alt = p.name || p.id;
+          img.title = p.name || p.id;
+          img.loading = 'lazy';
+          strip.appendChild(img);
+        });
+        return strip.childNodes.length ? strip : null;
+      }
+
       function renderCatalog() {
         const filtered = getFilteredAddons();
         resultCount.textContent = pluralAddons(filtered.length);
@@ -1235,10 +1331,14 @@
           card.className = `addon-card${entry.slug === selectedSlug ? ' is-selected' : ''}`;
 
           const top = document.createElement('div');
+          top.className = 'addon-card-head';
+          top.appendChild(createAddonLogoEl(entry));
+
+          const topText = document.createElement('div');
           const title = document.createElement('h3');
           title.className = 'addon-card-title';
           title.textContent = m.name || m.id || entry.slug;
-          top.appendChild(title);
+          topText.appendChild(title);
 
           const meta = document.createElement('div');
           meta.className = 'addon-card-meta';
@@ -1248,8 +1348,12 @@
             m.type || 'REST_EMBED',
             `${bytes} B`,
           ].join(' · ');
-          top.appendChild(meta);
+          topText.appendChild(meta);
+          top.appendChild(topText);
           card.appendChild(top);
+
+          const strip = createProviderLogoStrip(m);
+          if (strip) card.appendChild(strip);
 
           if (m.description) {
             const desc = document.createElement('p');
@@ -1366,6 +1470,14 @@
         addSpecRow(specTableBody, 'Version', m.version || '1.0.0');
         addSpecRow(specTableBody, 'Type', m.type || '—');
         addSpecRow(specTableBody, 'Base URL', m.baseUrl || '—');
+        if (Array.isArray(m.providers) && m.providers.length > 0) {
+          addSpecRow(
+            specTableBody,
+            'Providers',
+            `${m.providers.length} (${m.providers.map((p) => p.name || p.id).join(', ')})`,
+            true
+          );
+        }
         addSpecRow(
           specTableBody,
           'Capabilities',
@@ -1475,9 +1587,11 @@
             errors.push('description must be at most 240 characters.');
           }
           if (!ALLOWED_TYPES.has(data.type)) {
-            errors.push('type must be REST_EMBED or REST_DIRECT.');
+            errors.push('type must be REST_EMBED, REST_DIRECT, or PROVIDER_REPO.');
           }
           checkHttpsUrl('baseUrl', data.baseUrl, errors);
+          if (data.logoUrl) checkHttpsUrl('logoUrl', data.logoUrl, errors);
+          if (data.websiteUrl) checkHttpsUrl('websiteUrl', data.websiteUrl, errors);
 
           if (data.safetyParam !== undefined && data.safetyParam !== null) {
             if (
@@ -1491,7 +1605,20 @@
             }
           }
 
-          if (!data.endpoints || typeof data.endpoints !== 'object' || Array.isArray(data.endpoints)) {
+          if (data.type === 'PROVIDER_REPO') {
+            if (!Array.isArray(data.providers) || data.providers.length === 0) {
+              errors.push('PROVIDER_REPO manifests require a non-empty providers array.');
+            } else {
+              for (const p of data.providers) {
+                if (!p || typeof p !== 'object' || !p.id || !p.name) {
+                  errors.push('Each provider entry requires id and name.');
+                } else {
+                  if (p.url) checkHttpsUrl(`providers[${p.id}].url`, p.url, errors);
+                  if (p.logo) checkHttpsUrl(`providers[${p.id}].logo`, p.logo, errors);
+                }
+              }
+            }
+          } else if (!data.endpoints || typeof data.endpoints !== 'object' || Array.isArray(data.endpoints)) {
             errors.push('endpoints object is required.');
           } else {
             for (const key of Object.keys(data.endpoints)) {
@@ -1731,16 +1858,26 @@
           const card = document.createElement('article');
           card.className = 'guide-card';
 
+          const head = document.createElement('div');
+          head.className = 'addon-card-head';
+          head.appendChild(createAddonLogoEl(entry));
+
+          const headText = document.createElement('div');
           const kicker = document.createElement('div');
           kicker.className = 'guide-kicker';
           kicker.textContent = info.bestFor.length
             ? `Best for ${info.bestFor.join(' · ')}`
             : 'General addon';
-          card.appendChild(kicker);
+          headText.appendChild(kicker);
 
           const heading = document.createElement('h3');
           heading.textContent = m.name || m.id || entry.slug;
-          card.appendChild(heading);
+          headText.appendChild(heading);
+          head.appendChild(headText);
+          card.appendChild(head);
+
+          const gStrip = createProviderLogoStrip(m);
+          if (gStrip) card.appendChild(gStrip);
 
           const summary = document.createElement('p');
           summary.textContent = info.summary;

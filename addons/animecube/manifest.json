@@ -1,0 +1,37 @@
+{
+  "id": "com.aperture.provider.animecube",
+  "name": "AnimeCube",
+  "version": "1.1.0",
+  "description": "Anime streaming provider (Chinese). Extended addon support.",
+  "type": "PROVIDER_REPO",
+  "ecosystem": "aperture",
+  "baseUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/animecube",
+  "logoUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/animecube/logo.png",
+  "capabilities": [
+    "catalog",
+    "meta",
+    "stream",
+    "providers"
+  ],
+  "providers": [
+    {
+      "id": "animecube",
+      "name": "AnimeCube",
+      "types": [
+        "anime"
+      ],
+      "languages": [
+        "zh"
+      ],
+      "url": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/animecube/provider.js",
+      "format": "js",
+      "scriptFormat": "zangetsu",
+      "logo": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/animecube/logo.png",
+      "description": "Anime streaming provider (Chinese). Extended addon support.",
+      "enabled": true,
+      "isNsfw": false
+    }
+  ],
+  "supportsDirectDownload": true,
+  "isNsfw": false
+}

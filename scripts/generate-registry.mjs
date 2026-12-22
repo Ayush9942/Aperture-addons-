@@ -24,6 +24,10 @@ for (const entry of entries) {
   const data = JSON.parse(raw);
   const relativePath = `addons/${entry.name}/manifest.json`;
 
+  const providers = Array.isArray(data.providers) ? data.providers : [];
+  const types = [...new Set(providers.flatMap((p) => (Array.isArray(p.types) ? p.types : [])))];
+  const languages = [...new Set(providers.flatMap((p) => (Array.isArray(p.languages) ? p.languages : [])))];
+
   addons.push({
     slug: entry.name,
     id: data.id,
@@ -31,7 +35,12 @@ for (const entry of entries) {
     version: data.version || '1.0.0',
     description: data.description || '',
     type: data.type,
+    ecosystem: data.ecosystem || 'aperture',
     baseUrl: data.baseUrl,
+    logoUrl: data.logoUrl || '',
+    providersCount: providers.length,
+    types,
+    languages,
     capabilities: Array.isArray(data.capabilities) ? data.capabilities : [],
     safetyParam: data.safetyParam || null,
     supportsDirectDownload: Boolean(data.supportsDirectDownload),

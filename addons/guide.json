@@ -1,12 +1,118 @@
 {
   "anipm": {
-    "bestFor": ["Anime"],
+    "bestFor": [
+      "Anime"
+    ],
     "summary": "Best for watching anime using Ani.pm's official Partner REST API and sandboxed embed player, with MAL ID lookup and built-in adult=0 safe filtering.",
     "playback": "Embed player (streaming only, offline download disabled)"
   },
   "moviebox": {
-    "bestFor": ["Movies", "Web Series", "Anime", "TV Shows"],
+    "bestFor": [
+      "Movies",
+      "Web Series",
+      "Anime",
+      "TV Shows"
+    ],
     "summary": "Best all-in-one addon for watching movies, web series, anime, and TV shows with direct MP4, HLS, and DASH streams plus subtitle captions.",
     "playback": "Direct stream (offline download supported)"
+  },
+  "aniembed": {
+    "bestFor": [
+      "Anime"
+    ],
+    "summary": "AniEmbed (English) \u2014 anime streaming provider with catalog, search, details, and episode/stream resolution. Extended addon support.",
+    "playback": "Direct stream via Aperture Player (extended addon support)"
+  },
+  "anikoto": {
+    "bestFor": [
+      "Anime"
+    ],
+    "summary": "AniKoto (English) \u2014 anime streaming provider with catalog, search, details, and episode/stream resolution. Extended addon support.",
+    "playback": "Direct stream via Aperture Player (extended addon support)"
+  },
+  "fourkhdhub": {
+    "bestFor": [
+      "Movies",
+      "Web Series",
+      "TV Shows"
+    ],
+    "summary": "4K HDHub (English) \u2014 movies & series streaming provider with catalog, search, details, and episode/stream resolution. Extended addon support.",
+    "playback": "Direct stream via Aperture Player (extended addon support)"
+  },
+  "uhdmovies": {
+    "bestFor": [
+      "Movies",
+      "Web Series",
+      "TV Shows"
+    ],
+    "summary": "UHD Movies (English) \u2014 movies & series streaming provider with catalog, search, details, and episode/stream resolution. Extended addon support.",
+    "playback": "Direct stream via Aperture Player (extended addon support)"
+  },
+  "hdhub4u": {
+    "bestFor": [
+      "Movies",
+      "Web Series",
+      "TV Shows"
+    ],
+    "summary": "HDHub4u (English) \u2014 movies & series streaming provider with catalog, search, details, and episode/stream resolution. Extended addon support.",
+    "playback": "Direct stream via Aperture Player (extended addon support)"
+  },
+  "hianime": {
+    "bestFor": [
+      "Anime"
+    ],
+    "summary": "HiAnime (English) \u2014 anime streaming provider with catalog, search, details, and episode/stream resolution. Extended addon support.",
+    "playback": "Direct stream via Aperture Player (extended addon support)"
+  },
+  "vegamovies": {
+    "bestFor": [
+      "Movies",
+      "Web Series",
+      "TV Shows"
+    ],
+    "summary": "VegaMovies (Hindi) \u2014 movies & series streaming provider with catalog, search, details, and episode/stream resolution. Extended addon support.",
+    "playback": "Direct stream via Aperture Player (extended addon support)"
+  },
+  "multimovies": {
+    "bestFor": [
+      "Movies",
+      "Web Series",
+      "TV Shows"
+    ],
+    "summary": "MultiMovies (Hindi) \u2014 movies & series streaming provider with catalog, search, details, and episode/stream resolution. Extended addon support.",
+    "playback": "Direct stream via Aperture Player (extended addon support)"
+  },
+  "animecube": {
+    "bestFor": [
+      "Anime"
+    ],
+    "summary": "AnimeCube (Chinese) \u2014 anime streaming provider with catalog, search, details, and episode/stream resolution. Extended addon support.",
+    "playback": "Direct stream via Aperture Player (extended addon support)"
+  },
+  "torbox": {
+    "bestFor": [
+      "Movies",
+      "Web Series",
+      "TV Shows"
+    ],
+    "summary": "TorBox (English) \u2014 movies & series streaming provider with catalog, search, details, and episode/stream resolution. Extended addon support.",
+    "playback": "Direct stream via Aperture Player (extended addon support)"
+  },
+  "kartoons": {
+    "bestFor": [
+      "Anime"
+    ],
+    "summary": "Kartoons (English) \u2014 anime streaming provider with catalog, search, details, and episode/stream resolution. Extended addon support.",
+    "playback": "Direct stream via Aperture Player (extended addon support)"
+  },
+  "extended-pack": {
+    "bestFor": [
+      "Anime",
+      "Movies",
+      "Web Series",
+      "TV Shows"
+    ],
+    "summary": "Install all 11 extended streaming providers together in a single pack, each with its own provider logo and toggle.",
+    "playback": "Direct stream via Aperture Player (extended addon support)"
   }
 }
