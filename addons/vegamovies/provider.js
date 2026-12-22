@@ -11,7 +11,8 @@
 var SOURCE_ID = (typeof __SOURCE_ID !== 'undefined' && __SOURCE_ID)
   ? String(__SOURCE_ID) : 'vegamovies';
 
-var DEFAULT_MAIN = 'https://vegamovies.mq';
+var DEFAULT_MAIN = 'https://vegamoviez.im';
+var DOMAINS_URL = 'https://raw.githubusercontent.com/phisher98/TVVVV/refs/heads/main/domains.json';
 var URLS = 'https://raw.githubusercontent.com/SaurabhKaperwan/Utils/refs/heads/main/urls.json';
 var UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 '
   + '(KHTML, like Gecko) Chrome/120.0 Safari/537.36';
@@ -19,10 +20,15 @@ var UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 '
 var _main = null;
 function _domains() {
   if (_main) return Promise.resolve(_main);
-  return fetch(URLS, { headers: { 'User-Agent': UA } }).then(function (r) {
+  return fetch(DOMAINS_URL, { headers: { 'User-Agent': UA } }).then(function (r) {
     var j = {}; try { j = JSON.parse(r.body || '{}'); } catch (e) {}
-    _main = String(j['vegamovies'] || DEFAULT_MAIN).replace(/\/$/, '');
-    return _main;
+    var cand = j['vegamovies'] || j['VegaMovies'] || '';
+    if (cand) { _main = String(cand).replace(/\/$/, ''); return _main; }
+    return fetch(URLS, { headers: { 'User-Agent': UA } }).then(function (r2) {
+      var j2 = {}; try { j2 = JSON.parse(r2.body || '{}'); } catch (e) {}
+      _main = String(j2['vegamovies'] || DEFAULT_MAIN).replace(/\/$/, '');
+      return _main;
+    });
   }).catch(function () { _main = DEFAULT_MAIN; return _main; });
 }
 
@@ -58,30 +64,54 @@ function _cleanTitle(raw) {
   return _trim(t) || _trim(htmlText(raw || ''));
 }
 
-// Cards live in `div.movies-grid > a`, each wrapping a lazy <img> whose real
-// poster is in data-src and whose title is the alt text ("Download …").
+// Cards live in `div.movies-grid`, using `.poster-card` wrappers (and legacy `<a><img></a>`).
 function _cards(html, main) {
   var out = [], seen = {};
   var gi = html.indexOf('movies-grid');
   var block = gi >= 0 ? html.slice(gi) : html;
+  var parts = block.split(/<div[^>]*class="[^"]*\bposter-card\b/i);
+  if (parts.length > 1) {
+    for (var i = 1; i < parts.length; i++) {
+      var c = parts[i];
+      var href = (c.match(/itemprop="url"\s+content="([^"]+)"/i) ||
+                  c.match(/<a[^>]+href="([^"]+)"/i) || [])[1];
+      if (!href) continue;
+      var alt = (c.match(/<img[^>]+alt="([^"]*)"/i) || [])[1] || '';
+      var title = _trim(htmlText(alt).replace(/^download\s+/i, ''));
+      if (!title) continue;
+      var url = _abs(href, main);
+      if (seen[url] || /\/(category|page|genre|tag|web-series|movies)\/?$/i.test(url)) continue;
+      if (/\/(category|page|genre|tag)\//i.test(url)) continue;
+      seen[url] = 1;
+      var dsrc = (c.match(/<img[^>]+data-src="([^"]+)"/i) || [])[1];
+      var src = (c.match(/<img[^>]+\bsrc="([^"]+)"/i) || [])[1];
+      var img = (dsrc && dsrc.indexOf('http') === 0) ? dsrc
+        : ((src && src.indexOf('http') === 0) ? src : null);
+      out.push({
+        id: url, title: title, cover: img ? _abs(img, main) : null,
+        url: url, type: 'movie', sourceId: SOURCE_ID
+      });
+    }
+    if (out.length) return out;
+  }
   var re = /<a[^>]+href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g, m;
   while ((m = re.exec(block)) !== null) {
-    var href = m[1], inner = m[2];
+    var href2 = m[1], inner = m[2];
     if (!/<img/i.test(inner)) continue;
-    var alt = (inner.match(/<img[^>]+alt="([^"]*)"/i) || [])[1] || '';
-    var title = _trim(htmlText(alt).replace(/^download\s+/i, ''));
-    if (!title) continue;
-    var url = _abs(href, main);
-    if (seen[url] || /\/(category|page|genre|tag|web-series|movies)\/?$/i.test(url)) continue;
-    if (/\/(category|page|genre|tag)\//i.test(url)) continue;
-    seen[url] = 1;
-    var dsrc = (inner.match(/<img[^>]+data-src="([^"]+)"/i) || [])[1];
-    var src = (inner.match(/<img[^>]+\bsrc="([^"]+)"/i) || [])[1];
-    var img = (dsrc && dsrc.indexOf('http') === 0) ? dsrc
-      : ((src && src.indexOf('http') === 0) ? src : null);
+    var alt2 = (inner.match(/<img[^>]+alt="([^"]*)"/i) || [])[1] || '';
+    var title2 = _trim(htmlText(alt2).replace(/^download\s+/i, ''));
+    if (!title2) continue;
+    var url2 = _abs(href2, main);
+    if (seen[url2] || /\/(category|page|genre|tag|web-series|movies)\/?$/i.test(url2)) continue;
+    if (/\/(category|page|genre|tag)\//i.test(url2)) continue;
+    seen[url2] = 1;
+    var dsrc2 = (inner.match(/<img[^>]+data-src="([^"]+)"/i) || [])[1];
+    var src2 = (inner.match(/<img[^>]+\bsrc="([^"]+)"/i) || [])[1];
+    var img2 = (dsrc2 && dsrc2.indexOf('http') === 0) ? dsrc2
+      : ((src2 && src2.indexOf('http') === 0) ? src2 : null);
     out.push({
-      id: url, title: title, cover: img ? _abs(img, main) : null,
-      url: url, type: 'movie', sourceId: SOURCE_ID
+      id: url2, title: title2, cover: img2 ? _abs(img2, main) : null,
+      url: url2, type: 'movie', sourceId: SOURCE_ID
     });
   }
   return out;

@@ -74,22 +74,23 @@ function _cardFromBlock(inner, main) {
   var href = (inner.match(/<a[^>]+href=['"]([^'"]+)['"]/i) || [])[1];
   if (!href) return null;
   var url = _abs(href, main);
-  if (!/\/(movies|tvshows)\//i.test(url)) return null;
+  if (!/\/(movies?|tvshows?|tv|series)\//i.test(url)) return null;
   var title = _cleanTitle(
     (inner.match(/<img[^>]+alt=['"]([^'"]*)['"]/i) || [])[1] ||
+    (inner.match(/aria-label=['"]([^'"]*)['"]/i) || [])[1] ||
     (inner.match(/<h3[^>]*>\s*<a[^>]*>([\s\S]*?)<\/a>/i) || [])[1] ||
     (inner.match(/class=['"]title['"][^>]*>\s*<a[^>]*>([\s\S]*?)<\/a>/i) || [])[1] || '');
   if (!title) return null;
   var img = (inner.match(/<img[^>]+(?:data-src|data-lazy-src|src)=['"]([^'"]+\.(?:jpg|jpeg|png|webp)[^'"]*)['"]/i) || [])[1] || null;
   return {
     id: url, title: title, cover: (img && img.indexOf('http') === 0) ? img : null,
-    url: url, type: 'movie', sourceId: SOURCE_ID
+    url: url, type: /\/(tvshows?|tv|series)\//i.test(url) ? 'series' : 'movie', sourceId: SOURCE_ID
   };
 }
-// Archive / home grids use <article class="item ...">.
+// Archive / home grids use <article class="poster-card"> (or legacy <article class="item">).
 function _cards(html, main) {
   var out = [], seen = {}, m;
-  var re = /<article[^>]*\bitem\b[^>]*>([\s\S]*?)<\/article>/gi;
+  var re = /<article[^>]*\b(?:poster-card|item)\b[^>]*>([\s\S]*?)<\/article>/gi;
   while ((m = re.exec(html)) !== null) {
     var c = _cardFromBlock(m[1], main);
     if (c && !seen[c.url]) { seen[c.url] = 1; out.push(c); }
@@ -104,12 +105,12 @@ function _searchCards(html, main) {
     var c = _cardFromBlock(parts[i], main);
     if (c && !seen[c.url]) { seen[c.url] = 1; out.push(c); }
   }
-  return out;
+  return out.length ? out : _cards(html, main);
 }
 
 var _HOME_ROWS = [
   { title: 'Latest Movies', id: 'latest-movies', path: '/movies/' },
-  { title: 'Latest TV Shows', id: 'latest-tv-shows', path: '/tvshows/' },
+  { title: 'Latest TV Shows', id: 'latest-tv-shows', path: '/tv/' },
   { title: 'Bollywood', id: 'bollywood', path: '/genre/bollywood-movies/' },
   { title: 'Anime (Hindi)', id: 'anime-hindi', path: '/genre/anime-hindi/' },
   { title: 'Action', id: 'action', path: '/genre/action/' },
