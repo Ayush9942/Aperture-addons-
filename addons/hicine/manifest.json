@@ -1,0 +1,54 @@
+{
+  "id": "com.aperture.provider.hicine",
+  "name": "Hicine",
+  "version": "1.1",
+  "description": "Movies, series and anime catalog from hicine.one. Metadata only — titles, posters, synopsis, cast, ratings, seasons and episodes.",
+  "type": "PROVIDER_REPO",
+  "ecosystem": "aperture",
+  "baseUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/hicine",
+  "websiteUrl": "https://hicine.one",
+  "logoUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/hicine/logo.png",
+  "capabilities": [
+    "catalog",
+    "meta",
+    "providers",
+    "skip_segments"
+  ],
+  "providers": [
+    {
+      "id": "hicine",
+      "name": "Hicine",
+      "types": [
+        "movie",
+        "series"
+      ],
+      "languages": [
+        "en",
+        "hi"
+      ],
+      "url": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/hicine/provider.js",
+      "format": "js",
+      "scriptFormat": "zangetsu",
+      "logo": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/hicine/logo.png",
+      "description": "Movies, series and anime catalog from hicine.one. Metadata only — titles, posters, synopsis, cast, ratings, seasons and episodes.",
+      "enabled": true,
+      "isNsfw": false
+    }
+  ],
+  "skipTimings": {
+    "provider": "theintrodb",
+    "baseUrl": "https://api.theintrodb.org/v4",
+    "pathTemplate": "/media?tmdb_id={tmdbId}&season={season}&episode={episode}",
+    "moviePathTemplate": "/media?tmdb_id={tmdbId}",
+    "idSource": "tmdbId",
+    "fallback": {
+      "provider": "introdb",
+      "baseUrl": "https://api.introdb.app",
+      "pathTemplate": "/segments?imdb_id={imdbId}&season={season}&episode={episode}",
+      "moviePathTemplate": "/segments?imdb_id={imdbId}&is_movie=true",
+      "idSource": "imdbId"
+    }
+  },
+  "supportsDirectDownload": false,
+  "isNsfw": false
+}
