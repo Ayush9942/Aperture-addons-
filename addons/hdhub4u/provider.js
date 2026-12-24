@@ -37,7 +37,7 @@ function getInfo() {
   return {
     name: 'HDHub4u', lang: 'hi', baseUrl: FALLBACK,
     logo: 'https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/hdhub4u/logo.png',
-    type: 'movie', version: '1.3',
+    type: 'movie', version: '1.4',
     skipTimings: {
       provider: 'theintrodb',
       baseUrl: 'https://api.theintrodb.org/v4',
@@ -359,14 +359,33 @@ function _name(server, info) {
 }
 
 // ── HubCloud (direct files) ──────────────────────────────────────────────────
+function _isBadDirectHost(link, label) {
+  var u = String(link || '').toLowerCase();
+  var l = String(label || '').toLowerCase();
+  if (/mgt\b|tbox\b|telegram|watch\s+online|gdflix|gdtot|filepress|filebee|gofile|megaup|vikingfile/.test(l)) return true;
+  if (/transfer\.it|\/drive\/zd\/|\/tg\/(?:go|bot)|pages\.dev|gofile\.io|megaup\.net|vikingfile|filebee|filepress|gdflix|gdtot|gamerxyt/.test(u)) return true;
+  return false;
+}
 function _hubServer(link, label, info) {
+  if (_isBadDirectHost(link, label)) return Promise.resolve(null);
   var server = _serverName(label);
   var name = _name(server, info);
   var q = info.quality;
   var l = String(label || '').toLowerCase();
   if (l.indexOf('buzz') !== -1) {
     return fetch(link + '/download', { headers: { 'Referer': link, 'User-Agent': UA }, followRedirects: false })
-      .then(function (r) { var h = r.headers || {}; var dl = h['hx-redirect'] || h['HX-Redirect'] || ''; return dl ? _src(dl, q, name) : null; })
+      .then(function (r) {
+        var h = r.headers || {};
+        var dl = h['hx-redirect'] || h['HX-Redirect'] || h['location'] || h['Location'] || '';
+        if (!dl) return null;
+        if (dl.charAt(0) === '/') {
+          var origin = (link.match(/^(https?:\/\/[^/]+)/) || [])[1] || '';
+          if (!origin) return null;
+          dl = origin + dl;
+        }
+        if (!/^https?:/i.test(dl) || /fuckingfast\.net\/[A-Za-z0-9]+\/?(?:download\/?)?$/i.test(dl)) return null;
+        return _src(dl, q, name);
+      })
       .catch(function () { return null; });
   }
   if (l.indexOf('pixeldra') !== -1 || l.indexOf('pixel') !== -1) {
@@ -377,7 +396,8 @@ function _hubServer(link, label, info) {
     var fin = real.indexOf('download') !== -1 ? real : (b + '/api/file/' + real.replace(/\/$/, '').split('/').pop() + '?download');
     return Promise.resolve(_src(fin, q, name));
   }
-  if (l.indexOf('fsl') !== -1 || l.indexOf('download') !== -1 || l.indexOf('s3') !== -1 || l.indexOf('10gb') !== -1) {
+  if (l.indexOf('fsl') !== -1 || l.indexOf('download file') !== -1 || l.indexOf('direct download') !== -1 ||
+      l.indexOf('s3') !== -1 || l.indexOf('10gb') !== -1) {
     return Promise.resolve(_src(link, q, name));
   }
   if (/\.(mp4|mkv|m3u8)(\?|$)/i.test(link)) return Promise.resolve(_src(link, q, name));
@@ -559,6 +579,18 @@ function _dispatch(link) {
   return Promise.resolve([]);
 }
 
+// Prioritize fast, byte-range seekable hosts ahead of rate-limited or non-range mirrors.
+function _seekTier(s) {
+  var u = String((s && s.url) || '').toLowerCase();
+  var l = String((s && s.label) || '').toLowerCase();
+  if (/googleusercontent|pages\.dev/.test(u)) return 3;
+  if (s && s.container === 'hls') return 0;
+  if (/r2\.cloudflarestorage\.com/.test(u) || /\[fsl server\]|\[s3 server\]|\[10gbps\]/.test(l)) return 0;
+  if (/\[buzz server\]/.test(l)) return 1;
+  if (/pixeldra/.test(u) || /\[pixeldrain\]/.test(l)) return 2;
+  return 1;
+}
+
 function getVideoSources(episodeUrl) {
   var hrefs = _epHrefs(episodeUrl).slice(0, 12);
   if (!hrefs.length) return Promise.reject(new Error('HDHub4u: no download links'));
@@ -570,9 +602,13 @@ function getVideoSources(episodeUrl) {
     var out = [], seen = {};
     for (var i = 0; i < lists.length; i++) {
       var arr = lists[i] || [];
-      for (var k = 0; k < arr.length; k++) { var s = arr[k]; if (s && s.url && !seen[s.url]) { seen[s.url] = 1; out.push(s); } }
+      for (var k = 0; k < arr.length; k++) {
+        var s = arr[k];
+        if (s && s.url && !seen[s.url]) { seen[s.url] = 1; out.push({ s: s, i: out.length, t: _seekTier(s) }); }
+      }
     }
     if (!out.length) throw new Error('HDHub4u: no playable links resolved');
-    return out;
+    out.sort(function (a, b) { return a.t !== b.t ? a.t - b.t : a.i - b.i; });
+    return out.map(function (x) { return x.s; });
   });
 }
