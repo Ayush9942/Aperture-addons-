@@ -1,8 +1,8 @@
 {
   "id": "com.aperture.provider.hicine",
   "name": "Hicine",
-  "version": "1.2",
-  "description": "Movies, series and anime catalog from hicine.one. Metadata only — titles, posters, synopsis, cast, ratings, seasons and episodes.",
+  "version": "1.3",
+  "description": "Movies, series and anime catalog from hicine.one with direct R2/Pixeldrain stream resolution and skip timings.",
   "type": "PROVIDER_REPO",
   "ecosystem": "aperture",
   "baseUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/hicine",
@@ -11,6 +11,7 @@
   "capabilities": [
     "catalog",
     "meta",
+    "stream",
     "providers",
     "skip_segments"
   ],
@@ -30,7 +31,7 @@
       "format": "js",
       "scriptFormat": "zangetsu",
       "logo": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/hicine/logo.png",
-      "description": "Movies, series and anime catalog from hicine.one. Metadata only — titles, posters, synopsis, cast, ratings, seasons and episodes.",
+      "description": "Movies, series and anime catalog from hicine.one with direct R2/Pixeldrain stream resolution and skip timings.",
       "enabled": true,
       "isNsfw": false
     }
@@ -49,6 +50,6 @@
       "idSource": "imdbId"
     }
   },
-  "supportsDirectDownload": false,
+  "supportsDirectDownload": true,
   "isNsfw": false
 }
