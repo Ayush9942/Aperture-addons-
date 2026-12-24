@@ -22,7 +22,7 @@ function getInfo() {
     baseUrl: BASE_URL,
     logo: LOGO_URL,
     type: 'movie',
-    version: '1.3',
+    version: '1.4',
     skipTimings: {
       provider: 'theintrodb',
       baseUrl: 'https://api.theintrodb.org/v4',
@@ -197,38 +197,147 @@ function _unpack(url, prefix) {
   catch (e) { return null; }
 }
 
+function _pickHost(hosts) {
+  if (!hosts || !hosts.length) return null;
+  for (var i = 0; i < hosts.length; i++) {
+    if (hosts[i] && hosts[i].id === 'vcloud' && hosts[i].k) return hosts[i];
+  }
+  for (var j = 0; j < hosts.length; j++) {
+    if (hosts[j] && hosts[j].id !== 'vdrive' && hosts[j].k) return hosts[j];
+  }
+  return null;
+}
+
+function _runBatched(items, limit, fn) {
+  var out = new Array(items.length);
+  var idx = 0;
+  function nextBatch() {
+    if (idx >= items.length) return Promise.resolve(out);
+    var start = idx;
+    var end = Math.min(items.length, start + limit);
+    idx = end;
+    var jobs = [];
+    for (var i = start; i < end; i++) {
+      (function (pos) {
+        jobs.push(fn(items[pos]).then(function (val) {
+          out[pos] = val;
+        }, function () {
+          out[pos] = null;
+        }));
+      })(i);
+    }
+    return Promise.all(jobs).then(nextBatch);
+  }
+  return nextBatch();
+}
+
+function _seasonNum(g) {
+  var s = parseInt(g && g.season, 10);
+  if (s > 0) return s;
+  var m = String((g && g.head) || '').match(/\bseason\s*0*(\d+)\b/i) ||
+          String((g && g.head) || '').match(/\bS0*(\d+)\b/i);
+  return m ? (parseInt(m[1], 10) || 1) : 1;
+}
+
+function _groupQualityRank(g) {
+  var q = String((g && g.quality) || _quality(g && g.head) || '').toLowerCase();
+  if (q === '720p') return 0;
+  if (q === '1080p') return 1;
+  if (q === '480p') return 2;
+  if (q === '2160p' || q === '4k') return 3;
+  return 4;
+}
+
+function _packGroupMeta(g) {
+  return {
+    k: String(g.k),
+    quality: g.quality || _quality(g.head) || 'auto',
+    size: g.size || ''
+  };
+}
+
 function _seriesEpisodes(groups, id, pageUrl) {
-  var usable = [];
+  var bySeason = {}, seasonKeys = [], seenK = {};
   for (var i = 0; i < groups.length; i++) {
     var g = groups[i];
-    if (g && g.k && !(g.zip && g.zip.length)) usable.push(g);
+    if (!g || !g.k || seenK[g.k]) continue;
+    seenK[g.k] = 1;
+    var sn = _seasonNum(g);
+    if (!bySeason[sn]) {
+      bySeason[sn] = [];
+      seasonKeys.push(sn);
+    }
+    bySeason[sn].push(g);
   }
-  if (!usable.length) usable = groups.slice(0, 3);
-  else usable = usable.slice(0, 3);
+  if (!seasonKeys.length) return Promise.resolve([]);
+  seasonKeys.sort(function (a, b) { return a - b; });
 
-  return Promise.all(usable.map(function (g) {
-    return _getJson('/hapi/g?k=' + encodeURIComponent(g.k), pageUrl, 8000).then(function (gj) {
-      return { group: g, items: (gj && !gj.zip && gj.items) || [] };
+  var total = 0;
+  for (var s = 0; s < seasonKeys.length; s++) {
+    bySeason[seasonKeys[s]].sort(function (a, b) {
+      return _groupQualityRank(a) - _groupQualityRank(b);
     });
-  })).then(function (results) {
-    var map = {}, order = [];
+    total += bySeason[seasonKeys[s]].length;
+  }
+
+  // Keep every season. For normal shows (<= 18 groups), fetch all quality groups
+  // upfront; for huge shows (> 18 groups, e.g. 19-season anime), fetch 1 best
+  // group per season now and lazily load extra qualities on episode playback.
+  var fetchList = [];
+  var extraBySeason = {};
+  var fetchAll = total <= 18;
+  for (var si = 0; si < seasonKeys.length; si++) {
+    var sNum = seasonKeys[si];
+    var list = bySeason[sNum];
+    if (fetchAll) {
+      for (var li = 0; li < list.length; li++) {
+        fetchList.push({ season: sNum, group: list[li] });
+      }
+    } else {
+      fetchList.push({ season: sNum, group: list[0] });
+      var extras = [];
+      for (var ei = 1; ei < list.length && extras.length < 3; ei++) {
+        extras.push(_packGroupMeta(list[ei]));
+      }
+      if (extras.length) extraBySeason[sNum] = extras;
+    }
+  }
+
+  var batchSize = fetchAll ? 6 : 8;
+  return _runBatched(fetchList, batchSize, function (entry) {
+    return _getJson('/hapi/g?k=' + encodeURIComponent(entry.group.k), pageUrl, 7000).then(function (gj) {
+      return {
+        season: entry.season,
+        group: entry.group,
+        items: (gj && !gj.zip && gj.items) || []
+      };
+    });
+  }).then(function (results) {
+    var map = {}, order = [], seasonHasNumbered = {};
     for (var r = 0; r < results.length; r++) {
       var res = results[r];
-      var season = res.group.season || 1;
+      if (!res || !res.items || !res.items.length) continue;
       for (var j = 0; j < res.items.length; j++) {
-        var it = res.items[j];
-        var hosts = (it && it.hosts) || [];
-        var picked = null;
-        for (var h = 0; h < hosts.length; h++) {
-          if (hosts[h].id === 'vcloud' && hosts[h].k) { picked = hosts[h]; break; }
+        var checkEp = parseInt(res.items[j] && res.items[j].ep, 10);
+        if (checkEp > 0) {
+          seasonHasNumbered[res.season] = 1;
+          break;
         }
-        if (!picked) {
-          for (var h2 = 0; h2 < hosts.length; h2++) {
-            if (hosts[h2].id !== 'vdrive' && hosts[h2].k) { picked = hosts[h2]; break; }
-          }
-        }
+      }
+    }
+    for (var r2 = 0; r2 < results.length; r2++) {
+      var res2 = results[r2];
+      if (!res2 || !res2.items || !res2.items.length) continue;
+      var season = res2.season;
+      var qLabel = res2.group.quality || _quality(res2.group.head) || 'auto';
+      var szLabel = res2.group.size || '';
+      for (var j2 = 0; j2 < res2.items.length; j2++) {
+        var it = res2.items[j2];
+        var picked = _pickHost(it && it.hosts);
         if (!picked) continue;
-        var epNum = parseInt(it.ep, 10) || (j + 1);
+        var parsedEp = parseInt(it.ep, 10);
+        if (!(parsedEp > 0) && seasonHasNumbered[season]) continue;
+        var epNum = parsedEp > 0 ? parsedEp : (j2 + 1);
         var key = 'S' + season + 'E' + epNum;
         if (!map[key]) {
           map[key] = { season: season, ep: epNum, hosts: [] };
@@ -236,8 +345,8 @@ function _seriesEpisodes(groups, id, pageUrl) {
         }
         map[key].hosts.push({
           k: String(picked.k),
-          quality: res.group.quality || _quality(res.group.head) || 'auto',
-          size: res.group.size || ''
+          quality: qLabel,
+          size: szLabel
         });
       }
     }
@@ -248,11 +357,14 @@ function _seriesEpisodes(groups, id, pageUrl) {
     var eps = [];
     for (var k = 0; k < order.length; k++) {
       var o = map[order[k]];
+      var payload = { id: id, season: o.season, ep: o.ep, hosts: o.hosts };
+      if (extraBySeason[o.season]) payload.extraGroups = extraBySeason[o.season];
       eps.push({
         id: 'S' + o.season + 'E' + o.ep,
+        season: o.season,
         number: o.ep,
         title: 'S' + o.season + ' E' + o.ep + ' - Episode ' + o.ep,
-        url: _pack('hice://', { id: id, hosts: o.hosts })
+        url: _pack('hice://', payload)
       });
     }
     return eps;
@@ -426,11 +538,39 @@ function getVideoSources(episodeUrl) {
   var raw = String(episodeUrl || '');
   if (raw.indexOf('hice://') === 0) {
     var ep = _unpack(raw, 'hice://');
-    if (!ep || !ep.hosts || !ep.hosts.length) return Promise.reject(new Error('Hicine: missing episode links'));
+    var hasHosts = ep && ep.hosts && ep.hosts.length;
+    var hasExtras = ep && ep.extraGroups && ep.extraGroups.length;
+    if (!hasHosts && !hasExtras) return Promise.reject(new Error('Hicine: missing episode links'));
     var epRef = _titleUrl(ep.id || '');
-    return Promise.all(ep.hosts.map(function (h) {
-      return _resolveHost(h.k, h.quality, h.size, epRef);
-    })).then(_finalize);
+    var jobs = [];
+    if (hasHosts) {
+      for (var i = 0; i < ep.hosts.length; i++) {
+        jobs.push(_resolveHost(ep.hosts[i].k, ep.hosts[i].quality, ep.hosts[i].size, epRef));
+      }
+    }
+    if (hasExtras) {
+      for (var e = 0; e < ep.extraGroups.length; e++) {
+        (function (eg) {
+          jobs.push(_getJson('/hapi/g?k=' + encodeURIComponent(eg.k), epRef, 7000).then(function (gj) {
+            var items = (gj && !gj.zip && gj.items) || [];
+            var match = null;
+            for (var m = 0; m < items.length; m++) {
+              if (parseInt(items[m] && items[m].ep, 10) === ep.ep) {
+                match = items[m];
+                break;
+              }
+            }
+            if (!match && items.length === 1 && !(parseInt(items[0] && items[0].ep, 10) > 0)) {
+              match = items[0];
+            }
+            var picked = _pickHost(match && match.hosts);
+            if (!picked) return [];
+            return _resolveHost(picked.k, eg.quality, eg.size, epRef);
+          }));
+        })(ep.extraGroups[e]);
+      }
+    }
+    return Promise.all(jobs).then(_finalize);
   }
   if (raw.indexOf('hicm://') === 0) {
     var mv = _unpack(raw, 'hicm://');
@@ -439,16 +579,7 @@ function getVideoSources(episodeUrl) {
     return Promise.all(mv.groups.map(function (g) {
       return _getJson('/hapi/g?k=' + encodeURIComponent(g.k), mvRef, 8000).then(function (gj) {
         var items = (gj && gj.items) || [];
-        var hosts = (items[0] && items[0].hosts) || [];
-        var picked = null;
-        for (var i = 0; i < hosts.length; i++) {
-          if (hosts[i].id === 'vcloud' && hosts[i].k) { picked = hosts[i]; break; }
-        }
-        if (!picked) {
-          for (var j = 0; j < hosts.length; j++) {
-            if (hosts[j].id !== 'vdrive' && hosts[j].k) { picked = hosts[j]; break; }
-          }
-        }
+        var picked = _pickHost(items[0] && items[0].hosts);
         if (!picked) return [];
         return _resolveHost(picked.k, g.quality, g.size, mvRef);
       });
