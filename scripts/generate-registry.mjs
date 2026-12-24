@@ -10,7 +10,7 @@ if (!fs.existsSync(ADDONS_DIR)) {
   process.exit(1);
 }
 
-const PREFERRED_ORDER = ['moviebox', 'anipm', 'hdhub4u', 'multimovies', 'fourkhdhub', 'vegamovies', 'hicine'];
+const PREFERRED_ORDER = ['moviebox', 'moviebox-redesign', 'anipm', 'hdhub4u', 'multimovies', 'fourkhdhub', 'vegamovies', 'hicine'];
 
 const entries = fs
   .readdirSync(ADDONS_DIR, { withFileTypes: true })

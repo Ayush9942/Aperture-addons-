@@ -74,5 +74,17 @@
     "language": "English / Hindi",
     "summary": "Movies, series, and anime from hicine.one with posters, synopsis, IMDb IDs, direct R2/Pixeldrain streams, and TheIntroDB/IntroDB skip timings.",
     "playback": "Direct stream + skip timings via Aperture Player"
+  },
+  "moviebox-redesign": {
+    "bestFor": [
+      "Movies",
+      "Web Series",
+      "Anime",
+      "TV Shows"
+    ],
+    "status": "live",
+    "language": "Multi-language",
+    "summary": "MovieBox JS provider with home rows, search, multi-season episode lists, direct MP4/HLS/DASH streams, subtitle captions, and TheIntroDB/IntroDB skip timings.",
+    "playback": "Direct stream + subtitles + skip timings via Aperture Player"
   }
 }
