@@ -112,11 +112,19 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
+        "homePath": {
+          "type": "string",
+          "pattern": "^(/.*)?$"
+        },
         "searchPath": {
           "type": "string",
           "pattern": "^(/.*)?$"
         },
         "detailPath": {
+          "type": "string",
+          "pattern": "^(/.*)?$"
+        },
+        "streamPath": {
           "type": "string",
           "pattern": "^(/.*)?$"
         },
@@ -133,6 +141,38 @@
           "pattern": "^(https://[^\\s]+)?$"
         }
       }
+    },
+    "requestHeaders": {
+      "type": "object",
+      "additionalProperties": { "type": "string" }
+    },
+    "playHeaders": {
+      "type": "object",
+      "additionalProperties": { "type": "string" }
+    },
+    "streamHeaders": {
+      "type": "object",
+      "additionalProperties": { "type": "string" }
+    },
+    "defaultReferer": {
+      "type": ["string", "null"],
+      "format": "uri",
+      "pattern": "^(https://[^\\s]+)?$"
+    },
+    "defaultOrigin": {
+      "type": ["string", "null"],
+      "format": "uri",
+      "pattern": "^(https://[^\\s]+)?$"
+    },
+    "detailPathParam": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "default": "detailPath"
+    },
+    "appendHostParam": {
+      "type": "boolean",
+      "default": false
     },
     "allowedEmbedHosts": {
       "type": "array",

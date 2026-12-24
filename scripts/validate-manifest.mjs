@@ -17,14 +17,23 @@ const ALLOWED_TOP_LEVEL = new Set([
   'providers',
   'safetyParam',
   'endpoints',
+  'requestHeaders',
+  'playHeaders',
+  'streamHeaders',
+  'defaultReferer',
+  'defaultOrigin',
+  'detailPathParam',
+  'appendHostParam',
   'skipTimings',
   'allowedEmbedHosts',
   'supportsDirectDownload',
   'isNsfw',
 ]);
 const ALLOWED_ENDPOINTS = new Set([
+  'homePath',
   'searchPath',
   'detailPath',
+  'streamPath',
   'lookupPath',
   'embedSdkUrl',
   'embedPageTemplate',
@@ -196,6 +205,35 @@ for (const file of manifests) {
     if (data.supportsDirectDownload !== undefined && typeof data.supportsDirectDownload !== 'boolean') {
       errors.push('supportsDirectDownload must be a boolean');
     }
+    if (data.appendHostParam !== undefined && typeof data.appendHostParam !== 'boolean') {
+      errors.push('appendHostParam must be a boolean');
+    }
+    if (data.detailPathParam !== undefined && (typeof data.detailPathParam !== 'string' || !data.detailPathParam.trim() || data.detailPathParam.length > 64)) {
+      errors.push('detailPathParam must be a non-empty string (max 64 chars)');
+    }
+    for (const key of ['defaultReferer', 'defaultOrigin']) {
+      const value = data[key];
+      if (value !== undefined && value !== null && value !== '') {
+        validateHttpsUrl(key, value, errors);
+      }
+    }
+    for (const mapKey of ['requestHeaders', 'playHeaders', 'streamHeaders']) {
+      const hdrs = data[mapKey];
+      if (hdrs === undefined || hdrs === null) continue;
+      if (typeof hdrs !== 'object' || Array.isArray(hdrs)) {
+        errors.push(`${mapKey} must be an object mapping header names to string values`);
+        continue;
+      }
+      for (const [k, v] of Object.entries(hdrs)) {
+        if (!k || typeof k !== 'string') errors.push(`${mapKey} has an empty header name`);
+        if (typeof v !== 'string') {
+          errors.push(`${mapKey}.${k} must be a string`);
+        } else if ((k.toLowerCase() === 'referer' || k.toLowerCase() === 'origin') && v !== '') {
+          // Allow {placeholder} templates inside Referer/Origin values.
+          validateHttpsUrl(`${mapKey}.${k}`, v.replace(/\{[A-Za-z0-9_]+\}/g, 'sample'), errors);
+        }
+      }
+    }
 
     if (data.logoUrl !== undefined && data.logoUrl !== null && data.logoUrl !== '') {
       validateHttpsUrl('logoUrl', data.logoUrl, errors);
@@ -254,7 +292,7 @@ for (const file of manifests) {
         for (const key of Object.keys(endpoints)) {
           if (!ALLOWED_ENDPOINTS.has(key)) errors.push(`Unexpected endpoints field: ${key}`);
         }
-        for (const key of ['searchPath', 'detailPath', 'lookupPath']) {
+        for (const key of ['homePath', 'searchPath', 'detailPath', 'streamPath', 'lookupPath']) {
           const value = endpoints[key];
           if (value !== undefined && (typeof value !== 'string' || (value !== '' && !value.startsWith('/')))) {
             errors.push(`endpoints.${key} must start with "/" when provided`);

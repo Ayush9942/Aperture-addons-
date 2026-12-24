@@ -1,7 +1,7 @@
 {
   "id": "com.aperture.moviebox",
   "name": "MovieBox Aperture",
-  "version": "1.1",
+  "version": "1.2",
   "description": "MovieBox (Aoneroom BFF) catalog and direct MP4/HLS/DASH stream addon with subtitle caption support.",
   "type": "REST_DIRECT",
   "ecosystem": "aperture",
@@ -16,12 +16,31 @@
   ],
   "safetyParam": null,
   "endpoints": {
+    "homePath": "/home",
     "searchPath": "/subject/search",
     "detailPath": "/detail",
+    "streamPath": "/subject/play",
     "lookupPath": "",
     "embedSdkUrl": "",
-    "embedPageTemplate": "https://netfilm.world/spa/videoPlayPage/movies/{detailPath}?id={id}&type=/movie/detail&detailSe={season}&detailEp={episode}&lang=en"
+    "embedPageTemplate": "https://netfilm.world/spa/videoPlayPage/movies/{detailPath}"
   },
+  "defaultReferer": "https://h5.aoneroom.com/",
+  "defaultOrigin": "https://h5.aoneroom.com",
+  "requestHeaders": {
+    "Accept": "application/json",
+    "x-fetc-url": "h5sec\u00a0",
+    "x-client-info": "{\"timezone\":\"Asia/Kolkata\"}"
+  },
+  "playHeaders": {
+    "Referer": "https://netfilm.world/spa/videoPlayPage/movies/{detailPath}",
+    "Origin": "https://netfilm.world"
+  },
+  "streamHeaders": {
+    "Referer": "https://netfilm.world/",
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+  },
+  "detailPathParam": "detail_path",
+  "appendHostParam": true,
   "skipTimings": {
     "provider": "theintrodb",
     "baseUrl": "https://api.theintrodb.org/v4",
