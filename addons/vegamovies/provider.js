@@ -36,7 +36,7 @@ function getInfo() {
   return {
     name: 'VegaMovies', lang: 'hi', baseUrl: DEFAULT_MAIN,
     logo: 'https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/vegamovies/logo.png',
-    type: 'movie', version: '1.2',
+    type: 'movie', version: '1.3',
     skipTimings: {
       provider: 'theintrodb',
       baseUrl: 'https://api.theintrodb.org/v4',
@@ -203,10 +203,15 @@ function _movieLinks(html) {
 }
 
 var _TMDB = 'https://api.themoviedb.org/3';
+var _tmdbDead = false;
 function _tj(url) {
-  return fetch(url, { headers: { 'User-Agent': UA }, timeoutMs: 7000 })
-    .then(function (r) { try { return JSON.parse(r.body || 'null'); } catch (e) { return null; } })
-    .catch(function () { return null; });
+  if (_tmdbDead) return Promise.resolve(null);
+  return fetch(url, { headers: { 'User-Agent': UA }, timeoutMs: 2500 })
+    .then(function (r) {
+      if (!r || (r.status && r.status >= 400)) { _tmdbDead = true; return null; }
+      try { return JSON.parse(r.body || 'null'); } catch (e) { return null; }
+    })
+    .catch(function () { _tmdbDead = true; return null; });
 }
 function _tmdbFind(title, year, isTv) {
   var q = String(title || '').replace(/\bseason\b.*$/i, '').replace(/\(.*$/, '').trim();
@@ -265,6 +270,7 @@ function getDetail(url, opts) {
           });
 
       return p.then(function (detail) {
+        if (!opts || opts.withTmdb !== true) return detail;
         return _tmdbFind(title, year, isSeries).then(function (id) {
           if (id) {
             detail.tmdbId = parseInt(id, 10);
@@ -278,7 +284,7 @@ function getDetail(url, opts) {
 }
 
 function getEpisodes(url, opts) {
-  return getDetail(url, opts).then(function (d) { return d.episodes; });
+  return getDetail(url, { withTmdb: false }).then(function (d) { return d.episodes; });
 }
 
 // Series: quality headers (h3/h5 with "Season N … 1080p") -> the intermediate

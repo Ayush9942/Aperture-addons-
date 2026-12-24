@@ -37,7 +37,7 @@ function getInfo() {
   return {
     name: 'HDHub4u', lang: 'hi', baseUrl: FALLBACK,
     logo: 'https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/hdhub4u/logo.png',
-    type: 'movie', version: '1.2',
+    type: 'movie', version: '1.3',
     skipTimings: {
       provider: 'theintrodb',
       baseUrl: 'https://api.theintrodb.org/v4',
@@ -179,10 +179,15 @@ function _isLink(h) {
 var _TMDB = 'https://api.themoviedb.org/3';
 var _STILL = 'https://image.tmdb.org/t/p/w300';
 var _POSTER = 'https://image.tmdb.org/t/p/w500';
+var _tmdbDead = false;
 function _tj(url) {
-  return fetch(url, { headers: { 'User-Agent': UA }, timeoutMs: 7000 })
-    .then(function (r) { try { return JSON.parse(r.body || 'null'); } catch (e) { return null; } })
-    .catch(function () { return null; });
+  if (_tmdbDead) return Promise.resolve(null);
+  return fetch(url, { headers: { 'User-Agent': UA }, timeoutMs: 2500 })
+    .then(function (r) {
+      if (!r || (r.status && r.status >= 400)) { _tmdbDead = true; return null; }
+      try { return JSON.parse(r.body || 'null'); } catch (e) { return null; }
+    })
+    .catch(function () { _tmdbDead = true; return null; });
 }
 function _tmdbFind(title, year, isTv) {
   var q = String(title || '').replace(/\bseason\b.*$/i, '').replace(/\(.*$/, '').trim();
@@ -250,6 +255,10 @@ function getDetail(url, opts) {
         episodes: episodes, year: year, subCount: episodes.length, dubCount: 0
       };
 
+      // Skip TMDB unless explicitly requested so ISP-blocked TMDB never stalls
+      // the 12s mode=streams timeout or slows down detail loads.
+      if (!opts || opts.withTmdb !== true) return base;
+
       return _tmdbFind(title, year, isSeries).then(function (id) {
         if (!id) return base;
         // TMDB id drives Simkl movie/series tracking in the app.
@@ -279,7 +288,7 @@ function getDetail(url, opts) {
   });
 }
 
-function getEpisodes(url, opts) { return getDetail(url, opts).then(function (d) { return d.episodes; }); }
+function getEpisodes(url, opts) { return getDetail(url, { withTmdb: false }).then(function (d) { return d.episodes; }); }
 
 // ── stream resolution ────────────────────────────────────────────────────────
 function _src(url, quality, label) {
