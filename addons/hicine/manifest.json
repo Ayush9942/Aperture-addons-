@@ -1,7 +1,7 @@
 {
   "id": "com.aperture.provider.hicine",
   "name": "Hicine",
-  "version": "1.1",
+  "version": "1.2",
   "description": "Movies, series and anime catalog from hicine.one. Metadata only — titles, posters, synopsis, cast, ratings, seasons and episodes.",
   "type": "PROVIDER_REPO",
   "ecosystem": "aperture",
