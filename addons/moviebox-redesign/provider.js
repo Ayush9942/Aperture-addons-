@@ -6,16 +6,21 @@
 var SOURCE_ID = (typeof __SOURCE_ID !== 'undefined' && __SOURCE_ID)
   ? String(__SOURCE_ID) : 'moviebox-redesign';
 
-var VERSION = '1.1';
+var VERSION = '1.2';
 var SITE = 'https://moviebox.ph';
 var LOGO_URL = 'https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/moviebox-redesign/logo.png';
 var API_BASE = 'https://h5-api.aoneroom.com/wefeed-h5api-bff';
-var ACTIVE_HOST = 'h5.aoneroom.com';
+var API_HOSTS = [
+  { base: 'https://h5-api.aoneroom.com/wefeed-h5api-bff', host: 'h5.aoneroom.com', supportsSearch: true },
+  { base: 'https://moviebox.ph/wefeed-h5api-bff', host: 'moviebox.ph', supportsSearch: false }
+];
 var DEFAULT_REFERER = 'https://h5.aoneroom.com/';
 var DEFAULT_ORIGIN = 'https://h5.aoneroom.com';
 var PLAY_ORIGIN = 'https://netfilm.world';
 var PLAY_REFERER_PREFIX = 'https://netfilm.world/spa/videoPlayPage/movies/';
 var CDN_REFERER = 'https://netfilm.world/';
+var CLIENT_VERSION = '3.0.6';
+var CLIENT_TYPE = 'web';
 var UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
 var FETC_HEADER = 'h5sec\u00a0';
 
@@ -69,15 +74,31 @@ function _timezone() {
   return 'Asia/Kolkata';
 }
 
-function _headers(extra) {
+function _isLegacyNotice(body) {
+  return /discontinued soon|SUPPORT ENDING|OLD APP PACKAGE|Service Update/i.test(_str(body));
+}
+
+function _headers(extra, requireFetc) {
   var h = {
     'User-Agent': UA,
     'Accept': 'application/json',
     'Referer': DEFAULT_REFERER,
     'Origin': DEFAULT_ORIGIN,
-    'x-fetc-url': FETC_HEADER,
-    'x-client-info': JSON.stringify({ timezone: _timezone() })
+    'x-request-lang': 'en',
+    'x-client-version': CLIENT_VERSION,
+    'x-app-version': CLIENT_VERSION,
+    'x-client': CLIENT_TYPE,
+    'x-tr-channel': CLIENT_TYPE,
+    'x-client-info': JSON.stringify({
+      timezone: _timezone(),
+      epoch: 1,
+      version: CLIENT_VERSION,
+      clientType: CLIENT_TYPE
+    })
   };
+  if (requireFetc !== false) {
+    h['x-fetc-url'] = FETC_HEADER;
+  }
   if (extra) {
     for (var k in extra) {
       if (_has(extra, k)) h[k] = extra[k];
@@ -88,28 +109,58 @@ function _headers(extra) {
 
 function _api(path, opts) {
   opts = opts || {};
-  var sep = path.indexOf('?') === -1 ? '?' : '&';
-  var url = API_BASE + path;
-  if (opts.appendHost !== false && path.indexOf('host=') === -1) {
-    url += sep + 'host=' + encodeURIComponent(ACTIVE_HOST);
+  var hosts = [];
+  for (var i = 0; i < API_HOSTS.length; i++) {
+    if (opts.searchOnly && !API_HOSTS[i].supportsSearch) continue;
+    hosts.push(API_HOSTS[i]);
   }
-  var reqOpts = {
-    method: opts.method || 'GET',
-    headers: _headers(opts.headers),
-    timeoutMs: opts.timeoutMs || 12000
-  };
-  if (opts.body) reqOpts.body = opts.body;
+  if (!hosts.length) hosts.push(API_HOSTS[0]);
 
-  return fetch(url, reqOpts).then(function (r) {
-    if (!r || !r.body || r.status < 200 || r.status >= 300) {
-      throw new Error('MovieBox HTTP ' + (r ? r.status : 'error'));
+  var sep = path.indexOf('?') === -1 ? '?' : '&';
+  var noticeSeen = false;
+
+  return new Promise(function (resolve, reject) {
+    function attempt(idx) {
+      if (idx >= hosts.length) {
+        reject(new Error(noticeSeen
+          ? 'MovieBox retired this client version - update CLIENT_VERSION'
+          : 'MovieBox API unreachable'));
+        return;
+      }
+      var target = hosts[idx];
+      var url = target.base + path;
+      if (opts.appendHost !== false && path.indexOf('host=') === -1) {
+        url += sep + 'host=' + encodeURIComponent(target.host);
+      }
+      var reqOpts = {
+        method: opts.method || 'GET',
+        headers: _headers(opts.headers, opts.requireFetc),
+        timeoutMs: opts.timeoutMs || 12000
+      };
+      if (opts.body) reqOpts.body = opts.body;
+
+      fetch(url, reqOpts).then(function (r) {
+        if (r && r.body && _isLegacyNotice(r.body)) {
+          noticeSeen = true;
+          attempt(idx + 1);
+          return;
+        }
+        if (!r || !r.body || r.status < 200 || r.status >= 300) {
+          attempt(idx + 1);
+          return;
+        }
+        var json;
+        try { json = JSON.parse(r.body); } catch (e) { attempt(idx + 1); return; }
+        if (json && typeof json.code === 'number' && json.code !== 0) {
+          attempt(idx + 1);
+          return;
+        }
+        resolve(json);
+      }, function () {
+        attempt(idx + 1);
+      });
     }
-    var json;
-    try { json = JSON.parse(r.body); } catch (e) { throw new Error('MovieBox invalid JSON'); }
-    if (json && typeof json.code === 'number' && json.code !== 0) {
-      throw new Error(json.message || ('MovieBox error ' + json.code));
-    }
-    return json;
+    attempt(0);
   });
 }
 
@@ -192,7 +243,7 @@ function _mapSubjects(list) {
 /* ---------- catalog ---------- */
 
 function _homeRows() {
-  return _api('/home').then(function (json) {
+  return _api('/home', { requireFetc: false }).then(function (json) {
     var ops = (json && json.data && json.data.operatingList) || [];
     var rows = [], usedIds = {};
     for (var i = 0; i < ops.length; i++) {
@@ -256,7 +307,9 @@ function search(query, page, opts) {
   return _api('/subject/search', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: body
+    body: body,
+    requireFetc: false,
+    searchOnly: true
   }).then(function (json) {
     var items = (json && json.data && json.data.items) || [];
     return _mapSubjects(items);
@@ -435,6 +488,15 @@ function _fetchCaptions(id, streamId, fmt, playRef) {
   }).catch(function () { return []; });
 }
 
+function _isPlaceholderStream(s) {
+  var u = _str(s && s.url).toLowerCase();
+  if (/macdn\.aoneroom\.com\/other\//.test(u)) return true;
+  var dur = _num(s && s.duration, 0);
+  var sz = parseFloat(s && s.size) || 0;
+  if (dur > 0 && dur <= 30 && sz > 0 && sz < 2000000) return true;
+  return false;
+}
+
 function _collectEntries(d) {
   var out = [];
   var lists = [
@@ -448,6 +510,7 @@ function _collectEntries(d) {
     for (var j = 0; j < arr.length; j++) {
       var s = arr[j];
       if (!s || !s.url || !/^https?:\/\//i.test(_str(s.url))) continue;
+      if (_isPlaceholderStream(s)) continue;
       out.push({
         id: _str(s.id || ''),
         url: _str(s.url),

@@ -1,7 +1,7 @@
 {
   "id": "com.aperture.provider.moviebox-redesign",
   "name": "MovieBox Redesign",
-  "version": "1.1",
+  "version": "1.2",
   "description": "MovieBox provider with full home rows, search, multi-season episode lists, direct MP4/HLS/DASH streams, subtitles, and skip timings.",
   "type": "PROVIDER_REPO",
   "ecosystem": "aperture",
