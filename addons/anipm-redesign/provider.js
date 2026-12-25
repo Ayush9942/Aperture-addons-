@@ -3,10 +3,10 @@
  * Classic ES5 only. Uses anipm.pk JSON catalog/detail APIs + settlar session
  * resolver for direct HLS/MP4 playback in Aperture's native player with
  * season-grouped episodes, subtitles, and AniSkip timings.
- * version: 1.1
+ * version: 1.2
  */
 
-var VERSION = '1.1';
+var VERSION = '1.2';
 var BASE = 'https://anipm.pk';
 var EMBED_BASE = 'https://embed.settlar.io';
 var REFERER = 'https://anipm.pk/';
@@ -398,6 +398,7 @@ function _directPackageSources(pbJson, epNum) {
       url: u,
       quality: 'auto',
       container: 'hls',
+      mimeType: 'application/x-mpegURL',
       headers: {
         'Referer': REFERER,
         'Origin': BASE,
@@ -445,6 +446,7 @@ function _resolveChannel(pbJson, epNum, channel, audioTag, errs) {
         url: ej.source,
         quality: 'auto',
         container: container,
+        mimeType: container === 'mp4' ? 'video/mp4' : 'application/x-mpegURL',
         headers: {
           'Referer': EMBED_BASE + '/',
           'Origin': EMBED_BASE,
