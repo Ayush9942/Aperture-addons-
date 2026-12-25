@@ -2,101 +2,133 @@
   "moviebox": {
     "bestFor": [
       "Movies",
-      "Web Series",
-      "Anime",
-      "TV Shows"
+      "TV Series",
+      "Anime"
     ],
     "status": "official",
     "language": "Multi-language",
-    "summary": "All-in-one addon for watching movies, web series, anime, and TV shows with direct MP4, HLS, and DASH streams, subtitle captions, and TheIntroDB/IntroDB skip timings.",
-    "playback": "Direct stream + skip timings (offline download supported)"
+    "summary": "All-in-one addon for watching movies, TV series, and anime with subtitles.",
+    "playback": "Direct streaming"
   },
   "hdhub4u": {
     "bestFor": [
       "Movies",
-      "Web Series",
-      "TV Shows"
+      "TV Series"
     ],
     "status": "live",
-    "language": "English / Hindi",
-    "summary": "Bollywood, Hollywood, Hindi Dubbed, and Web Series catalogs with fast search, TMDB details, TheIntroDB/IntroDB skip timings, and multi-quality direct links.",
-    "playback": "Direct stream + skip timings via Aperture Player"
+    "language": "English & Hindi",
+    "summary": "Watch Bollywood, Hollywood, Hindi-dubbed movies, and web series in multiple qualities.",
+    "playback": "Direct streaming"
   },
   "multimovies": {
     "bestFor": [
       "Movies",
-      "Web Series",
-      "TV Shows"
+      "TV Series",
+      "Anime"
     ],
     "status": "live",
-    "language": "Hindi / English",
-    "summary": "Movies, TV Shows, Bollywood, Hindi Anime, Action, and Animation catalogs with IMDb/TMDB IDs and TheIntroDB/IntroDB skip timings.",
-    "playback": "Direct stream + skip timings via Aperture Player"
+    "language": "Hindi & English",
+    "summary": "Watch movies, TV shows, Bollywood hits, action titles, and Hindi-dubbed anime.",
+    "playback": "Direct streaming"
   },
   "fourkhdhub": {
     "bestFor": [
       "Movies",
-      "Web Series",
-      "TV Shows"
+      "TV Series"
     ],
     "status": "live",
-    "language": "English / Hindi",
-    "summary": "Latest Movies, Episodes, 4K HDR, Hindi Movies, and Korean Series catalogs with TMDB details, TheIntroDB/IntroDB skip timings, and multi-quality direct links.",
-    "playback": "Direct stream + skip timings via Aperture Player"
+    "language": "English & Hindi",
+    "summary": "Watch latest movies, 4K HDR releases, Hindi films, and Korean dramas.",
+    "playback": "Direct streaming"
   },
   "vegamovies": {
     "bestFor": [
       "Movies",
-      "Web Series",
-      "TV Shows"
+      "TV Series"
     ],
     "status": "live",
-    "language": "Hindi / Dual Audio",
-    "summary": "Latest releases, Netflix, Amazon Prime, Anime Series, and Korean Series catalogs with automatic live domain resolution, TMDB IDs, and TheIntroDB/IntroDB skip timings.",
-    "playback": "Direct stream + skip timings via Aperture Player"
+    "language": "Hindi & Dual Audio",
+    "summary": "Watch new releases, popular streaming series, Korean dramas, and anime series.",
+    "playback": "Direct streaming"
   },
   "hicine": {
     "bestFor": [
       "Movies",
-      "Web Series",
+      "TV Series",
       "Anime"
     ],
     "status": "live",
     "recommended": true,
-    "language": "English / Hindi",
-    "summary": "Movies, series, and anime from hicine.one with posters, synopsis, IMDb IDs, direct R2/Pixeldrain streams, and TheIntroDB/IntroDB skip timings.",
-    "playback": "Direct stream + skip timings via Aperture Player"
+    "language": "English & Hindi",
+    "summary": "Watch movies, TV series, and anime with clean posters and fast direct playback.",
+    "playback": "Direct streaming"
   },
   "moviebox-redesign": {
     "bestFor": [
       "Movies",
-      "Web Series",
-      "Anime",
-      "TV Shows"
+      "TV Series",
+      "Anime"
     ],
     "status": "live",
     "language": "Multi-language",
-    "summary": "MovieBox JS provider with home rows, search, multi-season episode lists, direct MP4/HLS/DASH streams, subtitle captions, and TheIntroDB/IntroDB skip timings.",
-    "playback": "Direct stream + subtitles + skip timings via Aperture Player"
+    "summary": "Watch movies, multi-season TV series, and anime with built-in subtitles.",
+    "playback": "Direct streaming"
   },
   "anipm-redesign": {
     "bestFor": [
       "Anime"
     ],
     "status": "live",
-    "language": "Sub / Dub",
-    "summary": "Anime catalog from anipm.pk with Trending, Latest, Movies, New Releases, and Romance rows, season-grouped episodes, direct HLS/MP4 sub & dub streams, subtitles, and AniSkip OP/ED timings.",
-    "playback": "Direct stream + subtitles + AniSkip OP/ED timings via Aperture Player"
+    "recommended": true,
+    "language": "Sub & Dub",
+    "summary": "Watch trending, latest, and movie anime with season lists, subtitles, and auto intro skip.",
+    "playback": "Direct streaming"
   },
   "matchdekho": {
     "bestFor": [
-      "Live Sports",
-      "Cricket",
-      "Football"
+      "Sports"
     ],
     "status": "live",
-    "language": "English / Hindi",
-    "summary": "Live cricket and football streams from matchdekho.in with Live Now, Cricket, and Football rows, per-match channel pickers, and HLS/DASH ClearKey playback.",
-    "playback": "Live HLS / DASH ClearKey streams via Aperture Player"
+    "language": "English & Hindi",
+    "summary": "Watch live cricket and football matches with multiple channel choices per match.",
+    "playback": "Live streams"
+  },
+  "animerulz": {
+    "bestFor": [
+      "Anime"
+    ],
+    "status": "live",
+    "language": "English, Hindi, Tamil & Telugu",
+    "summary": "Watch anime series and movies in multiple Indian and international languages.",
+    "playback": "Direct streaming"
+  },
+  "reanime": {
+    "bestFor": [
+      "Anime"
+    ],
+    "status": "live",
+    "language": "English & Japanese",
+    "summary": "Browse and watch anime shows and movies organized by season and episode.",
+    "playback": "Direct streaming"
+  },
+  "aniyan": {
+    "bestFor": [
+      "Anime"
+    ],
+    "status": "live",
+    "language": "English & Japanese",
+    "summary": "Watch trending and recently added anime episodes directly in Aperture.",
+    "playback": "Direct streaming"
+  },
+  "toonplay": {
+    "bestFor": [
+      "Anime",
+      "Movies",
+      "TV Series"
+    ],
+    "status": "live",
+    "language": "English, Hindi, Tamil & Telugu",
+    "summary": "Watch anime, cartoons, series, and movies with season lists in multiple languages.",
+    "playback": "Direct streaming"
   }
 }

@@ -4,28 +4,27 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Aperture Addons</title>
-  <meta name="description" content="Minimal catalog of declarative addons for Aperture on Android with one-click copy URL and download." />
+  <meta name="description" content="Simple catalog of addons for Aperture organized by Movies, Anime, TV Series, Sports, and Other." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
       color-scheme: dark;
-      --bg: #000000;
-      --surface: #0b0b0d;
-      --surface-elevated: #141418;
-      --border: #222228;
-      --border-strong: #32323b;
-      --text: #f5f5f7;
-      --text-secondary: #c4c4cc;
-      --muted: #8f8f9b;
-      --accent: #ffffff;
-      --accent-ink: #000000;
-      --ok: #22c55e;
-      --err: #ef4444;
-      --radius: 12px;
+      --bg: #09090b;
+      --surface: #111114;
+      --surface-hover: #18181d;
+      --border: #23232a;
+      --border-strong: #34343e;
+      --text: #f4f4f6;
+      --text-secondary: #c8c8d2;
+      --muted: #8e8e9c;
+      --accent: #f4f4f6;
+      --accent-ink: #09090b;
+      --ok: #34d399;
+      --err: #f87171;
+      --radius: 14px;
       --sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       --ease: cubic-bezier(0.16, 1, 0.3, 1);
     }
 
@@ -44,8 +43,8 @@
       color: var(--text);
       font-family: var(--sans);
       font-size: 15px;
-      line-height: 1.6;
-      letter-spacing: 0.005em;
+      line-height: 1.55;
+      letter-spacing: 0.006em;
       -webkit-font-smoothing: antialiased;
     }
 
@@ -60,13 +59,13 @@
       padding: 0 24px;
     }
 
-    /* Top Bar */
+    /* Top Bar — clean 3-zone contract */
     .topbar {
       position: sticky;
       top: 0;
       z-index: 20;
-      background: rgba(0, 0, 0, 0.9);
-      backdrop-filter: blur(16px);
+      background: rgba(9, 9, 11, 0.92);
+      backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border);
     }
 
@@ -93,19 +92,30 @@
       gap: 24px;
     }
 
-    .nav a {
+    .nav button {
+      padding: 0;
+      border: 0;
+      background: transparent;
+      font-family: var(--sans);
       font-size: 0.9rem;
       font-weight: 500;
       color: var(--muted);
-      text-decoration: none;
+      cursor: pointer;
       white-space: nowrap;
       flex-shrink: 0;
       transition: color 160ms var(--ease);
     }
 
-    .nav a:hover,
-    .nav a:focus-visible {
+    .nav button:hover,
+    .nav button:focus-visible,
+    .nav button.active {
       color: var(--text);
+    }
+
+    .nav button:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 4px;
+      border-radius: 4px;
     }
 
     .topbar-cta {
@@ -118,14 +128,14 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
-      min-height: 44px;
+      min-height: 40px;
       padding: 0 16px;
       border-radius: 10px;
       border: 1px solid var(--border-strong);
-      background: var(--surface-elevated);
+      background: transparent;
       color: var(--text);
       font-family: var(--sans);
-      font-size: 0.86rem;
+      font-size: 0.85rem;
       font-weight: 600;
       text-decoration: none;
       white-space: nowrap;
@@ -135,8 +145,8 @@
     }
 
     .btn:hover {
-      border-color: #52525e;
-      background: #1c1c22;
+      background: var(--surface-hover);
+      border-color: #484856;
     }
 
     .btn:active {
@@ -155,8 +165,8 @@
     }
 
     .btn-primary:hover {
-      background: #e4e4e7;
-      border-color: #e4e4e7;
+      background: #e4e4e9;
+      border-color: #e4e4e9;
     }
 
     .btn.is-done {
@@ -172,19 +182,8 @@
 
     /* Hero */
     .hero {
-      padding: 52px 0 36px;
+      padding: 52px 0 32px;
       border-bottom: 1px solid var(--border);
-    }
-
-    .hero-meta {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.82rem;
-      color: var(--muted);
-      margin-bottom: 12px;
-      font-variant-numeric: tabular-nums;
     }
 
     .hero h1 {
@@ -193,7 +192,7 @@
       font-weight: 700;
       line-height: 1.1;
       letter-spacing: -0.03em;
-      max-width: 18ch;
+      max-width: 19ch;
       text-wrap: balance;
     }
 
@@ -201,71 +200,19 @@
       margin: 0;
       font-size: 1rem;
       color: var(--text-secondary);
-      max-width: 58ch;
+      max-width: 56ch;
     }
 
-    .repo-bar {
-      margin-top: 24px;
-      padding: 16px 18px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-    }
-
-    .repo-bar-info {
-      flex: 1 1 320px;
-      min-width: 0;
-    }
-
-    .repo-bar-label {
-      font-size: 0.78rem;
-      font-weight: 600;
+    .hero-steps {
+      margin-top: 14px;
+      font-size: 0.88rem;
       color: var(--muted);
-      margin-bottom: 4px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .repo-bar-label a {
-      color: var(--muted);
-      text-decoration: underline;
-      text-underline-offset: 3px;
-      font-weight: 500;
-      transition: color 160ms var(--ease);
-    }
-
-    .repo-bar-label a:hover {
-      color: var(--text);
-    }
-
-    .repo-url {
-      font-family: var(--mono);
-      font-size: 0.82rem;
-      color: var(--text);
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      display: block;
-    }
-
-    .repo-bar-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      flex-shrink: 0;
     }
 
     .feedback {
       margin-top: 14px;
       min-height: 22px;
-      font-size: 0.86rem;
+      font-size: 0.88rem;
       color: var(--muted);
     }
 
@@ -277,47 +224,71 @@
       color: var(--err);
     }
 
-    /* Sections */
-    .section {
-      padding: 48px 0;
-      border-bottom: 1px solid var(--border);
+    /* Catalog Toolbar */
+    .catalog {
+      padding: 36px 0 56px;
     }
 
-    .section-head {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 16px;
-      margin-bottom: 24px;
-    }
-
-    .section-head h2 {
-      margin: 0;
-      font-size: 1.45rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-    }
-
-    .section-head p {
-      margin: 4px 0 0;
-      color: var(--muted);
-      font-size: 0.94rem;
-    }
-
-    /* Toolbar */
     .toolbar {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 36px;
+    }
+
+    .tabs {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 11px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      min-height: 36px;
+      padding: 0 14px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--sans);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background-color 160ms var(--ease), color 160ms var(--ease);
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+    }
+
+    .tab-btn.active {
+      background: var(--surface-hover);
+      color: var(--text);
+    }
+
+    .tab-btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .toolbar-right {
+      display: flex;
+      align-items: center;
       gap: 12px;
-      margin-bottom: 20px;
+      flex: 1 1 260px;
+      justify-content: flex-end;
     }
 
     .search-input {
-      flex: 1 1 260px;
-      max-width: 420px;
+      width: 100%;
+      max-width: 300px;
       min-height: 44px;
       padding: 0 14px;
       border-radius: 10px;
@@ -337,51 +308,51 @@
       outline-offset: 2px;
     }
 
-    .toolbar-right {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .tabs {
-      display: inline-flex;
-      flex-wrap: wrap;
-      gap: 4px;
-      padding: 4px;
-      border-radius: 10px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-    }
-
-    .tab-btn {
-      min-height: 36px;
-      padding: 0 12px;
-      border: none;
-      border-radius: 7px;
-      background: transparent;
-      color: var(--muted);
-      font-family: var(--sans);
-      font-size: 0.82rem;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: background-color 160ms var(--ease), color 160ms var(--ease);
-    }
-
-    .tab-btn.active {
-      background: var(--surface-elevated);
-      color: var(--text);
-    }
-
     .count-label {
+      font-size: 0.85rem;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Category Sections */
+    .category-section + .category-section {
+      margin-top: 48px;
+      padding-top: 40px;
+      border-top: 1px solid var(--border);
+    }
+
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .section-sub {
+      margin: 4px 0 0;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    .section-count {
       font-size: 0.84rem;
       color: var(--muted);
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
+      flex-shrink: 0;
     }
 
-    /* Grids & Cards */
+    /* Grid & Cards */
     .cards-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -396,33 +367,15 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
+      transition: border-color 160ms var(--ease);
+    }
+
+    .card:hover {
+      border-color: var(--border-strong);
     }
 
     .card.is-recommended {
-      border-color: var(--accent);
-    }
-
-    .card-title-row {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .recommended-badge {
-      display: inline-flex;
-      align-items: center;
-      padding: 2px 8px;
-      border-radius: 6px;
-      background: color-mix(in srgb, var(--accent) 18%, transparent);
-      border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
-      color: var(--accent);
-      font-size: 0.7rem;
-      font-weight: 700;
-      letter-spacing: 0.03em;
-      text-transform: uppercase;
-      line-height: 1.4;
-      white-space: nowrap;
+      border-color: #4f4f5c;
     }
 
     .card-head {
@@ -432,33 +385,33 @@
     }
 
     .addon-logo {
-      width: 48px;
-      height: 48px;
+      width: 44px;
+      height: 44px;
       border-radius: 10px;
       object-fit: contain;
       padding: 4px;
-      background: #141419;
+      background: #17171d;
       border: 1px solid var(--border);
       flex-shrink: 0;
     }
 
     .addon-logo.is-light {
-      background: #f5f5f7;
+      background: #f4f4f6;
       border-color: #d4d4d8;
     }
 
     .addon-logo-fallback {
-      width: 46px;
-      height: 46px;
+      width: 44px;
+      height: 44px;
       border-radius: 10px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      background: #16161c;
+      background: #1b1b22;
       border: 1px solid var(--border);
       color: var(--text);
       font-weight: 700;
-      font-size: 0.95rem;
+      font-size: 0.9rem;
       flex-shrink: 0;
     }
 
@@ -466,75 +419,37 @@
       min-width: 0;
     }
 
+    .card-title-row {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
     .card-title {
       margin: 0;
-      font-size: 1.08rem;
+      font-size: 1.05rem;
       font-weight: 600;
       letter-spacing: -0.01em;
     }
 
+    .recommended-note {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--ok);
+    }
+
     .card-meta {
       margin-top: 2px;
-      font-size: 0.79rem;
-      color: var(--muted);
-      font-family: var(--mono);
-      font-variant-numeric: tabular-nums;
-      word-break: break-word;
-    }
-
-    .card-desc {
-      margin: 0;
-      font-size: 0.92rem;
-      color: var(--text-secondary);
-      line-height: 1.55;
-    }
-
-    .card-detail {
       font-size: 0.82rem;
       color: var(--muted);
     }
 
-    .skip-box {
-      padding: 10px 12px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      font-size: 0.78rem;
+    .card-desc {
+      margin: 0;
+      font-size: 0.93rem;
       color: var(--text-secondary);
-    }
-
-    .skip-box-title {
-      font-weight: 600;
-      color: var(--text);
-    }
-
-    .skip-box-line {
-      font-family: var(--mono);
-      font-size: 0.74rem;
-      color: var(--muted);
-      overflow-wrap: anywhere;
-    }
-
-    .direct-links {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      font-family: var(--mono);
-      font-size: 0.76rem;
-    }
-
-    .direct-links a {
-      color: var(--muted);
-      text-decoration: underline;
-      text-underline-offset: 3px;
-      transition: color 160ms var(--ease);
-    }
-
-    .direct-links a:hover {
-      color: var(--text);
+      line-height: 1.55;
     }
 
     .card-actions {
@@ -542,13 +457,11 @@
       flex-wrap: wrap;
       gap: 8px;
       margin-top: auto;
-      padding-top: 12px;
-      border-top: 1px solid var(--border);
+      padding-top: 4px;
     }
 
     .empty-state {
-      grid-column: 1 / -1;
-      padding: 36px 24px;
+      padding: 40px 24px;
       text-align: center;
       background: var(--surface);
       border: 1px solid var(--border);
@@ -562,7 +475,8 @@
 
     /* Footer */
     footer {
-      padding: 32px 0 44px;
+      border-top: 1px solid var(--border);
+      padding: 28px 0 40px;
       color: var(--muted);
       font-size: 0.86rem;
     }
@@ -600,7 +514,19 @@
       }
 
       .hero {
-        padding: 40px 0 28px;
+        padding: 36px 0 24px;
+      }
+
+      .toolbar-right {
+        justify-content: flex-start;
+      }
+
+      .search-input {
+        max-width: none;
+      }
+
+      .btn {
+        min-height: 44px;
       }
     }
 
@@ -611,8 +537,9 @@
 
       .btn,
       .tab-btn,
-      .nav a,
-      .direct-links a {
+      .nav button,
+      .card,
+      .footer-links a {
         transition: none;
       }
     }
@@ -622,9 +549,12 @@
   <header class="topbar">
     <div class="container topbar-inner">
       <a class="brand" href="#top">Aperture Addons</a>
-      <nav class="nav" aria-label="Primary">
-        <a href="#catalog">All Addons</a>
-        <a href="./addons/index.json" target="_blank" rel="noopener noreferrer">Registry JSON</a>
+      <nav class="nav" aria-label="Categories">
+        <button type="button" data-nav-cat="Movies">Movies</button>
+        <button type="button" data-nav-cat="Anime">Anime</button>
+        <button type="button" data-nav-cat="TV Series">TV Series</button>
+        <button type="button" data-nav-cat="Sports">Sports</button>
+        <button type="button" data-nav-cat="Other">Other</button>
       </nav>
       <div class="topbar-cta">
         <a class="btn btn-primary" href="#catalog">Browse Addons</a>
@@ -635,52 +565,43 @@
   <main id="top">
     <section class="hero">
       <div class="container">
-        <div class="hero-meta">
-          <span>com.aperture.app</span>
-          <span aria-hidden="true">·</span>
-          <span id="heroAddonCount">Loading addons…</span>
-          <span aria-hidden="true">·</span>
-          <span>HTTPS enforced</span>
-        </div>
-        <h1>Official addons for Aperture</h1>
+        <h1>Pick your addons</h1>
         <p class="hero-lead">
-          Select and install individual addons one by one — copy any manifest URL or download its JSON into Aperture → Settings → Addons.
+          Choose an addon from Movies, Anime, TV Series, Sports, or Other. Each card tells you plainly what it is for.
+        </p>
+        <p class="hero-steps">
+          To install: click Copy link, then open Aperture → Settings → Addons and paste it in.
         </p>
         <div id="actionFeedback" class="feedback" role="status" aria-live="polite"></div>
       </div>
     </section>
 
-    <section id="catalog" class="section">
+    <section id="catalog" class="catalog">
       <div class="container">
-        <div class="section-head">
-          <div>
-            <h2>Addon Catalog</h2>
-            <p>One-click copy URL, copy JSON, or download any manifest directly for Android.</p>
-          </div>
-        </div>
-
         <div class="toolbar">
-          <input
-            id="searchInput"
-            class="search-input"
-            type="search"
-            placeholder="Search addons by name, language, or feature…"
-            aria-label="Search addons"
-          />
+          <div class="tabs" role="tablist" aria-label="Browse addons by category">
+            <button class="tab-btn active" type="button" data-cat="ALL" role="tab" aria-selected="true">All</button>
+            <button class="tab-btn" type="button" data-cat="Movies" role="tab" aria-selected="false">Movies</button>
+            <button class="tab-btn" type="button" data-cat="Anime" role="tab" aria-selected="false">Anime</button>
+            <button class="tab-btn" type="button" data-cat="TV Series" role="tab" aria-selected="false">TV Series</button>
+            <button class="tab-btn" type="button" data-cat="Sports" role="tab" aria-selected="false">Sports</button>
+            <button class="tab-btn" type="button" data-cat="Other" role="tab" aria-selected="false">Other</button>
+          </div>
           <div class="toolbar-right">
-            <div class="tabs" role="tablist" aria-label="Filter addons by type">
-              <button class="tab-btn active" type="button" data-type="ALL" role="tab" aria-selected="true">All</button>
-              <button class="tab-btn" type="button" data-type="REST_DIRECT" role="tab" aria-selected="false">Direct</button>
-              <button class="tab-btn" type="button" data-type="REST_EMBED" role="tab" aria-selected="false">Embed</button>
-              <button class="tab-btn" type="button" data-type="PROVIDER_REPO" role="tab" aria-selected="false">Extended</button>
-            </div>
+            <input
+              id="searchInput"
+              class="search-input"
+              type="search"
+              placeholder="Search addons or languages…"
+              aria-label="Search addons"
+            />
             <span id="resultCount" class="count-label">0 addons</span>
           </div>
         </div>
 
-        <div id="catalogGrid" class="cards-grid">
+        <div id="catalogSections">
           <div class="empty-state">
-            <p>Loading addon manifests…</p>
+            <p>Loading addons…</p>
           </div>
         </div>
       </div>
@@ -689,10 +610,9 @@
 
   <footer>
     <div class="container footer-inner">
-      <span>Aperture Addons · MIT License</span>
+      <span>Aperture Addons</span>
       <div class="footer-links">
-        <a href="./addons/index.json" target="_blank" rel="noopener noreferrer">Registry Index</a>
-        <a href="https://github.com/Ayush9942/Aperture-addons-" target="_blank" rel="noopener noreferrer">GitHub Repository</a>
+        <a href="https://github.com/Ayush9942/Aperture-addons-" target="_blank" rel="noopener noreferrer">GitHub</a>
       </div>
     </div>
   </footer>
@@ -700,24 +620,43 @@
   <script>
     (() => {
       const RAW_BASE = 'https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main';
-      const PREFERRED_ORDER = ['hicine', 'moviebox', 'moviebox-redesign', 'anipm-redesign', 'matchdekho', 'hdhub4u', 'multimovies', 'fourkhdhub', 'vegamovies'];
+      const PREFERRED_ORDER = [
+        'hicine',
+        'moviebox',
+        'moviebox-redesign',
+        'anipm-redesign',
+        'toonplay',
+        'animerulz',
+        'reanime',
+        'aniyan',
+        'matchdekho',
+        'hdhub4u',
+        'multimovies',
+        'fourkhdhub',
+        'vegamovies',
+      ];
       const HIDDEN_FROM_SITE = new Set(['moviebox']);
+      const LIGHT_BACKING_SLUGS = new Set(['fourkhdhub']);
+
+      const CATEGORIES = [
+        { key: 'Movies', desc: 'Films, Bollywood, Hollywood, and latest releases.' },
+        { key: 'Anime', desc: 'Subbed, dubbed, and multi-language anime and cartoons.' },
+        { key: 'TV Series', desc: 'Web series, TV shows, and Korean dramas.' },
+        { key: 'Sports', desc: 'Live cricket and football matches.' },
+        { key: 'Other', desc: 'Additional addons outside the main categories.' },
+      ];
 
       let addons = [];
       let guideMap = {};
-      let activeType = 'ALL';
+      let activeCategory = 'ALL';
       let searchQuery = '';
 
-      const heroAddonCount = document.getElementById('heroAddonCount');
       const actionFeedback = document.getElementById('actionFeedback');
       const searchInput = document.getElementById('searchInput');
       const resultCount = document.getElementById('resultCount');
-      const catalogGrid = document.getElementById('catalogGrid');
-      const typeTabButtons = Array.from(document.querySelectorAll('.tab-btn[data-type]'));
-
-      function byteLength(text) {
-        return new TextEncoder().encode(text).length;
-      }
+      const catalogSections = document.getElementById('catalogSections');
+      const tabButtons = Array.from(document.querySelectorAll('.tab-btn[data-cat]'));
+      const navButtons = Array.from(document.querySelectorAll('.nav button[data-nav-cat]'));
 
       function pluralAddons(n) {
         return `${n} addon${n === 1 ? '' : 's'}`;
@@ -758,7 +697,7 @@
             await navigator.clipboard.writeText(text);
             return true;
           } catch {
-            // Fall through to execCommand fallback
+            // Fall through to textarea fallback
           }
         }
         try {
@@ -789,7 +728,56 @@
         setTimeout(() => URL.revokeObjectURL(url), 1000);
       }
 
-      const LIGHT_BACKING_SLUGS = new Set(['fourkhdhub']);
+      function normalizeCategories(rawList, manifest) {
+        const set = new Set();
+        const add = (label) => {
+          const v = String(label || '').trim().toLowerCase();
+          if (!v) return;
+          if (v.includes('sport') || v.includes('cricket') || v.includes('football') || v.includes('live tv')) {
+            set.add('Sports');
+          } else if (v.includes('anime') || v.includes('cartoon')) {
+            set.add('Anime');
+          } else if (v.includes('movie') || v.includes('film')) {
+            set.add('Movies');
+          } else if (v.includes('series') || v.includes('tv') || v.includes('show') || v.includes('drama')) {
+            set.add('TV Series');
+          }
+        };
+
+        if (Array.isArray(rawList)) rawList.forEach(add);
+        if (manifest && Array.isArray(manifest.types)) manifest.types.forEach(add);
+        if (manifest && Array.isArray(manifest.providers)) {
+          manifest.providers.forEach((p) => {
+            if (p && Array.isArray(p.types)) p.types.forEach(add);
+          });
+        }
+
+        if (set.size === 0) set.add('Other');
+        return CATEGORIES.map((c) => c.key).filter((key) => set.has(key));
+      }
+
+      function getGuideInfo(entry) {
+        const m = entry.manifest || {};
+        const custom = guideMap[entry.slug] || guideMap[m.id] || null;
+        const categories = normalizeCategories(custom && custom.bestFor, m);
+        return {
+          categories,
+          recommended: Boolean(custom && custom.recommended),
+          language: (custom && custom.language) || '',
+          summary: (custom && custom.summary) || m.description || 'Addon for Aperture.',
+        };
+      }
+
+      function getPrimaryCategory(entry) {
+        const cats = getGuideInfo(entry).categories;
+        if (cats.includes('Sports')) return 'Sports';
+        if (cats.includes('Anime') && !cats.includes('Movies') && !cats.includes('TV Series')) return 'Anime';
+        if (entry.slug === 'toonplay') return 'Anime';
+        if (cats.includes('Movies')) return 'Movies';
+        if (cats.includes('TV Series')) return 'TV Series';
+        if (cats.includes('Anime')) return 'Anime';
+        return 'Other';
+      }
 
       function createAddonLogoEl(entry) {
         const m = entry.manifest || {};
@@ -802,10 +790,9 @@
         img.className = `addon-logo${LIGHT_BACKING_SLUGS.has(entry.slug) ? ' is-light' : ''}`;
         img.src = localLogo;
         img.alt = `${name} logo`;
-        img.width = 48;
-        img.height = 48;
+        img.width = 44;
+        img.height = 44;
         img.loading = 'eager';
-        img.decoding = 'sync';
         img.referrerPolicy = 'no-referrer';
         img.onerror = () => {
           if (remoteLogo && img.src !== remoteLogo && !img.dataset.triedRemote) {
@@ -815,114 +802,74 @@
           }
           const fb = document.createElement('div');
           fb.className = 'addon-logo-fallback';
-          fb.textContent = name.slice(0, 2).toUpperCase();
+          fb.setAttribute('aria-hidden', 'true');
+          fb.textContent = name.replace(/[^A-Za-z0-9]/g, '').slice(0, 2).toUpperCase() || 'A';
           img.replaceWith(fb);
         };
         return img;
       }
 
-      function skipLabel(p) {
-        if (p === 'aniskip') return 'AniSkip';
-        if (p === 'theintrodb') return 'TheIntroDB';
-        if (p === 'introdb') return 'IntroDB';
-        return p;
-      }
+      function createAddonCard(entry) {
+        const m = entry.manifest || {};
+        const info = getGuideInfo(entry);
 
-      function buildSkipBox(skipTimings) {
-        if (!skipTimings || typeof skipTimings !== 'object') return null;
-        const box = document.createElement('div');
-        box.className = 'skip-box';
+        const card = document.createElement('article');
+        card.className = info.recommended ? 'card is-recommended' : 'card';
 
-        const title = document.createElement('div');
-        title.className = 'skip-box-title';
-        const providers = [skipTimings.provider, skipTimings.fallback && skipTimings.fallback.provider]
-          .filter(Boolean)
-          .map(skipLabel)
-          .join(' → ');
-        const segments = skipTimings.provider === 'aniskip' ? 'OP / ED' : 'Intro / Recap / Outro / Post-credits';
-        title.textContent = `Skip timings: ${providers} (${segments})`;
-        box.appendChild(title);
+        const head = document.createElement('div');
+        head.className = 'card-head';
+        head.appendChild(createAddonLogoEl(entry));
 
-        const primaryLine = document.createElement('div');
-        primaryLine.className = 'skip-box-line';
-        const idTag = skipTimings.idSource ? `[${skipTimings.idSource}] ` : '';
-        primaryLine.textContent = `${idTag}${skipTimings.baseUrl}${skipTimings.pathTemplate}`;
-        box.appendChild(primaryLine);
+        const headText = document.createElement('div');
+        headText.className = 'card-head-text';
 
-        if (skipTimings.fallback && skipTimings.fallback.baseUrl) {
-          const fbLine = document.createElement('div');
-          fbLine.className = 'skip-box-line';
-          const fbId = skipTimings.fallback.idSource ? `[${skipTimings.fallback.idSource}] ` : '';
-          fbLine.textContent = `Fallback: ${fbId}${skipTimings.fallback.baseUrl}${skipTimings.fallback.pathTemplate}`;
-          box.appendChild(fbLine);
+        const titleRow = document.createElement('div');
+        titleRow.className = 'card-title-row';
+
+        const title = document.createElement('h3');
+        title.className = 'card-title';
+        title.textContent = m.name || entry.slug;
+        titleRow.appendChild(title);
+
+        if (info.recommended) {
+          const rec = document.createElement('span');
+          rec.className = 'recommended-note';
+          rec.textContent = 'Recommended';
+          titleRow.appendChild(rec);
         }
 
-        return box;
-      }
+        headText.appendChild(titleRow);
 
-      function getGuideInfo(entry) {
-        const m = entry.manifest || {};
-        const custom = guideMap[entry.slug] || guideMap[m.id] || null;
-        if (custom) {
-          return {
-            bestFor: Array.isArray(custom.bestFor) ? custom.bestFor : [],
-            recommended: Boolean(custom.recommended),
-            language: custom.language || '',
-            summary: custom.summary || m.description || 'Declarative JSON addon for Aperture.',
-            playback:
-              custom.playback ||
-              (m.supportsDirectDownload
-                ? 'Direct stream (offline download supported)'
-                : 'Embed player (streaming only)'),
-          };
-        }
-        return {
-          bestFor: ['General'],
-          recommended: false,
-          language: '',
-          summary: m.description || 'Declarative JSON addon for Aperture.',
-          playback: m.supportsDirectDownload
-            ? 'Direct stream (offline download supported)'
-            : 'Embed player (streaming only)',
-        };
-      }
+        const meta = document.createElement('div');
+        meta.className = 'card-meta';
+        meta.textContent = [info.categories.join(', '), info.language].filter(Boolean).join(' · ');
+        headText.appendChild(meta);
 
-      function makeActionButtons(entry, includeCopyJson = false) {
-        const m = entry.manifest || {};
+        head.appendChild(headText);
+        card.appendChild(head);
+
+        const desc = document.createElement('p');
+        desc.className = 'card-desc';
+        desc.textContent = info.summary;
+        card.appendChild(desc);
+
         const actions = document.createElement('div');
         actions.className = 'card-actions';
 
-        const copyUrlBtn = document.createElement('button');
-        copyUrlBtn.type = 'button';
-        copyUrlBtn.className = 'btn btn-primary';
-        copyUrlBtn.textContent = 'Copy URL';
-        copyUrlBtn.addEventListener('click', async () => {
+        const copyBtn = document.createElement('button');
+        copyBtn.type = 'button';
+        copyBtn.className = 'btn btn-primary';
+        copyBtn.textContent = 'Copy link';
+        copyBtn.addEventListener('click', async () => {
           const ok = await copyText(entry.rawUrl);
           if (ok) {
-            flashButton(copyUrlBtn, 'Copied URL');
-            showFeedback(`Copied install URL for ${m.name || entry.slug}.`, 'ok');
+            flashButton(copyBtn, 'Copied');
+            showFeedback(`Copied install link for ${m.name || entry.slug}. Paste it in Aperture → Settings → Addons.`, 'ok');
           } else {
-            showFeedback('Clipboard unavailable. Open manifest.json directly to copy the URL.', 'err');
+            showFeedback('Could not copy automatically. Use Download instead.', 'err');
           }
         });
-        actions.appendChild(copyUrlBtn);
-
-        if (includeCopyJson) {
-          const copyJsonBtn = document.createElement('button');
-          copyJsonBtn.type = 'button';
-          copyJsonBtn.className = 'btn';
-          copyJsonBtn.textContent = 'Copy JSON';
-          copyJsonBtn.addEventListener('click', async () => {
-            const ok = await copyText(entry.rawJson);
-            if (ok) {
-              flashButton(copyJsonBtn, 'Copied JSON');
-              showFeedback(`Copied JSON for ${m.name || entry.slug}.`, 'ok');
-            } else {
-              showFeedback('Clipboard unavailable. Use Download to save the file.', 'err');
-            }
-          });
-          actions.appendChild(copyJsonBtn);
-        }
+        actions.appendChild(copyBtn);
 
         const dlBtn = document.createElement('button');
         dlBtn.type = 'button';
@@ -931,188 +878,162 @@
         dlBtn.addEventListener('click', () => {
           downloadTextFile(`${entry.slug}-manifest.json`, entry.rawJson);
           flashButton(dlBtn, 'Downloaded');
-          showFeedback(`Downloaded ${entry.slug}-manifest.json.`, 'ok');
+          showFeedback(`Downloaded ${m.name || entry.slug}.`, 'ok');
         });
         actions.appendChild(dlBtn);
 
-        return actions;
+        card.appendChild(actions);
+        return card;
       }
 
-      function getFilteredAddons() {
-        const q = searchQuery.trim().toLowerCase();
-        return addons.filter((entry) => {
-          const m = entry.manifest || {};
-          if (activeType !== 'ALL' && m.type !== activeType) return false;
-          if (!q) return true;
-          const info = getGuideInfo(entry);
-          const haystack = [
-            entry.slug,
-            m.id,
-            m.name,
-            m.description,
-            m.type,
-            info.recommended ? 'recommended' : '',
-            info.language,
-            info.summary,
-            m.skipTimings && m.skipTimings.provider,
-            m.skipTimings && m.skipTimings.fallback && m.skipTimings.fallback.provider,
-            ...(info.bestFor || []),
-            ...(Array.isArray(m.capabilities) ? m.capabilities : []),
-          ]
-            .filter(Boolean)
-            .join(' ')
-            .toLowerCase();
-          return haystack.includes(q);
-        });
+      function matchesSearch(entry, query) {
+        if (!query) return true;
+        const m = entry.manifest || {};
+        const info = getGuideInfo(entry);
+        const haystack = [
+          entry.slug,
+          m.name,
+          m.description,
+          info.language,
+          info.summary,
+          info.recommended ? 'recommended' : '',
+          ...info.categories,
+        ]
+          .filter(Boolean)
+          .join(' ')
+          .toLowerCase();
+        return haystack.includes(query);
+      }
+
+      function renderSection(title, desc, list) {
+        const section = document.createElement('section');
+        section.className = 'category-section';
+
+        const head = document.createElement('div');
+        head.className = 'section-head';
+
+        const textWrap = document.createElement('div');
+        const h2 = document.createElement('h2');
+        h2.textContent = title;
+        textWrap.appendChild(h2);
+
+        if (desc) {
+          const sub = document.createElement('p');
+          sub.className = 'section-sub';
+          sub.textContent = desc;
+          textWrap.appendChild(sub);
+        }
+        head.appendChild(textWrap);
+
+        const count = document.createElement('span');
+        count.className = 'section-count';
+        count.textContent = pluralAddons(list.length);
+        head.appendChild(count);
+
+        section.appendChild(head);
+
+        const grid = document.createElement('div');
+        grid.className = 'cards-grid';
+        list.forEach((entry) => grid.appendChild(createAddonCard(entry)));
+        section.appendChild(grid);
+
+        return section;
+      }
+
+      function renderEmpty(message, showReset) {
+        const empty = document.createElement('div');
+        empty.className = 'empty-state';
+        const p = document.createElement('p');
+        p.textContent = message;
+        empty.appendChild(p);
+
+        if (showReset) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'btn';
+          btn.textContent = 'Show all addons';
+          btn.addEventListener('click', () => {
+            searchQuery = '';
+            searchInput.value = '';
+            setActiveCategory('ALL');
+          });
+          empty.appendChild(btn);
+        }
+
+        catalogSections.appendChild(empty);
       }
 
       function renderCatalog() {
-        const filtered = getFilteredAddons();
-        resultCount.textContent = pluralAddons(filtered.length);
-        catalogGrid.textContent = '';
+        const q = searchQuery.trim().toLowerCase();
+        const searched = addons.filter((entry) => matchesSearch(entry, q));
+        catalogSections.textContent = '';
 
-        if (filtered.length === 0) {
-          const empty = document.createElement('div');
-          empty.className = 'empty-state';
-          const msg = document.createElement('p');
-          msg.textContent =
-            addons.length === 0
-              ? 'No addon manifests found.'
-              : 'No addons match your search or filter.';
-          empty.appendChild(msg);
-
-          if (addons.length > 0) {
-            const resetBtn = document.createElement('button');
-            resetBtn.type = 'button';
-            resetBtn.className = 'btn';
-            resetBtn.textContent = 'Clear filters';
-            resetBtn.addEventListener('click', () => {
-              searchQuery = '';
-              searchInput.value = '';
-              activeType = 'ALL';
-              updateTypeTabs();
-              renderCatalog();
-            });
-            empty.appendChild(resetBtn);
+        if (activeCategory !== 'ALL') {
+          const catMeta = CATEGORIES.find((c) => c.key === activeCategory);
+          const list = searched.filter((entry) => getGuideInfo(entry).categories.includes(activeCategory));
+          resultCount.textContent = pluralAddons(list.length);
+          if (list.length === 0) {
+            renderEmpty(
+              q
+                ? `No ${activeCategory.toLowerCase()} addons match "${searchQuery.trim()}".`
+                : `No addons in ${activeCategory} yet.`,
+              true
+            );
+            return;
           }
-
-          catalogGrid.appendChild(empty);
+          catalogSections.appendChild(renderSection(activeCategory, catMeta ? catMeta.desc : '', list));
           return;
         }
 
-        filtered.forEach((entry) => {
-          const m = entry.manifest || {};
-          const info = getGuideInfo(entry);
-          const bytes = entry.bytes ?? byteLength(entry.rawJson || '');
+        resultCount.textContent = pluralAddons(searched.length);
+        if (searched.length === 0) {
+          renderEmpty(
+            addons.length === 0 ? 'No addons found.' : 'No addons match your search.',
+            addons.length > 0
+          );
+          return;
+        }
 
-          const card = document.createElement('article');
-          card.className = info.recommended ? 'card is-recommended' : 'card';
-
-          const head = document.createElement('div');
-          head.className = 'card-head';
-          head.appendChild(createAddonLogoEl(entry));
-
-          const headText = document.createElement('div');
-          headText.className = 'card-head-text';
-
-          const titleRow = document.createElement('div');
-          titleRow.className = 'card-title-row';
-
-          const title = document.createElement('h3');
-          title.className = 'card-title';
-          title.textContent = m.name || m.id || entry.slug;
-          titleRow.appendChild(title);
-
-          if (info.recommended) {
-            const badge = document.createElement('span');
-            badge.className = 'recommended-badge';
-            badge.textContent = 'Recommended';
-            titleRow.appendChild(badge);
+        CATEGORIES.forEach((cat) => {
+          const list = searched.filter((entry) => getPrimaryCategory(entry) === cat.key);
+          if (list.length > 0) {
+            const note =
+              cat.key === 'Movies'
+                ? 'Films, Bollywood, Hollywood, and latest releases. Most also include TV series.'
+                : cat.desc;
+            catalogSections.appendChild(renderSection(cat.key, note, list));
           }
-
-          headText.appendChild(titleRow);
-
-          const meta = document.createElement('div');
-          meta.className = 'card-meta';
-          meta.textContent = [
-            m.id || entry.slug,
-            `v${m.version || '1.0.0'}`,
-            m.type || 'REST_EMBED',
-            info.language || null,
-            `${bytes} B`,
-          ]
-            .filter(Boolean)
-            .join(' · ');
-          headText.appendChild(meta);
-
-          head.appendChild(headText);
-          card.appendChild(head);
-
-          const desc = document.createElement('p');
-          desc.className = 'card-desc';
-          desc.textContent = info.summary || m.description;
-          card.appendChild(desc);
-
-          const caps = document.createElement('div');
-          caps.className = 'card-detail';
-          caps.textContent = Array.isArray(m.capabilities) && m.capabilities.length
-            ? m.capabilities.join(' · ')
-            : 'No capabilities listed';
-          card.appendChild(caps);
-
-          const skipBox = buildSkipBox(m.skipTimings);
-          if (skipBox) card.appendChild(skipBox);
-
-          const linkRow = document.createElement('div');
-          linkRow.className = 'direct-links';
-          const manifestLink = document.createElement('a');
-          manifestLink.href = `./${entry.relativePath}`;
-          manifestLink.target = '_blank';
-          manifestLink.rel = 'noopener noreferrer';
-          manifestLink.textContent = 'manifest.json ↗';
-          linkRow.appendChild(manifestLink);
-
-          const logoLink = document.createElement('a');
-          logoLink.href = `./addons/${entry.slug}/logo.png`;
-          logoLink.target = '_blank';
-          logoLink.rel = 'noopener noreferrer';
-          logoLink.textContent = 'logo.png ↗';
-          linkRow.appendChild(logoLink);
-
-          if (Array.isArray(m.providers) && m.providers.length === 1 && m.providers[0].url) {
-            const scriptLink = document.createElement('a');
-            scriptLink.href = `./addons/${entry.slug}/provider.js`;
-            scriptLink.target = '_blank';
-            scriptLink.rel = 'noopener noreferrer';
-            scriptLink.textContent = 'provider.js ↗';
-            linkRow.appendChild(scriptLink);
-          }
-          card.appendChild(linkRow);
-
-          card.appendChild(makeActionButtons(entry, true));
-          catalogGrid.appendChild(card);
         });
       }
 
-      function updateTypeTabs() {
-        typeTabButtons.forEach((btn) => {
-          const isActive = btn.dataset.type === activeType;
-          btn.classList.toggle('active', isActive);
-          btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+      function setActiveCategory(cat, scrollToCatalog = false) {
+        activeCategory = cat;
+        tabButtons.forEach((btn) => {
+          const active = btn.dataset.cat === activeCategory;
+          btn.classList.toggle('active', active);
+          btn.setAttribute('aria-selected', active ? 'true' : 'false');
         });
+        navButtons.forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.navCat === activeCategory);
+        });
+        renderCatalog();
+        if (scrollToCatalog) {
+          const el = document.getElementById('catalog');
+          if (el) el.scrollIntoView({ behavior: 'smooth' });
+        }
       }
+
+      tabButtons.forEach((btn) => {
+        btn.addEventListener('click', () => setActiveCategory(btn.dataset.cat));
+      });
+
+      navButtons.forEach((btn) => {
+        btn.addEventListener('click', () => setActiveCategory(btn.dataset.navCat, true));
+      });
 
       searchInput.addEventListener('input', () => {
         searchQuery = searchInput.value;
         renderCatalog();
-      });
-
-      typeTabButtons.forEach((btn) => {
-        btn.addEventListener('click', () => {
-          activeType = btn.dataset.type;
-          updateTypeTabs();
-          renderCatalog();
-        });
       });
 
       async function loadFromRegistry() {
@@ -1130,7 +1051,6 @@
               slug: item.slug,
               relativePath: manifestPath,
               rawUrl: item.rawUrl || `${RAW_BASE}/${manifestPath}`,
-              bytes: byteLength(rawJson),
               rawJson,
               manifest: JSON.parse(rawJson),
             };
@@ -1170,8 +1090,6 @@
 
         addons = sortAddons(addons.filter((a) => !HIDDEN_FROM_SITE.has(a.slug)));
         guideMap = loadedGuide;
-        heroAddonCount.textContent = pluralAddons(addons.length);
-
         renderCatalog();
       }
 

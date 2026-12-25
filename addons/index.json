@@ -1,6 +1,6 @@
 {
   "generatedAt": "2026-12-25",
-  "count": 9,
+  "count": 13,
   "addons": [
     {
       "slug": "hicine",
@@ -178,6 +178,172 @@
       "providerUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/anipm-redesign/provider.js",
       "rawUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/anipm-redesign/manifest.json",
       "bytes": 1703
+    },
+    {
+      "slug": "toonplay",
+      "id": "com.aperture.provider.toonplay",
+      "name": "ToonPlay",
+      "version": "1.1",
+      "description": "Anime, cartoons, and movies from toonplay.in with real seasons, episodes, and direct MP4 streams.",
+      "type": "PROVIDER_REPO",
+      "ecosystem": "aperture",
+      "baseUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/toonplay",
+      "logoUrl": "https://toonplay.in/images/logo.webp",
+      "providersCount": 1,
+      "types": [
+        "anime",
+        "movie",
+        "series"
+      ],
+      "catalogs": [
+        {
+          "type": "anime",
+          "id": "toonplay_latest",
+          "name": "Latest Anime & Cartoons"
+        }
+      ],
+      "languages": [
+        "en",
+        "hi",
+        "ta",
+        "te"
+      ],
+      "capabilities": [
+        "catalog",
+        "meta",
+        "stream",
+        "providers"
+      ],
+      "safetyParam": null,
+      "skipTimings": null,
+      "supportsDirectDownload": true,
+      "manifestPath": "addons/toonplay/manifest.json",
+      "manifestUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/toonplay/manifest.json",
+      "providerUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/toonplay/provider.js",
+      "rawUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/toonplay/manifest.json",
+      "bytes": 1423
+    },
+    {
+      "slug": "animerulz",
+      "id": "com.aperture.provider.animerulz",
+      "name": "Animerulz",
+      "version": "1.1",
+      "description": "Multi-language anime catalog with episode lists and direct streams from animerulz.co.in.",
+      "type": "PROVIDER_REPO",
+      "ecosystem": "aperture",
+      "baseUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/animerulz",
+      "logoUrl": "https://animerulz.co.in/animerulz-logo.webp",
+      "providersCount": 1,
+      "types": [
+        "anime"
+      ],
+      "catalogs": [
+        {
+          "type": "anime",
+          "id": "animerulz_latest",
+          "name": "Latest Anime"
+        }
+      ],
+      "languages": [
+        "en",
+        "hi",
+        "ta",
+        "te"
+      ],
+      "capabilities": [
+        "catalog",
+        "meta",
+        "stream",
+        "providers"
+      ],
+      "safetyParam": null,
+      "skipTimings": null,
+      "supportsDirectDownload": true,
+      "manifestPath": "addons/animerulz/manifest.json",
+      "manifestUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/animerulz/manifest.json",
+      "providerUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/animerulz/provider.js",
+      "rawUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/animerulz/manifest.json",
+      "bytes": 1374
+    },
+    {
+      "slug": "reanime",
+      "id": "com.aperture.provider.reanime",
+      "name": "Re:ANIME",
+      "version": "1.1",
+      "description": "Anime catalog with seasons, episodes, and direct streams from reanime.cz.",
+      "type": "PROVIDER_REPO",
+      "ecosystem": "aperture",
+      "baseUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/reanime",
+      "logoUrl": "https://reanime.cz/favicon.ico",
+      "providersCount": 1,
+      "types": [
+        "anime"
+      ],
+      "catalogs": [
+        {
+          "type": "anime",
+          "id": "reanime_trending",
+          "name": "Trending Anime"
+        }
+      ],
+      "languages": [
+        "en",
+        "ja"
+      ],
+      "capabilities": [
+        "catalog",
+        "meta",
+        "stream",
+        "providers"
+      ],
+      "safetyParam": null,
+      "skipTimings": null,
+      "supportsDirectDownload": true,
+      "manifestPath": "addons/reanime/manifest.json",
+      "manifestUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/reanime/manifest.json",
+      "providerUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/reanime/provider.js",
+      "rawUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/reanime/manifest.json",
+      "bytes": 1282
+    },
+    {
+      "slug": "aniyan",
+      "id": "com.aperture.provider.aniyan",
+      "name": "Aniyan",
+      "version": "1.1",
+      "description": "Anime catalog and direct HLS streams from aniyan.to.",
+      "type": "PROVIDER_REPO",
+      "ecosystem": "aperture",
+      "baseUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/aniyan",
+      "logoUrl": "https://aniyan.to/favicon.ico",
+      "providersCount": 1,
+      "types": [
+        "anime"
+      ],
+      "catalogs": [
+        {
+          "type": "anime",
+          "id": "aniyan_trending",
+          "name": "Trending Anime"
+        }
+      ],
+      "languages": [
+        "en",
+        "ja"
+      ],
+      "capabilities": [
+        "catalog",
+        "meta",
+        "stream",
+        "providers"
+      ],
+      "safetyParam": null,
+      "skipTimings": null,
+      "supportsDirectDownload": true,
+      "manifestPath": "addons/aniyan/manifest.json",
+      "manifestUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/aniyan/manifest.json",
+      "providerUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/aniyan/provider.js",
+      "rawUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/aniyan/manifest.json",
+      "bytes": 1238
     },
     {
       "slug": "matchdekho",

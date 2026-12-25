@@ -1,0 +1,52 @@
+{
+  "id": "com.aperture.provider.animerulz",
+  "name": "Animerulz",
+  "version": "1.1",
+  "description": "Multi-language anime catalog with episode lists and direct streams from animerulz.co.in.",
+  "type": "PROVIDER_REPO",
+  "ecosystem": "aperture",
+  "baseUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/animerulz",
+  "websiteUrl": "https://animerulz.co.in",
+  "logoUrl": "https://animerulz.co.in/animerulz-logo.webp",
+  "defaultReferer": "https://animerulz.co.in/",
+  "defaultOrigin": "https://animerulz.co.in",
+  "types": [
+    "anime"
+  ],
+  "catalogs": [
+    {
+      "type": "anime",
+      "id": "animerulz_latest",
+      "name": "Latest Anime"
+    }
+  ],
+  "capabilities": [
+    "catalog",
+    "meta",
+    "stream",
+    "providers"
+  ],
+  "providers": [
+    {
+      "id": "animerulz",
+      "name": "Animerulz",
+      "types": [
+        "anime"
+      ],
+      "languages": [
+        "en",
+        "hi",
+        "ta",
+        "te"
+      ],
+      "url": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/animerulz/provider.js",
+      "format": "js",
+      "logo": "https://animerulz.co.in/animerulz-logo.webp",
+      "description": "Animerulz catalog with multi-language episodes and direct playback.",
+      "enabled": true,
+      "isNsfw": false
+    }
+  ],
+  "supportsDirectDownload": true,
+  "isNsfw": false
+}

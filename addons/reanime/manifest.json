@@ -1,0 +1,50 @@
+{
+  "id": "com.aperture.provider.reanime",
+  "name": "Re:ANIME",
+  "version": "1.1",
+  "description": "Anime catalog with seasons, episodes, and direct streams from reanime.cz.",
+  "type": "PROVIDER_REPO",
+  "ecosystem": "aperture",
+  "baseUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/reanime",
+  "websiteUrl": "https://reanime.cz",
+  "logoUrl": "https://reanime.cz/favicon.ico",
+  "defaultReferer": "https://reanime.cz/",
+  "defaultOrigin": "https://reanime.cz",
+  "types": [
+    "anime"
+  ],
+  "catalogs": [
+    {
+      "type": "anime",
+      "id": "reanime_trending",
+      "name": "Trending Anime"
+    }
+  ],
+  "capabilities": [
+    "catalog",
+    "meta",
+    "stream",
+    "providers"
+  ],
+  "providers": [
+    {
+      "id": "reanime",
+      "name": "Re:ANIME",
+      "types": [
+        "anime"
+      ],
+      "languages": [
+        "en",
+        "ja"
+      ],
+      "url": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/reanime/provider.js",
+      "format": "js",
+      "logo": "https://reanime.cz/favicon.ico",
+      "description": "Re:ANIME catalog with season-accurate episodes and direct playback.",
+      "enabled": true,
+      "isNsfw": false
+    }
+  ],
+  "supportsDirectDownload": true,
+  "isNsfw": false
+}

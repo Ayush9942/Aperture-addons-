@@ -1,0 +1,56 @@
+{
+  "id": "com.aperture.provider.toonplay",
+  "name": "ToonPlay",
+  "version": "1.1",
+  "description": "Anime, cartoons, and movies from toonplay.in with real seasons, episodes, and direct MP4 streams.",
+  "type": "PROVIDER_REPO",
+  "ecosystem": "aperture",
+  "baseUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/toonplay",
+  "websiteUrl": "https://toonplay.in",
+  "logoUrl": "https://toonplay.in/images/logo.webp",
+  "defaultReferer": "https://toonplay.in/",
+  "defaultOrigin": "https://toonplay.in",
+  "types": [
+    "anime",
+    "movie",
+    "series"
+  ],
+  "catalogs": [
+    {
+      "type": "anime",
+      "id": "toonplay_latest",
+      "name": "Latest Anime & Cartoons"
+    }
+  ],
+  "capabilities": [
+    "catalog",
+    "meta",
+    "stream",
+    "providers"
+  ],
+  "providers": [
+    {
+      "id": "toonplay",
+      "name": "ToonPlay",
+      "types": [
+        "anime",
+        "movie",
+        "series"
+      ],
+      "languages": [
+        "en",
+        "hi",
+        "ta",
+        "te"
+      ],
+      "url": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/toonplay/provider.js",
+      "format": "js",
+      "logo": "https://toonplay.in/images/logo.webp",
+      "description": "ToonPlay catalog with season-accurate episodes and direct playback.",
+      "enabled": true,
+      "isNsfw": false
+    }
+  ],
+  "supportsDirectDownload": true,
+  "isNsfw": false
+}

@@ -1,0 +1,50 @@
+{
+  "id": "com.aperture.provider.aniyan",
+  "name": "Aniyan",
+  "version": "1.1",
+  "description": "Anime catalog and direct HLS streams from aniyan.to.",
+  "type": "PROVIDER_REPO",
+  "ecosystem": "aperture",
+  "baseUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/aniyan",
+  "websiteUrl": "https://aniyan.to",
+  "logoUrl": "https://aniyan.to/favicon.ico",
+  "defaultReferer": "https://aniyan.to/",
+  "defaultOrigin": "https://aniyan.to",
+  "types": [
+    "anime"
+  ],
+  "catalogs": [
+    {
+      "type": "anime",
+      "id": "aniyan_trending",
+      "name": "Trending Anime"
+    }
+  ],
+  "capabilities": [
+    "catalog",
+    "meta",
+    "stream",
+    "providers"
+  ],
+  "providers": [
+    {
+      "id": "aniyan",
+      "name": "Aniyan",
+      "types": [
+        "anime"
+      ],
+      "languages": [
+        "en",
+        "ja"
+      ],
+      "url": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/aniyan/provider.js",
+      "format": "js",
+      "logo": "https://aniyan.to/favicon.ico",
+      "description": "Aniyan catalog with episode lists and direct HLS playback.",
+      "enabled": true,
+      "isNsfw": false
+    }
+  ],
+  "supportsDirectDownload": true,
+  "isNsfw": false
+}
