@@ -624,7 +624,6 @@
       <a class="brand" href="#top">Aperture Addons</a>
       <nav class="nav" aria-label="Primary">
         <a href="#catalog">All Addons</a>
-        <a href="./repo.json" target="_blank" rel="noopener noreferrer">Repo JSON</a>
         <a href="./addons/index.json" target="_blank" rel="noopener noreferrer">Registry JSON</a>
       </nav>
       <div class="topbar-cta">
@@ -645,23 +644,8 @@
         </div>
         <h1>Official addons for Aperture</h1>
         <p class="hero-lead">
-          Add the single repository URL below to access every addon at once, or copy and download individual manifests into Aperture → Settings → Addons.
+          Select and install individual addons one by one — copy any manifest URL or download its JSON into Aperture → Settings → Addons.
         </p>
-        <div class="repo-bar" aria-label="All-in-one addon repository">
-          <div class="repo-bar-info">
-            <div class="repo-bar-label">
-              <span>All-in-one Repository URL</span>
-              <a href="./repo.json" target="_blank" rel="noopener noreferrer">repo.json ↗</a>
-            </div>
-            <code id="repoUrlText" class="repo-url">https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/repo.json</code>
-          </div>
-          <div class="repo-bar-actions">
-            <button id="copyMoviesRepoBtn" class="btn btn-primary" type="button">Copy Movies Repo</button>
-            <button id="copyAnimeRepoBtn" class="btn" type="button">Copy Anime Repo</button>
-            <button id="copyRepoUrlBtn" class="btn" type="button">Copy All Repo</button>
-            <button id="downloadRepoBtn" class="btn" type="button">Download repo.json</button>
-          </div>
-        </div>
         <div id="actionFeedback" class="feedback" role="status" aria-live="polite"></div>
       </div>
     </section>
@@ -707,7 +691,6 @@
     <div class="container footer-inner">
       <span>Aperture Addons · MIT License</span>
       <div class="footer-links">
-        <a href="./repo.json" target="_blank" rel="noopener noreferrer">Repo JSON</a>
         <a href="./addons/index.json" target="_blank" rel="noopener noreferrer">Registry Index</a>
         <a href="https://github.com/Ayush9942/Aperture-addons-" target="_blank" rel="noopener noreferrer">GitHub Repository</a>
       </div>
@@ -717,9 +700,6 @@
   <script>
     (() => {
       const RAW_BASE = 'https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main';
-      const REPO_RAW_URL = `${RAW_BASE}/repo.json`;
-      const MOVIES_REPO_URL = `${RAW_BASE}/repo-movies.json`;
-      const ANIME_REPO_URL = `${RAW_BASE}/repo-anime.json`;
       const PREFERRED_ORDER = ['hicine', 'moviebox', 'moviebox-redesign', 'anipm-redesign', 'hdhub4u', 'multimovies', 'fourkhdhub', 'vegamovies'];
       const HIDDEN_FROM_SITE = new Set(['moviebox']);
 
@@ -730,10 +710,6 @@
 
       const heroAddonCount = document.getElementById('heroAddonCount');
       const actionFeedback = document.getElementById('actionFeedback');
-      const copyMoviesRepoBtn = document.getElementById('copyMoviesRepoBtn');
-      const copyAnimeRepoBtn = document.getElementById('copyAnimeRepoBtn');
-      const copyRepoUrlBtn = document.getElementById('copyRepoUrlBtn');
-      const downloadRepoBtn = document.getElementById('downloadRepoBtn');
       const searchInput = document.getElementById('searchInput');
       const resultCount = document.getElementById('resultCount');
       const catalogGrid = document.getElementById('catalogGrid');
@@ -1137,53 +1113,6 @@
           updateTypeTabs();
           renderCatalog();
         });
-      });
-
-      copyMoviesRepoBtn.addEventListener('click', async () => {
-        const ok = await copyText(MOVIES_REPO_URL);
-        if (ok) {
-          flashButton(copyMoviesRepoBtn, 'Copied Movies Repo');
-          showFeedback('Copied Movies & Series repository URL (repo-movies.json).', 'ok');
-        } else {
-          showFeedback('Clipboard unavailable. Copy repo-movies.json directly.', 'err');
-        }
-      });
-
-      copyAnimeRepoBtn.addEventListener('click', async () => {
-        const ok = await copyText(ANIME_REPO_URL);
-        if (ok) {
-          flashButton(copyAnimeRepoBtn, 'Copied Anime Repo');
-          showFeedback('Copied Anime repository URL (repo-anime.json).', 'ok');
-        } else {
-          showFeedback('Clipboard unavailable. Copy repo-anime.json directly.', 'err');
-        }
-      });
-
-      copyRepoUrlBtn.addEventListener('click', async () => {
-        const ok = await copyText(REPO_RAW_URL);
-        if (ok) {
-          flashButton(copyRepoUrlBtn, 'Copied URL');
-          showFeedback('Copied all-in-one repository URL (repo.json).', 'ok');
-        } else {
-          showFeedback('Clipboard unavailable. Open repo.json directly to copy the URL.', 'err');
-        }
-      });
-
-      downloadRepoBtn.addEventListener('click', async () => {
-        try {
-          const res = await fetch('./repo.json', { cache: 'no-store' });
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          const repo = await res.json();
-          const filtered = Array.isArray(repo.addons)
-            ? repo.addons.filter((a) => !HIDDEN_FROM_SITE.has(a.slug))
-            : [];
-          const out = JSON.stringify({ ...repo, count: filtered.length, addons: filtered }, null, 2) + '\n';
-          downloadTextFile('aperture-addons-repo.json', out);
-          flashButton(downloadRepoBtn, 'Downloaded');
-          showFeedback('Downloaded aperture-addons-repo.json.', 'ok');
-        } catch {
-          showFeedback('Could not download repo.json right now.', 'err');
-        }
       });
 
       async function loadFromRegistry() {
