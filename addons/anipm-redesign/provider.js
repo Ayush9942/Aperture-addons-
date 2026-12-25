@@ -3,17 +3,19 @@
  * Classic ES5 only. Uses anipm.pk JSON catalog/detail APIs + settlar session
  * resolver for direct HLS/MP4 playback in Aperture's native player with
  * season-grouped episodes, subtitles, and AniSkip timings.
- * version: 1.3
+ * version: 1.4
  */
 
-var VERSION = '1.3';
+var VERSION = '1.4';
 var BASE = 'https://anipm.pk';
 var EMBED_BASE = 'https://embed.settlar.io';
+var ANILIST_GQL = 'https://graphql.anilist.co';
 var REFERER = 'https://anipm.pk/';
 var LOGO_URL = 'https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/anipm-redesign/logo.png';
 var UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
 var SEASON_SIZE = 12;
 var SOURCE_ID = (typeof __SOURCE_ID !== 'undefined' && __SOURCE_ID) ? String(__SOURCE_ID) : 'anipm-redesign';
+var _coverCache = {};
 
 var ROWS = {
   trending: { api: '/api/anime/browse?sort=trending', title: 'Trending Now', type: 'series', limit: 30 },
@@ -121,6 +123,84 @@ function _parseRouteRef(url) {
   return { kind: 'series', key: s.replace(/^\/+/, ''), pageUrl: BASE + '/anime/' + s.replace(/^\/+/, '') };
 }
 
+function _fetchAniListCovers(ids) {
+  var missing = [];
+  var seen = {};
+  for (var i = 0; i < (ids || []).length; i++) {
+    var id = parseInt(ids[i], 10);
+    if (!(id > 0) || seen[id] || _coverCache[id]) continue;
+    seen[id] = 1;
+    missing.push(id);
+  }
+  if (!missing.length) return Promise.resolve(_coverCache);
+
+  var jobs = [];
+  var q = 'query($ids:[Int]){Page(perPage:50){media(id_in:$ids,type:ANIME){id coverImage{large extraLarge}}}}';
+  for (var off = 0; off < missing.length; off += 50) {
+    var chunk = missing.slice(off, off + 50);
+    jobs.push(
+      fetch(ANILIST_GQL, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify({ query: q, variables: { ids: chunk } }),
+        timeoutMs: 6000
+      }).then(function (res) {
+        if (!res || res.status < 200 || res.status >= 400) return null;
+        return JSON.parse(res.body || '{}');
+      }).then(function (json) {
+        var list = (json && json.data && json.data.Page && json.data.Page.media) || [];
+        for (var k = 0; k < list.length; k++) {
+          var m = list[k];
+          var img = m && m.coverImage && (m.coverImage.large || m.coverImage.extraLarge);
+          if (m && m.id && img) _coverCache[m.id] = img;
+        }
+      }).catch(function () { return null; })
+    );
+  }
+  return Promise.all(jobs).then(function () { return _coverCache; });
+}
+
+function _enrichRowsCovers(rows) {
+  var ids = [];
+  for (var r = 0; r < rows.length; r++) {
+    var items = (rows[r] && rows[r].items) || [];
+    for (var i = 0; i < items.length; i++) {
+      if (items[i] && items[i]._ali) ids.push(items[i]._ali);
+    }
+  }
+  return _fetchAniListCovers(ids).then(function () {
+    for (var r2 = 0; r2 < rows.length; r2++) {
+      var list = (rows[r2] && rows[r2].items) || [];
+      for (var j = 0; j < list.length; j++) {
+        var it = list[j];
+        if (!it) continue;
+        if (it._ali && _coverCache[it._ali]) it.cover = _coverCache[it._ali];
+        delete it._ali;
+      }
+    }
+    return rows;
+  });
+}
+
+function _enrichItemsCovers(items) {
+  var ids = [];
+  for (var i = 0; i < items.length; i++) {
+    if (items[i] && items[i]._ali) ids.push(items[i]._ali);
+  }
+  return _fetchAniListCovers(ids).then(function () {
+    for (var j = 0; j < items.length; j++) {
+      var it = items[j];
+      if (!it) continue;
+      if (it._ali && _coverCache[it._ali]) it.cover = _coverCache[it._ali];
+      delete it._ali;
+    }
+    return items;
+  });
+}
+
 function _mapApiItems(list, typeHint, limit) {
   var out = [];
   var seen = {};
@@ -134,14 +214,17 @@ function _mapApiItems(list, typeHint, limit) {
     if (!title) continue;
     seen[url] = 1;
     var isMovie = typeHint === 'movie' || /^movie$/i.test(String(it.type || ''));
+    var ali = it.anilistId ? parseInt(it.anilistId, 10) : 0;
+    var cached = (ali > 0 && _coverCache[ali]) ? _coverCache[ali] : abs(it.poster || '');
     out.push({
       id: it.routeId || String(it.anilistId || it.id),
       title: title,
-      cover: abs(it.poster || ''),
+      cover: cached,
       url: url,
       type: isMovie ? 'movie' : 'series',
       year: it.year ? parseInt(it.year, 10) : null,
-      sourceId: SOURCE_ID
+      sourceId: SOURCE_ID,
+      _ali: ali > 0 ? ali : 0
     });
     if (limit && out.length >= limit) break;
   }
@@ -191,7 +274,7 @@ function getHome(opts) {
       if (rows[j] && rows[j].items && rows[j].items.length) out.push(rows[j]);
     }
     if (!out.length) throw new Error('No rows could be loaded from anipm.pk');
-    return out;
+    return _enrichRowsCovers(out);
   });
 }
 
@@ -202,7 +285,7 @@ function getHomePage(rowId, page, opts) {
   return getJson(url).then(function (data) {
     var items = _mapApiItems((data && data.items) || [], def.type, 60);
     if (!items.length && p > 1) return [];
-    return items;
+    return _enrichItemsCovers(items);
   }).catch(function () { return []; });
 }
 
@@ -215,7 +298,7 @@ function search(query, page, opts) {
 
   var url = BASE + '/api/anime/search?q=' + encodeURIComponent(q) + '&page=' + p;
   return getJson(url).then(function (data) {
-    return _mapApiItems((data && data.items) || [], null, 60);
+    return _enrichItemsCovers(_mapApiItems((data && data.items) || [], null, 60));
   });
 }
 
@@ -279,7 +362,7 @@ function _mapDetailEpisodes(data, ref) {
       seasonNumber: season,
       seasonTitle: 'Season ' + season,
       title: fullTitle,
-      thumbnail: ep.thumbnail ? abs(ep.thumbnail) : null,
+      thumbnail: (ep.thumbnail && !/^\/?api\/anime\//i.test(String(ep.thumbnail))) ? abs(ep.thumbnail) : null,
       date: ep.aired || null,
       duration: _formatDur(ep),
       audioLang: ep.sub === false && ep.dub ? 'dub' : 'sub',
@@ -326,25 +409,29 @@ function getDetail(url, opts) {
     var studios = Array.isArray(data && data.studios) ? data.studios : [];
     var malId = data && data.malId ? parseInt(data.malId, 10) : null;
     var anilistId = data && data.anilistId ? parseInt(data.anilistId, 10) : null;
+    var rawCover = abs((data && data.poster) || '');
 
-    return {
-      id: ref.key,
-      title: _trim((data && data.title) || ref.key),
-      cover: abs((data && data.poster) || ''),
-      url: ref.pageUrl,
-      description: _trim((data && data.synopsis) || ''),
-      status: _trim((data && data.status) || '') || 'unknown',
-      genres: genres,
-      studios: studios,
-      type: isMovie ? 'movie' : 'series',
-      sourceId: SOURCE_ID,
-      episodes: eps,
-      year: data && data.year ? parseInt(data.year, 10) : null,
-      subCount: (data && typeof data.subCount === 'number') ? data.subCount : eps.length,
-      dubCount: (data && typeof data.dubCount === 'number') ? data.dubCount : 0,
-      malId: malId,
-      anilistId: anilistId
-    };
+    return _fetchAniListCovers(anilistId ? [anilistId] : []).then(function () {
+      var resolvedCover = (anilistId && _coverCache[anilistId]) ? _coverCache[anilistId] : rawCover;
+      return {
+        id: ref.key,
+        title: _trim((data && data.title) || ref.key),
+        cover: resolvedCover,
+        url: ref.pageUrl,
+        description: _trim((data && data.synopsis) || ''),
+        status: _trim((data && data.status) || '') || 'unknown',
+        genres: genres,
+        studios: studios,
+        type: isMovie ? 'movie' : 'series',
+        sourceId: SOURCE_ID,
+        episodes: eps,
+        year: data && data.year ? parseInt(data.year, 10) : null,
+        subCount: (data && typeof data.subCount === 'number') ? data.subCount : eps.length,
+        dubCount: (data && typeof data.dubCount === 'number') ? data.dubCount : 0,
+        malId: malId,
+        anilistId: anilistId
+      };
+    });
   });
 }
 
