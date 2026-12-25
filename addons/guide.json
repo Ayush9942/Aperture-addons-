@@ -131,14 +131,15 @@
     "summary": "Watch anime, cartoons, series, and movies with season lists in multiple languages.",
     "playback": "Direct streaming"
   },
-  "tbcpl": {
+  "atsu": {
     "bestFor": [
-      "Manga"
+      "Manga",
+      "Novels"
     ],
     "status": "live",
     "recommended": true,
     "language": "English",
-    "summary": "Read manga chapters and full page images from tbcpl.lol directly in the app.",
+    "summary": "Read manga, manhwa, and novels from atsu.moe with chapter lists and page viewer.",
     "playback": "Manga reader"
   }
 }

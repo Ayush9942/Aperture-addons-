@@ -1,0 +1,60 @@
+{
+  "id": "com.aperture.provider.atsu",
+  "name": "Atsumaru",
+  "version": "1.1",
+  "description": "Manga and novel reader from atsu.moe with trending, binge-worthy catalogs, chapter lists, and page viewer.",
+  "type": "PROVIDER_REPO",
+  "ecosystem": "aperture",
+  "baseUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/atsu",
+  "websiteUrl": "https://atsu.moe",
+  "logoUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/atsu/logo.png",
+  "defaultReferer": "https://atsu.moe/",
+  "defaultOrigin": "https://atsu.moe",
+  "contentType": "manga",
+  "types": [
+    "manga",
+    "novel"
+  ],
+  "catalogs": [
+    {
+      "type": "manga",
+      "id": "atsu_trending",
+      "name": "Trending Manga"
+    },
+    {
+      "type": "novel",
+      "id": "atsu_novels",
+      "name": "Novels"
+    }
+  ],
+  "capabilities": [
+    "catalog",
+    "meta",
+    "chapters",
+    "pages",
+    "providers"
+  ],
+  "providers": [
+    {
+      "id": "atsu",
+      "name": "Atsumaru",
+      "types": [
+        "manga",
+        "novel"
+      ],
+      "languages": [
+        "en"
+      ],
+      "url": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/atsu/provider.js",
+      "format": "js",
+      "logo": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/atsu/logo.png",
+      "description": "Manga and novel reader from atsu.moe with chapter lists and page viewer.",
+      "enabled": true,
+      "isNsfw": true,
+      "defaultReferer": "https://atsu.moe/",
+      "defaultOrigin": "https://atsu.moe"
+    }
+  ],
+  "supportsDirectDownload": true,
+  "isNsfw": true
+}

@@ -137,18 +137,19 @@
       "format": "js"
     },
     {
-      "slug": "tbcpl",
-      "id": "com.aperture.provider.tbcpl",
-      "name": "TBCPL",
+      "slug": "atsu",
+      "id": "com.aperture.provider.atsu",
+      "name": "Atsumaru",
       "version": "1.1",
-      "description": "Manga catalog, chapter lists and full page images from tbcpl.lol, read in the app's own reader.",
+      "description": "Manga and novel reader from atsu.moe with trending, binge-worthy catalogs, chapter lists, and page viewer.",
       "type": "PROVIDER_REPO",
       "ecosystem": "aperture",
-      "logoUrl": "https://tbcpl.lol/logo.png",
-      "manifestUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/tbcpl/manifest.json",
-      "providerUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/tbcpl/provider.js",
+      "logoUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/atsu/logo.png",
+      "manifestUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/atsu/manifest.json",
+      "providerUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/atsu/provider.js",
       "types": [
-        "manga"
+        "manga",
+        "novel"
       ],
       "languages": [
         "en"
@@ -163,13 +164,18 @@
       "supportsDirectDownload": true,
       "safetyParam": null,
       "skipTimings": null,
-      "bytes": 1372,
+      "bytes": 1640,
       "contentType": "manga",
       "catalogs": [
         {
           "type": "manga",
-          "id": "tbcpl_popular",
-          "name": "Popular Manga"
+          "id": "atsu_trending",
+          "name": "Trending Manga"
+        },
+        {
+          "type": "novel",
+          "id": "atsu_novels",
+          "name": "Novels"
         }
       ],
       "format": "js"
