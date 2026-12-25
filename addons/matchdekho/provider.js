@@ -127,17 +127,58 @@ function streamLabel(s) {
   return label;
 }
 
-function sourceObj(url, container, label, headers) {
-  return {
+function parseKeyMap(raw) {
+  var map = {};
+  var count = 0;
+  var list = [];
+  var i, pair, kid, key;
+  if (!raw) return null;
+  if (raw instanceof Array) {
+    list = raw;
+  } else if (typeof raw === 'string') {
+    list = raw.split(',');
+  } else if (typeof raw === 'object') {
+    for (kid in raw) {
+      if (raw.hasOwnProperty(kid) && raw[kid]) {
+        map[trim(kid).toLowerCase()] = trim(raw[kid]).toLowerCase();
+        count++;
+      }
+    }
+    return count ? map : null;
+  }
+  for (i = 0; i < list.length; i++) {
+    pair = trim(String(list[i] || '')).split(':');
+    if (pair.length >= 2) {
+      kid = trim(pair[0]).toLowerCase();
+      key = trim(pair[1]).toLowerCase();
+      if (/^[a-f0-9]{32}$/.test(kid) && /^[a-f0-9]{32}$/.test(key)) {
+        map[kid] = key;
+        count++;
+      }
+    }
+  }
+  return count ? map : null;
+}
+
+function sourceObj(url, container, label, headers, keys) {
+  var isDash = container === 'dash';
+  var obj = {
     url: url,
     quality: 'auto',
     container: container,
+    mimeType: isDash ? 'application/dash+xml' : 'application/x-mpegURL',
     headers: headers || {},
     kind: 'live',
     audioLang: 'en',
     subtitles: [],
     label: label
   };
+  var keyMap = parseKeyMap(keys);
+  if (keyMap) {
+    obj.clearKeys = keyMap;
+    obj.drm = { scheme: 'clearkey', clearKeys: keyMap };
+  }
+  return obj;
 }
 
 /* ---------- home page parsing ---------- */
@@ -190,11 +231,21 @@ function parseCards(html) {
   return out;
 }
 
+function hasAnyStream(m) {
+  if (!m) return false;
+  if (m.hlsStreams && m.hlsStreams.length) return true;
+  if (m.dashStreams && m.dashStreams.length) return true;
+  if (m.streams && m.streams.length) return true;
+  if (m.event && ((m.event.hlsStreams && m.event.hlsStreams.length) || (m.event.dashStreams && m.event.dashStreams.length))) return true;
+  return false;
+}
+
 function apiList(api, prefix) {
   return httpJson(api).then(function (data) {
     var list = dataList(data);
-    var out = [];
-    var i, m, ev, slug, title, cover;
+    var withStreams = [];
+    var withoutStreams = [];
+    var i, m, ev, slug, title, cover, item;
     for (i = 0; i < list.length; i++) {
       m = list[i];
       if (!m || !m.slug) continue;
@@ -202,9 +253,11 @@ function apiList(api, prefix) {
       slug = String(m.slug);
       title = clean(m.title || (ev.teamA && ev.teamB ? ev.teamA + ' vs ' + ev.teamB : slug));
       cover = ev.logo || ev.teamAFlag || '';
-      out.push(makeItem(title, SITE + prefix + encodeURIComponent(slug), cover));
+      item = makeItem(title, SITE + prefix + encodeURIComponent(slug), cover);
+      if (hasAnyStream(m)) withStreams.push(item);
+      else withoutStreams.push(item);
     }
-    return out;
+    return withStreams.concat(withoutStreams);
   });
 }
 
@@ -237,7 +290,7 @@ function getInfo() {
     baseUrl: SITE,
     logo: LOGO,
     type: 'sports',
-    version: '1.2'
+    version: '1.3'
   };
 }
 
@@ -475,7 +528,7 @@ function sourcesFromApi(u) {
     if (!match) throw new Error('Match not found: ' + slug);
     var streams = collectStreams(match);
     if (!streams.length) throw new Error('No playable streams for ' + slug);
-    var headers = { 'Referer': SITE + '/', 'Origin': SITE };
+    var headers = { 'User-Agent': UA };
     var picked = [];
     var i;
     if (idx !== '') {
@@ -485,7 +538,7 @@ function sourcesFromApi(u) {
     if (!picked.length) picked = streams;
     var out = [];
     for (i = 0; i < picked.length; i++) {
-      out.push(sourceObj(picked[i].url, picked[i].type === 'hls' ? 'hls' : 'dash', streamLabel(picked[i]), headers));
+      out.push(sourceObj(picked[i].url, picked[i].type === 'hls' ? 'hls' : 'dash', streamLabel(picked[i]), headers, picked[i].key));
     }
     return out;
   });
@@ -501,12 +554,31 @@ function extractKeys(html) {
   return out.join(', ');
 }
 
+function parseChannelSlugs(html) {
+  var map = {};
+  var m = html.match(/CHANNEL_SLUGS\s*=\s*\{([\s\S]*?)\}/);
+  if (!m) return map;
+  var re = /([A-Za-z0-9_]+)\s*:\s*["']([^"']+)["']/g;
+  var k;
+  while ((k = re.exec(m[1]))) map[k[1].toUpperCase()] = trim(k[2]).toLowerCase();
+  return map;
+}
+
+function hasNoReferrer(html) {
+  return /<meta[^>]+name=["']referrer["'][^>]+content=["']no-referrer["']/i.test(String(html || ''));
+}
+
 function sourcesFromPlayer(u) {
   return httpGet(u).then(function (html) {
     var pageOrigin = origin(u);
-    var headers = { 'Referer': u, 'Origin': pageOrigin };
-    var api = pick(html, /apiUrl\s*:\s*"([^"]+)"/);
-    var chan = pick(html, /channelId\s*:\s*"([^"]+)"/);
+    var headers = { 'User-Agent': UA };
+    if (!hasNoReferrer(html)) {
+      headers['Referer'] = u;
+      headers['Origin'] = pageOrigin;
+    }
+    var api = pick(html, /apiUrl\s*:\s*["']([^"']+)["']/) || pick(html, /API_URL\s*=\s*["']([^"']+)["']/);
+    var chan = pick(html, /channelId\s*:\s*["']([^"']+)["']/) || queryParam(u, 'id');
+    var slugMap = parseChannelSlugs(html);
 
     function finish(streams, keys, cookie) {
       var h = {};
@@ -521,13 +593,14 @@ function sourcesFromPlayer(u) {
         container = streams[i].hls ? 'hls' : 'dash';
         label = streams[i].name + ' (' + (streams[i].hls ? 'HLS' : 'DASH ClearKey') + ')';
         if (keys) label += ' [' + keys + ']';
-        out.push(sourceObj(streams[i].url, container, label, h));
+        out.push(sourceObj(streams[i].url, container, label, h, keys));
       }
       if (!out.length) throw new Error('No playable stream found on ' + u);
       return out;
     }
 
     if (api && chan) {
+      var want = trim(chan).toLowerCase();
       return httpGet(abs(api)).then(function (body) {
         var data;
         try {
@@ -536,14 +609,22 @@ function sourcesFromPlayer(u) {
           throw new Error('Invalid channel API from ' + api);
         }
         var list = dataList(data);
-        var i, c, found = null;
+        var i, c, cid, alias, found = null;
         for (i = 0; i < list.length; i++) {
           c = list[i];
-          if (c && (c.id === chan || c.name === chan)) { found = c; break; }
+          if (!c) continue;
+          cid = String(c.id || '');
+          alias = slugMap[cid.toUpperCase()] || cid.toLowerCase();
+          if (cid === chan || c.name === chan || cid.toLowerCase() === want || alias === want) {
+            found = c;
+            break;
+          }
         }
         if (!found || !found.stream_url) throw new Error('Channel ' + chan + ' not found');
         var keys = '';
-        if (found.key) {
+        if (found.key_id && typeof found.key === 'string' && found.key.indexOf(':') === -1) {
+          keys = found.key_id + ':' + found.key;
+        } else if (found.key) {
           keys = (found.key instanceof Array) ? found.key.join(', ') : String(found.key);
         }
         return finish([{ url: found.stream_url, name: found.name || chan, hls: /\.m3u8(\?|#|$)/i.test(found.stream_url) }], keys, found.cookie || '');
