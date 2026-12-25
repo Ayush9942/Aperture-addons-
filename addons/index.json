@@ -1,7 +1,55 @@
 {
-  "generatedAt": "2026-12-24",
-  "count": 7,
+  "generatedAt": "2026-12-25",
+  "count": 8,
   "addons": [
+    {
+      "slug": "hicine",
+      "id": "com.aperture.provider.hicine",
+      "name": "Hicine",
+      "version": "1.4",
+      "description": "Movies, series and anime catalog from hicine.one with full season/episode lists, direct R2/Pixeldrain streams, and skip timings.",
+      "type": "PROVIDER_REPO",
+      "ecosystem": "aperture",
+      "baseUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/hicine",
+      "logoUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/hicine/logo.png",
+      "providersCount": 1,
+      "types": [
+        "movie",
+        "series"
+      ],
+      "languages": [
+        "en",
+        "hi"
+      ],
+      "capabilities": [
+        "catalog",
+        "meta",
+        "stream",
+        "providers",
+        "skip_segments"
+      ],
+      "safetyParam": null,
+      "skipTimings": {
+        "provider": "theintrodb",
+        "baseUrl": "https://api.theintrodb.org/v4",
+        "pathTemplate": "/media?tmdb_id={tmdbId}&season={season}&episode={episode}",
+        "moviePathTemplate": "/media?tmdb_id={tmdbId}",
+        "idSource": "tmdbId",
+        "fallback": {
+          "provider": "introdb",
+          "baseUrl": "https://api.introdb.app",
+          "pathTemplate": "/segments?imdb_id={imdbId}&season={season}&episode={episode}",
+          "moviePathTemplate": "/segments?imdb_id={imdbId}&is_movie=true",
+          "idSource": "imdbId"
+        }
+      },
+      "supportsDirectDownload": true,
+      "manifestPath": "addons/hicine/manifest.json",
+      "manifestUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/hicine/manifest.json",
+      "providerUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/hicine/provider.js",
+      "rawUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/hicine/manifest.json",
+      "bytes": 1870
+    },
     {
       "slug": "moviebox",
       "id": "com.aperture.moviebox",
@@ -43,6 +91,54 @@
       "providerUrl": null,
       "rawUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/moviebox/manifest.json",
       "bytes": 2264
+    },
+    {
+      "slug": "moviebox-redesign",
+      "id": "com.aperture.provider.moviebox-redesign",
+      "name": "MovieBox Redesign",
+      "version": "1.2",
+      "description": "MovieBox provider with full home rows, search, multi-season episode lists, direct MP4/HLS/DASH streams, subtitles, and skip timings.",
+      "type": "PROVIDER_REPO",
+      "ecosystem": "aperture",
+      "baseUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/moviebox-redesign",
+      "logoUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/moviebox-redesign/logo.png",
+      "providersCount": 1,
+      "types": [
+        "movie",
+        "series"
+      ],
+      "languages": [
+        "en"
+      ],
+      "capabilities": [
+        "catalog",
+        "meta",
+        "stream",
+        "providers",
+        "subtitles",
+        "skip_segments"
+      ],
+      "safetyParam": null,
+      "skipTimings": {
+        "provider": "theintrodb",
+        "baseUrl": "https://api.theintrodb.org/v4",
+        "pathTemplate": "/media?tmdb_id={tmdbId}&season={season}&episode={episode}",
+        "moviePathTemplate": "/media?tmdb_id={tmdbId}",
+        "idSource": "tmdbId",
+        "fallback": {
+          "provider": "introdb",
+          "baseUrl": "https://api.introdb.app",
+          "pathTemplate": "/segments?imdb_id={imdbId}&season={season}&episode={episode}",
+          "moviePathTemplate": "/segments?imdb_id={imdbId}&is_movie=true",
+          "idSource": "imdbId"
+        }
+      },
+      "supportsDirectDownload": true,
+      "manifestPath": "addons/moviebox-redesign/manifest.json",
+      "manifestUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/moviebox-redesign/manifest.json",
+      "providerUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/moviebox-redesign/provider.js",
+      "rawUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/moviebox-redesign/manifest.json",
+      "bytes": 1933
     },
     {
       "slug": "anipm",
@@ -264,53 +360,6 @@
       "providerUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/vegamovies/provider.js",
       "rawUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/vegamovies/manifest.json",
       "bytes": 1728
-    },
-    {
-      "slug": "hicine",
-      "id": "com.aperture.provider.hicine",
-      "name": "Hicine",
-      "version": "1.2",
-      "description": "Movies, series and anime catalog from hicine.one. Metadata only — titles, posters, synopsis, cast, ratings, seasons and episodes.",
-      "type": "PROVIDER_REPO",
-      "ecosystem": "aperture",
-      "baseUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/hicine",
-      "logoUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/hicine/logo.png",
-      "providersCount": 1,
-      "types": [
-        "movie",
-        "series"
-      ],
-      "languages": [
-        "en",
-        "hi"
-      ],
-      "capabilities": [
-        "catalog",
-        "meta",
-        "providers",
-        "skip_segments"
-      ],
-      "safetyParam": null,
-      "skipTimings": {
-        "provider": "theintrodb",
-        "baseUrl": "https://api.theintrodb.org/v4",
-        "pathTemplate": "/media?tmdb_id={tmdbId}&season={season}&episode={episode}",
-        "moviePathTemplate": "/media?tmdb_id={tmdbId}",
-        "idSource": "tmdbId",
-        "fallback": {
-          "provider": "introdb",
-          "baseUrl": "https://api.introdb.app",
-          "pathTemplate": "/segments?imdb_id={imdbId}&season={season}&episode={episode}",
-          "moviePathTemplate": "/segments?imdb_id={imdbId}&is_movie=true",
-          "idSource": "imdbId"
-        }
-      },
-      "supportsDirectDownload": false,
-      "manifestPath": "addons/hicine/manifest.json",
-      "manifestUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/hicine/manifest.json",
-      "providerUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/hicine/provider.js",
-      "rawUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/hicine/manifest.json",
-      "bytes": 1881
     }
   ]
 }

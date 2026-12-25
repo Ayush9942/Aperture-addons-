@@ -1147,8 +1147,12 @@
         try {
           const res = await fetch('./repo.json', { cache: 'no-store' });
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          const text = await res.text();
-          downloadTextFile('aperture-addons-repo.json', text);
+          const repo = await res.json();
+          const filtered = Array.isArray(repo.addons)
+            ? repo.addons.filter((a) => !HIDDEN_FROM_SITE.has(a.slug))
+            : [];
+          const out = JSON.stringify({ ...repo, count: filtered.length, addons: filtered }, null, 2) + '\n';
+          downloadTextFile('aperture-addons-repo.json', out);
           flashButton(downloadRepoBtn, 'Downloaded');
           showFeedback('Downloaded aperture-addons-repo.json.', 'ok');
         } catch {

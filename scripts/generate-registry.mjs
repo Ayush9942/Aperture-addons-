@@ -74,6 +74,9 @@ const registry = {
   addons,
 };
 
+const REPO_EXCLUDED = new Set(['moviebox']);
+const repoAddons = addons.filter((addon) => !REPO_EXCLUDED.has(addon.slug));
+
 const repo = {
   id: 'com.aperture.addons.official',
   name: 'Aperture Official Addons Repo',
@@ -83,8 +86,8 @@ const repo = {
   url: REPO_RAW_URL,
   website: 'https://github.com/Ayush9942/Aperture-addons-',
   generatedAt: registry.generatedAt,
-  count: addons.length,
-  addons: addons.map((addon) => {
+  count: repoAddons.length,
+  addons: repoAddons.map((addon) => {
     const manifestFullPath = path.resolve(addon.manifestPath);
     const data = JSON.parse(fs.readFileSync(manifestFullPath, 'utf8'));
     const providerScriptUrl =
