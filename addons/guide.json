@@ -130,5 +130,15 @@
     "language": "English, Hindi, Tamil & Telugu",
     "summary": "Watch anime, cartoons, series, and movies with season lists in multiple languages.",
     "playback": "Direct streaming"
+  },
+  "tbcpl": {
+    "bestFor": [
+      "Manga"
+    ],
+    "status": "live",
+    "recommended": true,
+    "language": "English",
+    "summary": "Read manga chapters and full page images from tbcpl.lol directly in the app.",
+    "playback": "Manga reader"
   }
 }

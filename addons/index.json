@@ -1,6 +1,6 @@
 {
   "generatedAt": "2026-12-25",
-  "count": 13,
+  "count": 14,
   "addons": [
     {
       "slug": "hicine",
@@ -178,6 +178,47 @@
       "providerUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/anipm-redesign/provider.js",
       "rawUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/anipm-redesign/manifest.json",
       "bytes": 1703
+    },
+    {
+      "slug": "tbcpl",
+      "id": "com.aperture.provider.tbcpl",
+      "name": "TBCPL",
+      "version": "1.1",
+      "description": "Manga catalog, chapter lists and full page images from tbcpl.lol, read in the app's own reader.",
+      "type": "PROVIDER_REPO",
+      "ecosystem": "aperture",
+      "baseUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/tbcpl",
+      "logoUrl": "https://tbcpl.lol/logo.png",
+      "providersCount": 1,
+      "types": [
+        "manga"
+      ],
+      "contentType": "manga",
+      "catalogs": [
+        {
+          "type": "manga",
+          "id": "tbcpl_popular",
+          "name": "Popular Manga"
+        }
+      ],
+      "languages": [
+        "en"
+      ],
+      "capabilities": [
+        "catalog",
+        "meta",
+        "chapters",
+        "pages",
+        "providers"
+      ],
+      "safetyParam": null,
+      "skipTimings": null,
+      "supportsDirectDownload": true,
+      "manifestPath": "addons/tbcpl/manifest.json",
+      "manifestUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/tbcpl/manifest.json",
+      "providerUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/tbcpl/provider.js",
+      "rawUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/tbcpl/manifest.json",
+      "bytes": 1372
     },
     {
       "slug": "toonplay",

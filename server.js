@@ -27,7 +27,7 @@ function isInsideDir(resolvedPath, baseDir) {
   return resolvedPath === baseDir || resolvedPath.startsWith(baseDir + path.sep);
 }
 
-const PREFERRED_ORDER = ['hicine', 'moviebox', 'moviebox-redesign', 'anipm-redesign', 'toonplay', 'animerulz', 'reanime', 'aniyan', 'matchdekho', 'hdhub4u', 'multimovies', 'fourkhdhub', 'vegamovies'];
+const PREFERRED_ORDER = ['hicine', 'moviebox', 'moviebox-redesign', 'anipm-redesign', 'tbcpl', 'toonplay', 'animerulz', 'reanime', 'aniyan', 'matchdekho', 'hdhub4u', 'multimovies', 'fourkhdhub', 'vegamovies'];
 
 function loadAddons() {
   const addons = [];
@@ -124,6 +124,8 @@ const server = http.createServer((req, res) => {
     '/download/repo-movies.json': { file: path.resolve('repo-movies.json'), name: 'aperture-movies-repo.json', dl: true },
     '/repo-anime.json': { file: path.resolve('repo-anime.json'), name: 'aperture-anime-repo.json' },
     '/download/repo-anime.json': { file: path.resolve('repo-anime.json'), name: 'aperture-anime-repo.json', dl: true },
+    '/repo-manga.json': { file: path.resolve('repo-manga.json'), name: 'aperture-manga-repo.json' },
+    '/download/repo-manga.json': { file: path.resolve('repo-manga.json'), name: 'aperture-manga-repo.json', dl: true },
   };
   if (repoRoutes[pathname]) {
     const target = repoRoutes[pathname];

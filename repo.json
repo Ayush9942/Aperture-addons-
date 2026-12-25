@@ -7,7 +7,7 @@
   "url": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/repo.json",
   "website": "https://github.com/Ayush9942/Aperture-addons-",
   "generatedAt": "2026-12-25",
-  "count": 12,
+  "count": 13,
   "addons": [
     {
       "slug": "hicine",
@@ -134,6 +134,44 @@
         "idSource": "malId"
       },
       "bytes": 1703,
+      "format": "js"
+    },
+    {
+      "slug": "tbcpl",
+      "id": "com.aperture.provider.tbcpl",
+      "name": "TBCPL",
+      "version": "1.1",
+      "description": "Manga catalog, chapter lists and full page images from tbcpl.lol, read in the app's own reader.",
+      "type": "PROVIDER_REPO",
+      "ecosystem": "aperture",
+      "logoUrl": "https://tbcpl.lol/logo.png",
+      "manifestUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/tbcpl/manifest.json",
+      "providerUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/tbcpl/provider.js",
+      "types": [
+        "manga"
+      ],
+      "languages": [
+        "en"
+      ],
+      "capabilities": [
+        "catalog",
+        "meta",
+        "chapters",
+        "pages",
+        "providers"
+      ],
+      "supportsDirectDownload": true,
+      "safetyParam": null,
+      "skipTimings": null,
+      "bytes": 1372,
+      "contentType": "manga",
+      "catalogs": [
+        {
+          "type": "manga",
+          "id": "tbcpl_popular",
+          "name": "Popular Manga"
+        }
+      ],
       "format": "js"
     },
     {

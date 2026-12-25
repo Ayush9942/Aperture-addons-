@@ -16,6 +16,7 @@ const ALLOWED_TOP_LEVEL = new Set([
   'capabilities',
   'types',
   'catalogs',
+  'contentType',
   'providers',
   'safetyParam',
   'endpoints',
@@ -195,6 +196,12 @@ for (const file of manifests) {
     if (data.types !== undefined) {
       if (!Array.isArray(data.types) || data.types.some((t) => typeof t !== 'string' || !t.trim())) {
         errors.push('types must be an array of non-empty strings');
+      }
+    }
+
+    if (data.contentType !== undefined) {
+      if (typeof data.contentType !== 'string' || !data.contentType.trim() || data.contentType.length > 32) {
+        errors.push('contentType must be a non-empty string (max 32 chars)');
       }
     }
 

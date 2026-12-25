@@ -10,7 +10,7 @@ if (!fs.existsSync(ADDONS_DIR)) {
   process.exit(1);
 }
 
-const PREFERRED_ORDER = ['hicine', 'moviebox', 'moviebox-redesign', 'anipm-redesign', 'toonplay', 'animerulz', 'reanime', 'aniyan', 'matchdekho', 'hdhub4u', 'multimovies', 'fourkhdhub', 'vegamovies'];
+const PREFERRED_ORDER = ['hicine', 'moviebox', 'moviebox-redesign', 'anipm-redesign', 'tbcpl', 'toonplay', 'animerulz', 'reanime', 'aniyan', 'matchdekho', 'hdhub4u', 'multimovies', 'fourkhdhub', 'vegamovies'];
 
 const entries = fs
   .readdirSync(ADDONS_DIR, { withFileTypes: true })
@@ -54,6 +54,7 @@ for (const entry of entries) {
     logoUrl: data.logoUrl || '',
     providersCount: providers.length,
     types,
+    ...(data.contentType ? { contentType: data.contentType } : {}),
     ...(catalogs ? { catalogs } : {}),
     languages,
     capabilities: Array.isArray(data.capabilities) ? data.capabilities : [],
@@ -116,6 +117,7 @@ function mapRepoEntry(addon) {
     skipTimings: addon.skipTimings,
     bytes: addon.bytes,
   };
+  if (addon.contentType) entry.contentType = addon.contentType;
   if (addon.catalogs) entry.catalogs = addon.catalogs;
   if (firstProvider && firstProvider.format) entry.format = firstProvider.format;
   if (firstProvider && firstProvider.scriptFormat) entry.scriptFormat = firstProvider.scriptFormat;
@@ -161,8 +163,22 @@ const repoAnime = buildRepoFeed({
   list: animeRepoAddons,
 });
 
+const mangaRepoAddons = repoAddons.filter((addon) => addon.types.includes('manga'));
+const REPO_MANGA_FILE = path.resolve('repo-manga.json');
+const REPO_MANGA_RAW_URL = `${RAW_BASE}/repo-manga.json`;
+
+const repoManga = buildRepoFeed({
+  id: 'com.aperture.addons.manga',
+  name: 'Aperture Manga Repo',
+  description: 'Manga and comics repository feed for Aperture on Android.',
+  url: REPO_MANGA_RAW_URL,
+  list: mangaRepoAddons,
+});
+
 fs.writeFileSync(OUTPUT_FILE, JSON.stringify(registry, null, 2) + '\n', 'utf8');
 fs.writeFileSync(REPO_FILE, JSON.stringify(repo, null, 2) + '\n', 'utf8');
 fs.writeFileSync(REPO_MOVIES_FILE, JSON.stringify(repoMovies, null, 2) + '\n', 'utf8');
 fs.writeFileSync(REPO_ANIME_FILE, JSON.stringify(repoAnime, null, 2) + '\n', 'utf8');
-console.log(`Generated addons/index.json, repo.json (${repoAddons.length}), repo-movies.json (${movieRepoAddons.length}), repo-anime.json (${animeRepoAddons.length})`);
+fs.writeFileSync(REPO_MANGA_FILE, JSON.stringify(repoManga, null, 2) + '\n', 'utf8');
+console.log(`Generated addons/index.json, repo.json (${repoAddons.length}), repo-movies.json (${movieRepoAddons.length}), repo-anime.json (${animeRepoAddons.length}), repo-manga.json (${mangaRepoAddons.length})`);
+

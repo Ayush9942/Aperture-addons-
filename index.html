@@ -636,6 +636,7 @@
         'moviebox',
         'moviebox-redesign',
         'anipm-redesign',
+        'tbcpl',
         'toonplay',
         'animerulz',
         'reanime',
@@ -771,6 +772,7 @@
         };
 
         if (Array.isArray(rawList)) rawList.forEach(add);
+        if (manifest && manifest.contentType) add(manifest.contentType);
         if (manifest && Array.isArray(manifest.types)) manifest.types.forEach(add);
         if (manifest && Array.isArray(manifest.providers)) {
           manifest.providers.forEach((p) => {

@@ -1,0 +1,53 @@
+{
+  "id": "com.aperture.provider.tbcpl",
+  "name": "TBCPL",
+  "version": "1.1",
+  "description": "Manga catalog, chapter lists and full page images from tbcpl.lol, read in the app's own reader.",
+  "type": "PROVIDER_REPO",
+  "ecosystem": "aperture",
+  "baseUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/tbcpl",
+  "websiteUrl": "https://tbcpl.lol",
+  "logoUrl": "https://tbcpl.lol/logo.png",
+  "defaultReferer": "https://tbcpl.lol/",
+  "defaultOrigin": "https://tbcpl.lol",
+  "contentType": "manga",
+  "types": [
+    "manga"
+  ],
+  "catalogs": [
+    {
+      "type": "manga",
+      "id": "tbcpl_popular",
+      "name": "Popular Manga"
+    }
+  ],
+  "capabilities": [
+    "catalog",
+    "meta",
+    "chapters",
+    "pages",
+    "providers"
+  ],
+  "providers": [
+    {
+      "id": "tbcpl",
+      "name": "TBCPL",
+      "types": [
+        "manga"
+      ],
+      "languages": [
+        "en"
+      ],
+      "url": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/tbcpl/provider.js",
+      "format": "js",
+      "logo": "https://tbcpl.lol/logo.png",
+      "description": "TBCPL manga with chapter lists and page images.",
+      "enabled": true,
+      "isNsfw": false,
+      "defaultReferer": "https://tbcpl.lol/",
+      "defaultOrigin": "https://tbcpl.lol"
+    }
+  ],
+  "supportsDirectDownload": true,
+  "isNsfw": false
+}
