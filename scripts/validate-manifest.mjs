@@ -14,6 +14,8 @@ const ALLOWED_TOP_LEVEL = new Set([
   'websiteUrl',
   'logoUrl',
   'capabilities',
+  'types',
+  'catalogs',
   'providers',
   'safetyParam',
   'endpoints',
@@ -185,6 +187,31 @@ for (const file of manifests) {
             errors.push(`Duplicate capability: ${cap}`);
           } else {
             seen.add(cap);
+          }
+        }
+      }
+    }
+
+    if (data.types !== undefined) {
+      if (!Array.isArray(data.types) || data.types.some((t) => typeof t !== 'string' || !t.trim())) {
+        errors.push('types must be an array of non-empty strings');
+      }
+    }
+
+    if (data.catalogs !== undefined) {
+      if (!Array.isArray(data.catalogs)) {
+        errors.push('catalogs must be an array of objects');
+      } else {
+        for (const cat of data.catalogs) {
+          if (
+            !cat ||
+            typeof cat !== 'object' ||
+            Array.isArray(cat) ||
+            typeof cat.type !== 'string' || !cat.type.trim() ||
+            typeof cat.id !== 'string' || !cat.id.trim() ||
+            typeof cat.name !== 'string' || !cat.name.trim()
+          ) {
+            errors.push('catalogs entries must define non-empty string type, id, and name');
           }
         }
       }

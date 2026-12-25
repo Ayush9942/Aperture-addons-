@@ -7,7 +7,7 @@
   "url": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/repo-movies.json",
   "website": "https://github.com/Ayush9942/Aperture-addons-",
   "generatedAt": "2026-12-25",
-  "count": 7,
+  "count": 6,
   "addons": [
     {
       "slug": "hicine",
@@ -98,35 +98,6 @@
         }
       },
       "bytes": 1933,
-      "format": "js"
-    },
-    {
-      "slug": "matchdekho",
-      "id": "com.matchdekho.provider.live",
-      "name": "Match Dekho",
-      "version": "1.1",
-      "description": "Live cricket and football streams from matchdekho.in with per-match channel pickers and HLS/DASH source resolution.",
-      "type": "PROVIDER_REPO",
-      "ecosystem": "aperture",
-      "logoUrl": "https://imgh.in/host/bfpz0q",
-      "manifestUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/matchdekho/manifest.json",
-      "providerUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/matchdekho/provider.js",
-      "types": [
-        "movie"
-      ],
-      "languages": [
-        "en"
-      ],
-      "capabilities": [
-        "catalog",
-        "meta",
-        "stream",
-        "providers"
-      ],
-      "supportsDirectDownload": false,
-      "safetyParam": null,
-      "skipTimings": null,
-      "bytes": 1086,
       "format": "js"
     },
     {

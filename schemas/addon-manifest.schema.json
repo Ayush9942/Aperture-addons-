@@ -66,6 +66,28 @@
         "maxLength": 64
       }
     },
+    "types": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 32
+      }
+    },
+    "catalogs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["type", "id", "name"],
+        "properties": {
+          "type": { "type": "string", "minLength": 1, "maxLength": 32 },
+          "id": { "type": "string", "minLength": 1, "maxLength": 64 },
+          "name": { "type": "string", "minLength": 1, "maxLength": 80 }
+        }
+      }
+    },
     "providers": {
       "type": "array",
       "items": {

@@ -1,13 +1,23 @@
 {
   "id": "com.matchdekho.provider.live",
   "name": "Match Dekho",
-  "version": "1.1",
+  "version": "1.2",
   "description": "Live cricket and football streams from matchdekho.in with per-match channel pickers and HLS/DASH source resolution.",
   "type": "PROVIDER_REPO",
   "ecosystem": "aperture",
   "baseUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/matchdekho",
   "websiteUrl": "https://matchdekho.in/",
   "logoUrl": "https://imgh.in/host/bfpz0q",
+  "types": [
+    "sports"
+  ],
+  "catalogs": [
+    {
+      "type": "sports",
+      "id": "live_matches",
+      "name": "Live Matches"
+    }
+  ],
   "capabilities": [
     "catalog",
     "meta",
@@ -19,7 +29,7 @@
       "id": "matchdekho",
       "name": "Match Dekho",
       "types": [
-        "movie"
+        "sports"
       ],
       "languages": [
         "en"

@@ -34,7 +34,9 @@ for (const entry of entries) {
   const relativePath = `addons/${entry.name}/manifest.json`;
 
   const providers = Array.isArray(data.providers) ? data.providers : [];
-  const types = [...new Set(providers.flatMap((p) => (Array.isArray(p.types) ? p.types : [])))];
+  const topTypes = Array.isArray(data.types) ? data.types : [];
+  const types = [...new Set([...topTypes, ...providers.flatMap((p) => (Array.isArray(p.types) ? p.types : []))])];
+  const catalogs = Array.isArray(data.catalogs) ? data.catalogs : null;
   const languages = [...new Set(providers.flatMap((p) => (Array.isArray(p.languages) ? p.languages : [])))];
 
   const providerUrl =
@@ -52,6 +54,7 @@ for (const entry of entries) {
     logoUrl: data.logoUrl || '',
     providersCount: providers.length,
     types,
+    ...(catalogs ? { catalogs } : {}),
     languages,
     capabilities: Array.isArray(data.capabilities) ? data.capabilities : [],
     safetyParam: data.safetyParam || null,
@@ -80,7 +83,7 @@ const registry = {
 
 const REPO_EXCLUDED = new Set(['moviebox']);
 const repoAddons = addons.filter((addon) => !REPO_EXCLUDED.has(addon.slug));
-const movieRepoAddons = repoAddons.filter((addon) => !addon.types.includes('anime'));
+const movieRepoAddons = repoAddons.filter((addon) => !addon.types.includes('anime') && !addon.types.includes('sports'));
 const animeRepoAddons = repoAddons.filter((addon) => addon.types.includes('anime'));
 
 function mapRepoEntry(addon) {
@@ -107,6 +110,7 @@ function mapRepoEntry(addon) {
     skipTimings: addon.skipTimings,
     bytes: addon.bytes,
   };
+  if (addon.catalogs) entry.catalogs = addon.catalogs;
   if (firstProvider && firstProvider.format) entry.format = firstProvider.format;
   if (firstProvider && firstProvider.scriptFormat) entry.scriptFormat = firstProvider.scriptFormat;
   return entry;

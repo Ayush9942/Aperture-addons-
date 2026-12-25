@@ -106,7 +106,7 @@ function makeItem(title, url, cover) {
     title: title,
     cover: cover || '',
     url: url,
-    type: 'movie',
+    type: 'sports',
     year: '',
     sourceId: SOURCE_ID
   };
@@ -236,8 +236,8 @@ function getInfo() {
     lang: 'en',
     baseUrl: SITE,
     logo: LOGO,
-    type: 'movie',
-    version: '1.1'
+    type: 'sports',
+    version: '1.2'
   };
 }
 
@@ -270,10 +270,9 @@ function getHome(opts) {
 
 function getHomePage(rowId, page, opts) {
   return getHome(opts).then(function (rows) {
-    var i, j;
+    var i, j, target = rowId === 'live_matches' ? 'live' : rowId;
     for (i = 0; i < rows.length; i++) {
-      if (rows[i].id !== rowId) continue;
-      if (rowId === 'live') return paginate(rows[i].items, page);
+      if (rows[i].id !== target) continue;
       return paginate(rows[i].items, page);
     }
     for (j = 0; j < rows.length; j++) {
@@ -395,7 +394,7 @@ function detailFromApi(u) {
       status: statusText(match.status),
       genres: ['Sports', clean(match.cat || (isFootball ? 'Football' : 'Cricket'))],
       studios: ['Match Dekho'],
-      type: 'movie',
+      type: 'sports',
       sourceId: SOURCE_ID,
       episodes: eps,
       year: '',
@@ -440,7 +439,7 @@ function detailFromLive(u) {
       status: 'Live',
       genres: ['Sports', 'Live TV'],
       studios: ['Match Dekho'],
-      type: 'movie',
+      type: 'sports',
       sourceId: SOURCE_ID,
       episodes: eps,
       year: '',
