@@ -3,10 +3,10 @@
  * Classic ES5 only. Uses anipm.pk JSON catalog/detail APIs + settlar session
  * resolver for direct HLS/MP4 playback in Aperture's native player with
  * season-grouped episodes, subtitles, and AniSkip timings.
- * version: 1.2
+ * version: 1.3
  */
 
-var VERSION = '1.2';
+var VERSION = '1.3';
 var BASE = 'https://anipm.pk';
 var EMBED_BASE = 'https://embed.settlar.io';
 var REFERER = 'https://anipm.pk/';

@@ -105,6 +105,7 @@ const repo = {
       logoUrl: addon.logoUrl,
       manifestUrl: addon.rawUrl,
       providerUrl: providerScriptUrl,
+      types: addon.types,
       languages: addon.languages,
       capabilities: addon.capabilities,
       supportsDirectDownload: addon.supportsDirectDownload,
