@@ -83,7 +83,13 @@ const registry = {
 
 const REPO_EXCLUDED = new Set(['moviebox']);
 const repoAddons = addons.filter((addon) => !REPO_EXCLUDED.has(addon.slug));
-const movieRepoAddons = repoAddons.filter((addon) => !addon.types.includes('anime') && !addon.types.includes('sports'));
+const movieRepoAddons = repoAddons.filter(
+  (addon) =>
+    !addon.types.includes('anime') &&
+    !addon.types.includes('sports') &&
+    !addon.types.includes('manga') &&
+    !addon.types.includes('novel')
+);
 const animeRepoAddons = repoAddons.filter((addon) => addon.types.includes('anime'));
 
 function mapRepoEntry(addon) {

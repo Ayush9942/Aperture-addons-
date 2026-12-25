@@ -22,7 +22,7 @@ function getInfo() {
     baseUrl: BASE_URL,
     logo: LOGO_URL,
     type: 'movie',
-    version: '1.4',
+    version: '1.5',
     skipTimings: {
       provider: 'theintrodb',
       baseUrl: 'https://api.theintrodb.org/v4',
@@ -362,6 +362,8 @@ function _seriesEpisodes(groups, id, pageUrl) {
       eps.push({
         id: 'S' + o.season + 'E' + o.ep,
         season: o.season,
+        seasonNumber: o.season,
+        seasonTitle: 'Season ' + o.season,
         number: o.ep,
         title: 'S' + o.season + ' E' + o.ep + ' - Episode ' + o.ep,
         url: _pack('hice://', payload)

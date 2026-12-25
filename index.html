@@ -473,6 +473,15 @@
       color: var(--muted);
     }
 
+    .placeholder-card {
+      padding: 24px 20px;
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius);
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
     /* Footer */
     footer {
       border-top: 1px solid var(--border);
@@ -552,9 +561,9 @@
       <nav class="nav" aria-label="Categories">
         <button type="button" data-nav-cat="Movies">Movies</button>
         <button type="button" data-nav-cat="Anime">Anime</button>
-        <button type="button" data-nav-cat="TV Series">TV Series</button>
         <button type="button" data-nav-cat="Sports">Sports</button>
-        <button type="button" data-nav-cat="Other">Other</button>
+        <button type="button" data-nav-cat="Manga">Manga</button>
+        <button type="button" data-nav-cat="Novels">Novels</button>
       </nav>
       <div class="topbar-cta">
         <a class="btn btn-primary" href="#catalog">Browse Addons</a>
@@ -567,7 +576,7 @@
       <div class="container">
         <h1>Pick your addons</h1>
         <p class="hero-lead">
-          Choose an addon from Movies, Anime, TV Series, Sports, or Other. Each card tells you plainly what it is for.
+          Choose an addon from Movies, Anime, TV Series, Sports, Manga, Novels, or Other. Each card tells you plainly what it is for.
         </p>
         <p class="hero-steps">
           To install: click Copy link, then open Aperture → Settings → Addons and paste it in.
@@ -585,6 +594,8 @@
             <button class="tab-btn" type="button" data-cat="Anime" role="tab" aria-selected="false">Anime</button>
             <button class="tab-btn" type="button" data-cat="TV Series" role="tab" aria-selected="false">TV Series</button>
             <button class="tab-btn" type="button" data-cat="Sports" role="tab" aria-selected="false">Sports</button>
+            <button class="tab-btn" type="button" data-cat="Manga" role="tab" aria-selected="false">Manga</button>
+            <button class="tab-btn" type="button" data-cat="Novels" role="tab" aria-selected="false">Novels</button>
             <button class="tab-btn" type="button" data-cat="Other" role="tab" aria-selected="false">Other</button>
           </div>
           <div class="toolbar-right">
@@ -643,6 +654,8 @@
         { key: 'Anime', desc: 'Subbed, dubbed, and multi-language anime and cartoons.' },
         { key: 'TV Series', desc: 'Web series, TV shows, and Korean dramas.' },
         { key: 'Sports', desc: 'Live cricket and football matches.' },
+        { key: 'Manga', desc: 'Read manga, manhwa, and comics.', showWhenEmpty: true, emptyText: 'No manga addons added yet. Space is ready for upcoming manga addons.' },
+        { key: 'Novels', desc: 'Read light novels and web novels.', showWhenEmpty: true, emptyText: 'No novel addons added yet. Space is ready for upcoming novel addons.' },
         { key: 'Other', desc: 'Additional addons outside the main categories.' },
       ];
 
@@ -662,8 +675,17 @@
         return `${n} addon${n === 1 ? '' : 's'}`;
       }
 
+      function isRecommended(entry) {
+        const m = (entry && entry.manifest) || {};
+        const custom = guideMap[entry.slug] || guideMap[m.id] || null;
+        return Boolean(custom && custom.recommended);
+      }
+
       function sortAddons(list) {
         return [...list].sort((a, b) => {
+          const ra = isRecommended(a) ? 0 : 1;
+          const rb = isRecommended(b) ? 0 : 1;
+          if (ra !== rb) return ra - rb;
           const ia = PREFERRED_ORDER.indexOf(a.slug);
           const ib = PREFERRED_ORDER.indexOf(b.slug);
           if (ia !== -1 && ib !== -1) return ia - ib;
@@ -735,6 +757,10 @@
           if (!v) return;
           if (v.includes('sport') || v.includes('cricket') || v.includes('football') || v.includes('live tv')) {
             set.add('Sports');
+          } else if (v.includes('manga') || v.includes('manhwa') || v.includes('manhua') || v.includes('comic')) {
+            set.add('Manga');
+          } else if (v.includes('novel') || v.includes('light novel') || v.includes('webnovel') || v.includes('book')) {
+            set.add('Novels');
           } else if (v.includes('anime') || v.includes('cartoon')) {
             set.add('Anime');
           } else if (v.includes('movie') || v.includes('film')) {
@@ -771,11 +797,15 @@
       function getPrimaryCategory(entry) {
         const cats = getGuideInfo(entry).categories;
         if (cats.includes('Sports')) return 'Sports';
+        if (cats.includes('Manga') && !cats.includes('Movies') && !cats.includes('TV Series') && !cats.includes('Anime')) return 'Manga';
+        if (cats.includes('Novels') && !cats.includes('Movies') && !cats.includes('TV Series') && !cats.includes('Anime')) return 'Novels';
         if (cats.includes('Anime') && !cats.includes('Movies') && !cats.includes('TV Series')) return 'Anime';
         if (entry.slug === 'toonplay') return 'Anime';
         if (cats.includes('Movies')) return 'Movies';
         if (cats.includes('TV Series')) return 'TV Series';
         if (cats.includes('Anime')) return 'Anime';
+        if (cats.includes('Manga')) return 'Manga';
+        if (cats.includes('Novels')) return 'Novels';
         return 'Other';
       }
 
@@ -905,7 +935,7 @@
         return haystack.includes(query);
       }
 
-      function renderSection(title, desc, list) {
+      function renderSection(title, desc, list, emptyText = '') {
         const section = document.createElement('section');
         section.className = 'category-section';
 
@@ -932,9 +962,17 @@
 
         section.appendChild(head);
 
+        if (list.length === 0 && emptyText) {
+          const placeholder = document.createElement('div');
+          placeholder.className = 'placeholder-card';
+          placeholder.textContent = emptyText;
+          section.appendChild(placeholder);
+          return section;
+        }
+
         const grid = document.createElement('div');
         grid.className = 'cards-grid';
-        list.forEach((entry) => grid.appendChild(createAddonCard(entry)));
+        sortAddons(list).forEach((entry) => grid.appendChild(createAddonCard(entry)));
         section.appendChild(grid);
 
         return section;
@@ -995,13 +1033,15 @@
         }
 
         CATEGORIES.forEach((cat) => {
-          const list = searched.filter((entry) => getPrimaryCategory(entry) === cat.key);
+          const list = sortAddons(searched.filter((entry) => getPrimaryCategory(entry) === cat.key));
           if (list.length > 0) {
             const note =
               cat.key === 'Movies'
                 ? 'Films, Bollywood, Hollywood, and latest releases. Most also include TV series.'
                 : cat.desc;
             catalogSections.appendChild(renderSection(cat.key, note, list));
+          } else if (cat.showWhenEmpty && !q) {
+            catalogSections.appendChild(renderSection(cat.key, cat.desc, [], cat.emptyText));
           }
         });
       }
@@ -1088,8 +1128,8 @@
           loadGuide(),
         ]);
 
-        addons = sortAddons(addons.filter((a) => !HIDDEN_FROM_SITE.has(a.slug)));
         guideMap = loadedGuide;
+        addons = sortAddons(addons.filter((a) => !HIDDEN_FROM_SITE.has(a.slug)));
         renderCatalog();
       }
 

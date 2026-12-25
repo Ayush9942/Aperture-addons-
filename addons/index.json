@@ -6,7 +6,7 @@
       "slug": "hicine",
       "id": "com.aperture.provider.hicine",
       "name": "Hicine",
-      "version": "1.4",
+      "version": "1.5",
       "description": "Movies, series and anime catalog from hicine.one with full season/episode lists, direct R2/Pixeldrain streams, and skip timings.",
       "type": "PROVIDER_REPO",
       "ecosystem": "aperture",
