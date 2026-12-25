@@ -7,7 +7,7 @@
   "url": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/repo.json",
   "website": "https://github.com/Ayush9942/Aperture-addons-",
   "generatedAt": "2026-12-25",
-  "count": 8,
+  "count": 7,
   "addons": [
     {
       "slug": "hicine",
@@ -51,7 +51,9 @@
           "idSource": "imdbId"
         }
       },
-      "bytes": 1870
+      "bytes": 1870,
+      "format": "js",
+      "scriptFormat": "zangetsu"
     },
     {
       "slug": "moviebox-redesign",
@@ -95,7 +97,8 @@
           "idSource": "imdbId"
         }
       },
-      "bytes": 1933
+      "bytes": 1933,
+      "format": "js"
     },
     {
       "slug": "anipm-redesign",
@@ -130,40 +133,8 @@
         "pathTemplate": "/skip-times/{malId}/{episode}?types[]=op&types[]=ed&episodeLength=0",
         "idSource": "malId"
       },
-      "bytes": 1703
-    },
-    {
-      "slug": "anipm",
-      "id": "pm.ani.official",
-      "name": "Ani.pm (Official Anime API)",
-      "version": "1.1",
-      "description": "Official Ani.pm Partner REST API & sandboxed Embed Player SDK with MAL lookup and AniSkip intro/outro timings.",
-      "type": "REST_EMBED",
-      "ecosystem": "aperture",
-      "logoUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/anipm/logo.png",
-      "manifestUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/anipm/manifest.json",
-      "providerUrl": null,
-      "types": [],
-      "languages": [],
-      "capabilities": [
-        "search",
-        "detail",
-        "lookup",
-        "embed_playback",
-        "skip_segments"
-      ],
-      "supportsDirectDownload": false,
-      "safetyParam": {
-        "query": "adult",
-        "safeValue": "0"
-      },
-      "skipTimings": {
-        "provider": "aniskip",
-        "baseUrl": "https://api.aniskip.com/v2",
-        "pathTemplate": "/skip-times/{malId}/{episode}?types[]=op&types[]=ed&episodeLength=0",
-        "idSource": "malId"
-      },
-      "bytes": 1099
+      "bytes": 1703,
+      "format": "js"
     },
     {
       "slug": "hdhub4u",
@@ -205,7 +176,9 @@
           "idSource": "imdbId"
         }
       },
-      "bytes": 1708
+      "bytes": 1708,
+      "format": "js",
+      "scriptFormat": "zangetsu"
     },
     {
       "slug": "multimovies",
@@ -247,7 +220,9 @@
           "idSource": "imdbId"
         }
       },
-      "bytes": 1736
+      "bytes": 1736,
+      "format": "js",
+      "scriptFormat": "zangetsu"
     },
     {
       "slug": "fourkhdhub",
@@ -289,7 +264,9 @@
           "idSource": "imdbId"
         }
       },
-      "bytes": 1728
+      "bytes": 1728,
+      "format": "js",
+      "scriptFormat": "zangetsu"
     },
     {
       "slug": "vegamovies",
@@ -331,7 +308,9 @@
           "idSource": "imdbId"
         }
       },
-      "bytes": 1728
+      "bytes": 1728,
+      "format": "js",
+      "scriptFormat": "zangetsu"
     }
   ]
 }

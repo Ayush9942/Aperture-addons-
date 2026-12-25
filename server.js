@@ -27,7 +27,7 @@ function isInsideDir(resolvedPath, baseDir) {
   return resolvedPath === baseDir || resolvedPath.startsWith(baseDir + path.sep);
 }
 
-const PREFERRED_ORDER = ['hicine', 'moviebox', 'moviebox-redesign', 'anipm-redesign', 'anipm', 'hdhub4u', 'multimovies', 'fourkhdhub', 'vegamovies'];
+const PREFERRED_ORDER = ['hicine', 'moviebox', 'moviebox-redesign', 'anipm-redesign', 'hdhub4u', 'multimovies', 'fourkhdhub', 'vegamovies'];
 
 function loadAddons() {
   const addons = [];
@@ -117,16 +117,25 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  if (pathname === '/repo.json' || pathname === '/download/repo.json') {
-    if (!fs.existsSync(REPO_FILE)) {
+  const repoRoutes = {
+    '/repo.json': { file: REPO_FILE, name: 'aperture-addons-repo.json' },
+    '/download/repo.json': { file: REPO_FILE, name: 'aperture-addons-repo.json', dl: true },
+    '/repo-movies.json': { file: path.resolve('repo-movies.json'), name: 'aperture-movies-repo.json' },
+    '/download/repo-movies.json': { file: path.resolve('repo-movies.json'), name: 'aperture-movies-repo.json', dl: true },
+    '/repo-anime.json': { file: path.resolve('repo-anime.json'), name: 'aperture-anime-repo.json' },
+    '/download/repo-anime.json': { file: path.resolve('repo-anime.json'), name: 'aperture-anime-repo.json', dl: true },
+  };
+  if (repoRoutes[pathname]) {
+    const target = repoRoutes[pathname];
+    if (!fs.existsSync(target.file)) {
       send(res, 404, 'application/json; charset=utf-8', JSON.stringify({ error: 'Not found' }));
       return;
     }
     const headers = { 'Access-Control-Allow-Origin': '*' };
-    if (pathname === '/download/repo.json') {
-      headers['Content-Disposition'] = 'attachment; filename="aperture-addons-repo.json"';
+    if (target.dl) {
+      headers['Content-Disposition'] = `attachment; filename="${target.name}"`;
     }
-    send(res, 200, 'application/json; charset=utf-8', fs.readFileSync(REPO_FILE), headers);
+    send(res, 200, 'application/json; charset=utf-8', fs.readFileSync(target.file), headers);
     return;
   }
 

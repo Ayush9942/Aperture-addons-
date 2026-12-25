@@ -10,7 +10,7 @@ if (!fs.existsSync(ADDONS_DIR)) {
   process.exit(1);
 }
 
-const PREFERRED_ORDER = ['hicine', 'moviebox', 'moviebox-redesign', 'anipm-redesign', 'anipm', 'hdhub4u', 'multimovies', 'fourkhdhub', 'vegamovies'];
+const PREFERRED_ORDER = ['hicine', 'moviebox', 'moviebox-redesign', 'anipm-redesign', 'hdhub4u', 'multimovies', 'fourkhdhub', 'vegamovies'];
 
 const entries = fs
   .readdirSync(ADDONS_DIR, { withFileTypes: true })
@@ -66,7 +66,11 @@ for (const entry of entries) {
 }
 
 const REPO_FILE = path.resolve('repo.json');
+const REPO_MOVIES_FILE = path.resolve('repo-movies.json');
+const REPO_ANIME_FILE = path.resolve('repo-anime.json');
 const REPO_RAW_URL = `${RAW_BASE}/repo.json`;
+const REPO_MOVIES_RAW_URL = `${RAW_BASE}/repo-movies.json`;
+const REPO_ANIME_RAW_URL = `${RAW_BASE}/repo-anime.json`;
 
 const registry = {
   generatedAt: new Date().toISOString().slice(0, 10),
@@ -76,46 +80,79 @@ const registry = {
 
 const REPO_EXCLUDED = new Set(['moviebox']);
 const repoAddons = addons.filter((addon) => !REPO_EXCLUDED.has(addon.slug));
+const movieRepoAddons = repoAddons.filter((addon) => !addon.types.includes('anime'));
+const animeRepoAddons = repoAddons.filter((addon) => addon.types.includes('anime'));
 
-const repo = {
+function mapRepoEntry(addon) {
+  const manifestFullPath = path.resolve(addon.manifestPath);
+  const data = JSON.parse(fs.readFileSync(manifestFullPath, 'utf8'));
+  const firstProvider = Array.isArray(data.providers) && data.providers.length === 1 ? data.providers[0] : null;
+  const providerScriptUrl = firstProvider && firstProvider.url ? firstProvider.url : null;
+  const entry = {
+    slug: addon.slug,
+    id: addon.id,
+    name: addon.name,
+    version: addon.version,
+    description: addon.description,
+    type: addon.type,
+    ecosystem: addon.ecosystem,
+    logoUrl: addon.logoUrl,
+    manifestUrl: addon.rawUrl,
+    providerUrl: providerScriptUrl,
+    types: addon.types,
+    languages: addon.languages,
+    capabilities: addon.capabilities,
+    supportsDirectDownload: addon.supportsDirectDownload,
+    safetyParam: addon.safetyParam,
+    skipTimings: addon.skipTimings,
+    bytes: addon.bytes,
+  };
+  if (firstProvider && firstProvider.format) entry.format = firstProvider.format;
+  if (firstProvider && firstProvider.scriptFormat) entry.scriptFormat = firstProvider.scriptFormat;
+  return entry;
+}
+
+function buildRepoFeed({ id, name, description, url, list }) {
+  return {
+    id,
+    name,
+    description,
+    version: '1.0',
+    manifestVersion: 1,
+    url,
+    website: 'https://github.com/Ayush9942/Aperture-addons-',
+    generatedAt: registry.generatedAt,
+    count: list.length,
+    addons: list.map(mapRepoEntry),
+  };
+}
+
+const repo = buildRepoFeed({
   id: 'com.aperture.addons.official',
   name: 'Aperture Official Addons Repo',
   description: 'All-in-one repository feed for Aperture on Android. Add this single URL to browse and download any addon.',
-  version: '1.0',
-  manifestVersion: 1,
   url: REPO_RAW_URL,
-  website: 'https://github.com/Ayush9942/Aperture-addons-',
-  generatedAt: registry.generatedAt,
-  count: repoAddons.length,
-  addons: repoAddons.map((addon) => {
-    const manifestFullPath = path.resolve(addon.manifestPath);
-    const data = JSON.parse(fs.readFileSync(manifestFullPath, 'utf8'));
-    const providerScriptUrl =
-      Array.isArray(data.providers) && data.providers.length === 1 && data.providers[0].url
-        ? data.providers[0].url
-        : null;
-    return {
-      slug: addon.slug,
-      id: addon.id,
-      name: addon.name,
-      version: addon.version,
-      description: addon.description,
-      type: addon.type,
-      ecosystem: addon.ecosystem,
-      logoUrl: addon.logoUrl,
-      manifestUrl: addon.rawUrl,
-      providerUrl: providerScriptUrl,
-      types: addon.types,
-      languages: addon.languages,
-      capabilities: addon.capabilities,
-      supportsDirectDownload: addon.supportsDirectDownload,
-      safetyParam: addon.safetyParam,
-      skipTimings: addon.skipTimings,
-      bytes: addon.bytes,
-    };
-  }),
-};
+  list: repoAddons,
+});
+
+const repoMovies = buildRepoFeed({
+  id: 'com.aperture.addons.movies',
+  name: 'Aperture Movies & Series Repo',
+  description: 'Movies and web series repository feed for Aperture on Android (no anime-only providers).',
+  url: REPO_MOVIES_RAW_URL,
+  list: movieRepoAddons,
+});
+
+const repoAnime = buildRepoFeed({
+  id: 'com.aperture.addons.anime',
+  name: 'Aperture Anime Repo',
+  description: 'Anime repository feed for Aperture on Android.',
+  url: REPO_ANIME_RAW_URL,
+  list: animeRepoAddons,
+});
 
 fs.writeFileSync(OUTPUT_FILE, JSON.stringify(registry, null, 2) + '\n', 'utf8');
 fs.writeFileSync(REPO_FILE, JSON.stringify(repo, null, 2) + '\n', 'utf8');
-console.log(`Generated addons/index.json and repo.json (${addons.length} addon${addons.length === 1 ? '' : 's'})`);
+fs.writeFileSync(REPO_MOVIES_FILE, JSON.stringify(repoMovies, null, 2) + '\n', 'utf8');
+fs.writeFileSync(REPO_ANIME_FILE, JSON.stringify(repoAnime, null, 2) + '\n', 'utf8');
+console.log(`Generated addons/index.json, repo.json (${repoAddons.length}), repo-movies.json (${movieRepoAddons.length}), repo-anime.json (${animeRepoAddons.length})`);

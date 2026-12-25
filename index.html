@@ -656,7 +656,9 @@
             <code id="repoUrlText" class="repo-url">https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/repo.json</code>
           </div>
           <div class="repo-bar-actions">
-            <button id="copyRepoUrlBtn" class="btn btn-primary" type="button">Copy Repo URL</button>
+            <button id="copyMoviesRepoBtn" class="btn btn-primary" type="button">Copy Movies Repo</button>
+            <button id="copyAnimeRepoBtn" class="btn" type="button">Copy Anime Repo</button>
+            <button id="copyRepoUrlBtn" class="btn" type="button">Copy All Repo</button>
             <button id="downloadRepoBtn" class="btn" type="button">Download repo.json</button>
           </div>
         </div>
@@ -716,7 +718,9 @@
     (() => {
       const RAW_BASE = 'https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main';
       const REPO_RAW_URL = `${RAW_BASE}/repo.json`;
-      const PREFERRED_ORDER = ['hicine', 'moviebox', 'moviebox-redesign', 'anipm-redesign', 'anipm', 'hdhub4u', 'multimovies', 'fourkhdhub', 'vegamovies'];
+      const MOVIES_REPO_URL = `${RAW_BASE}/repo-movies.json`;
+      const ANIME_REPO_URL = `${RAW_BASE}/repo-anime.json`;
+      const PREFERRED_ORDER = ['hicine', 'moviebox', 'moviebox-redesign', 'anipm-redesign', 'hdhub4u', 'multimovies', 'fourkhdhub', 'vegamovies'];
       const HIDDEN_FROM_SITE = new Set(['moviebox']);
 
       let addons = [];
@@ -726,6 +730,8 @@
 
       const heroAddonCount = document.getElementById('heroAddonCount');
       const actionFeedback = document.getElementById('actionFeedback');
+      const copyMoviesRepoBtn = document.getElementById('copyMoviesRepoBtn');
+      const copyAnimeRepoBtn = document.getElementById('copyAnimeRepoBtn');
       const copyRepoUrlBtn = document.getElementById('copyRepoUrlBtn');
       const downloadRepoBtn = document.getElementById('downloadRepoBtn');
       const searchInput = document.getElementById('searchInput');
@@ -1131,6 +1137,26 @@
           updateTypeTabs();
           renderCatalog();
         });
+      });
+
+      copyMoviesRepoBtn.addEventListener('click', async () => {
+        const ok = await copyText(MOVIES_REPO_URL);
+        if (ok) {
+          flashButton(copyMoviesRepoBtn, 'Copied Movies Repo');
+          showFeedback('Copied Movies & Series repository URL (repo-movies.json).', 'ok');
+        } else {
+          showFeedback('Clipboard unavailable. Copy repo-movies.json directly.', 'err');
+        }
+      });
+
+      copyAnimeRepoBtn.addEventListener('click', async () => {
+        const ok = await copyText(ANIME_REPO_URL);
+        if (ok) {
+          flashButton(copyAnimeRepoBtn, 'Copied Anime Repo');
+          showFeedback('Copied Anime repository URL (repo-anime.json).', 'ok');
+        } else {
+          showFeedback('Clipboard unavailable. Copy repo-anime.json directly.', 'err');
+        }
       });
 
       copyRepoUrlBtn.addEventListener('click', async () => {

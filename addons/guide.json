@@ -11,15 +11,6 @@
     "summary": "All-in-one addon for watching movies, web series, anime, and TV shows with direct MP4, HLS, and DASH streams, subtitle captions, and TheIntroDB/IntroDB skip timings.",
     "playback": "Direct stream + skip timings (offline download supported)"
   },
-  "anipm": {
-    "bestFor": [
-      "Anime"
-    ],
-    "status": "official",
-    "language": "Sub / Dub",
-    "summary": "Official Ani.pm Partner API and sandboxed embed player for watching anime, with MAL ID lookup, adult=0 safe filtering, and AniSkip intro/outro timings.",
-    "playback": "Embed player + AniSkip OP/ED timings (streaming only)"
-  },
   "hdhub4u": {
     "bestFor": [
       "Movies",

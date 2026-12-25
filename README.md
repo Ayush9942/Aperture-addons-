@@ -5,7 +5,7 @@ Curated declarative JSON addon manifests and provider packs for **Aperture** (`c
 ## Included Addons
 
 1. **MovieBox Aperture** (`addons/moviebox/`) — Direct MP4/HLS/DASH streams, subtitles, movies, web series, anime, and TV shows.
-2. **Ani.pm (Official Anime API)** (`addons/anipm/`) — Official Partner API, sandboxed embed player, MAL lookup, `adult=0` safety filter, and AniSkip intro/outro (`op`/`ed`) timings.
+2. **Anipm Redesign** (`addons/anipm-redesign/`) — Anime catalog from `anipm.pk`, season-grouped episodes, direct HLS/MP4 playback, subtitles, and AniSkip intro/outro (`op`/`ed`) timings.
 3. **HDHub4u** (`addons/hdhub4u/`) — Movies & web series provider (English / Hindi).
 4. **MultiMovies** (`addons/multimovies/`) — Movies & series provider (Hindi / English).
 5. **4K HDHub** (`addons/fourkhdhub/`) — 4K HDR movies & web series provider.

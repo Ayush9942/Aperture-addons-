@@ -1,6 +1,6 @@
 {
   "generatedAt": "2026-12-25",
-  "count": 9,
+  "count": 8,
   "addons": [
     {
       "slug": "hicine",
@@ -178,43 +178,6 @@
       "providerUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/anipm-redesign/provider.js",
       "rawUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/anipm-redesign/manifest.json",
       "bytes": 1703
-    },
-    {
-      "slug": "anipm",
-      "id": "pm.ani.official",
-      "name": "Ani.pm (Official Anime API)",
-      "version": "1.1",
-      "description": "Official Ani.pm Partner REST API & sandboxed Embed Player SDK with MAL lookup and AniSkip intro/outro timings.",
-      "type": "REST_EMBED",
-      "ecosystem": "aperture",
-      "baseUrl": "https://ani.pm/api/partner/v1",
-      "logoUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/anipm/logo.png",
-      "providersCount": 0,
-      "types": [],
-      "languages": [],
-      "capabilities": [
-        "search",
-        "detail",
-        "lookup",
-        "embed_playback",
-        "skip_segments"
-      ],
-      "safetyParam": {
-        "query": "adult",
-        "safeValue": "0"
-      },
-      "skipTimings": {
-        "provider": "aniskip",
-        "baseUrl": "https://api.aniskip.com/v2",
-        "pathTemplate": "/skip-times/{malId}/{episode}?types[]=op&types[]=ed&episodeLength=0",
-        "idSource": "malId"
-      },
-      "supportsDirectDownload": false,
-      "manifestPath": "addons/anipm/manifest.json",
-      "manifestUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/anipm/manifest.json",
-      "providerUrl": null,
-      "rawUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/anipm/manifest.json",
-      "bytes": 1099
     },
     {
       "slug": "hdhub4u",
