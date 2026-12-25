@@ -71,6 +71,7 @@
       "Anime"
     ],
     "status": "live",
+    "recommended": true,
     "language": "English / Hindi",
     "summary": "Movies, series, and anime from hicine.one with posters, synopsis, IMDb IDs, direct R2/Pixeldrain streams, and TheIntroDB/IntroDB skip timings.",
     "playback": "Direct stream + skip timings via Aperture Player"

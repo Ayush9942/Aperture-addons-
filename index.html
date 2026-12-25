@@ -398,6 +398,33 @@
       border-radius: var(--radius);
     }
 
+    .card.is-recommended {
+      border-color: var(--accent);
+    }
+
+    .card-title-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .recommended-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: color-mix(in srgb, var(--accent) 18%, transparent);
+      border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+      color: var(--accent);
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      line-height: 1.4;
+      white-space: nowrap;
+    }
+
     .card-head {
       display: flex;
       align-items: center;
@@ -689,7 +716,8 @@
     (() => {
       const RAW_BASE = 'https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main';
       const REPO_RAW_URL = `${RAW_BASE}/repo.json`;
-      const PREFERRED_ORDER = ['moviebox', 'moviebox-redesign', 'anipm', 'hdhub4u', 'multimovies', 'fourkhdhub', 'vegamovies', 'hicine'];
+      const PREFERRED_ORDER = ['hicine', 'moviebox', 'moviebox-redesign', 'anipm', 'hdhub4u', 'multimovies', 'fourkhdhub', 'vegamovies'];
+      const HIDDEN_FROM_SITE = new Set(['moviebox']);
 
       let addons = [];
       let guideMap = {};
@@ -856,6 +884,7 @@
         if (custom) {
           return {
             bestFor: Array.isArray(custom.bestFor) ? custom.bestFor : [],
+            recommended: Boolean(custom.recommended),
             language: custom.language || '',
             summary: custom.summary || m.description || 'Declarative JSON addon for Aperture.',
             playback:
@@ -867,6 +896,7 @@
         }
         return {
           bestFor: ['General'],
+          recommended: false,
           language: '',
           summary: m.description || 'Declarative JSON addon for Aperture.',
           playback: m.supportsDirectDownload
@@ -939,6 +969,7 @@
             m.name,
             m.description,
             m.type,
+            info.recommended ? 'recommended' : '',
             info.language,
             info.summary,
             m.skipTimings && m.skipTimings.provider,
@@ -993,7 +1024,7 @@
           const bytes = entry.bytes ?? byteLength(entry.rawJson || '');
 
           const card = document.createElement('article');
-          card.className = 'card';
+          card.className = info.recommended ? 'card is-recommended' : 'card';
 
           const head = document.createElement('div');
           head.className = 'card-head';
@@ -1002,10 +1033,22 @@
           const headText = document.createElement('div');
           headText.className = 'card-head-text';
 
+          const titleRow = document.createElement('div');
+          titleRow.className = 'card-title-row';
+
           const title = document.createElement('h3');
           title.className = 'card-title';
           title.textContent = m.name || m.id || entry.slug;
-          headText.appendChild(title);
+          titleRow.appendChild(title);
+
+          if (info.recommended) {
+            const badge = document.createElement('span');
+            badge.className = 'recommended-badge';
+            badge.textContent = 'Recommended';
+            titleRow.appendChild(badge);
+          }
+
+          headText.appendChild(titleRow);
 
           const meta = document.createElement('div');
           meta.className = 'card-meta';
@@ -1166,7 +1209,7 @@
           loadGuide(),
         ]);
 
-        addons = sortAddons(addons);
+        addons = sortAddons(addons.filter((a) => !HIDDEN_FROM_SITE.has(a.slug)));
         guideMap = loadedGuide;
         heroAddonCount.textContent = pluralAddons(addons.length);
 
