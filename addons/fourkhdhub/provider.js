@@ -35,7 +35,7 @@ function getInfo() {
   return {
     name: '4K HDHub', lang: 'en', baseUrl: 'https://4khdhub.link',
     logo: 'https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/fourkhdhub/logo.png',
-    type: 'movie', version: '1.3',
+    type: 'movie', version: '1.4',
     skipTimings: {
       provider: 'theintrodb',
       baseUrl: 'https://api.theintrodb.org/v4',
@@ -192,7 +192,9 @@ function getDetail(url, opts) {
       // Season blocks settle it; the type badge (one per page) covers the rest.
       var isSeries = /season-item|episode-download-item/i.test(html)
         || tags.indexOf('Series') !== -1;
-      var episodes = isSeries ? _seriesEpisodes(html) : _movieEpisode(html, title);
+      var titleSeasonM = htmlText((html.match(/<h1[^>]*class="page-title"[^>]*>([\s\S]*?)<\/h1>/) || [])[1] || '').match(/(?:season\s*0*|\bS0*)(\d{1,2})\b/i);
+      var titleSeason = titleSeasonM ? parseInt(titleSeasonM[1], 10) : 1;
+      var episodes = isSeries ? _seriesEpisodes(html, titleSeason) : _movieEpisode(html, title);
       // drop release-quality tokens from the scraped genre fallback
       var cleanTags = tags.filter(function (t) {
         return !/\b\d+(\.\d+)?\s*(GB|MB)\b|WEB-?DL|WEBRIP|BLU-?RAY|\b\d{3,4}p\b|HDR|H\.?26[45]|x26[45]|HEVC|DDP|DTS|AAC|ATMOS|^(Movies|Series)$|\bSDR\b|\bAV1\b|\bREMUX\b|\bVOD\b|\b10\s?Bit\b|\b(Dual|Multi)\b/i.test(t);
@@ -218,9 +220,12 @@ function getDetail(url, opts) {
         if (isSeries) {
           var seen = {};
           episodes.forEach(function (e) {
-            var m = e.title.match(/^S(\d+)/);
-            var s = m ? m[1] : '1';
-            if (!seen[s]) { seen[s] = 1; seasons.push(parseInt(s, 10)); }
+            var s = parseInt(e.season, 10);
+            if (!s) {
+              var m = e.title.match(/^S(\d+)/);
+              s = m ? parseInt(m[1], 10) : 1;
+            }
+            if (!seen[s]) { seen[s] = 1; seasons.push(s); }
           });
         }
         var jobs = [_tj(_TMDB + '/' + (isSeries ? 'tv' : 'movie') + '/' + id)];
@@ -250,11 +255,12 @@ function getDetail(url, opts) {
           base.episodes = episodes.map(function (e) {
             var m = e.title.match(/^S(\d+) E(\d+)/);
             if (!m) return e;
-            var md = meta[parseInt(m[1], 10) + '|' + parseInt(m[2], 10)];
+            var sNum = parseInt(m[1], 10), eNum = parseInt(m[2], 10);
+            var md = meta[sNum + '|' + eNum];
             if (!md) return e;
             return {
-              id: e.id, number: e.number, url: e.url,
-              title: 'S' + m[1] + ' E' + m[2] + ' - ' + (md.name || ('Episode ' + m[2])),
+              id: e.id, season: sNum, number: e.number, url: e.url,
+              title: 'S' + sNum + ' E' + eNum + ' - ' + (md.name || ('Episode ' + eNum)),
               thumbnail: md.still_path ? (_STILL + md.still_path) : (e.thumbnail || null),
               date: md.air_date || null
             };
@@ -279,35 +285,33 @@ function _movieEpisode(html, title) {
   return [{ id: 'movie', title: title || 'Movie', number: 1, url: _epUrl(hrefs) }];
 }
 
-function _seriesEpisodes(html) {
+function _seriesEpisodes(html, titleSeason) {
   // Each episode is a `.season-item.episode-item` block holding an `S0NE0M`
   // tag (season+episode) and several `.episode-download-item` links (one per
   // quality/server). The same episode can appear under multiple resolution
-  // lists, so dedup by (season, episode) and merge links. Titled "S<s> E<e> …"
-  // so the app's season dropdown picks them up.
-  // Each block is a season×quality group ("S05 2160p WEB-DL …"); its season
-  // comes from the header, and each `.episode-download-item` inside is one
-  // episode (badge "Episode-0N") with that quality's link.
+  // lists, so dedup by (season, episode) and merge links. Emit both `season`
+  // and `S<s> E<e>` titles so every app season selector picks them up.
   var map = {}, order = [];
   var parts = html.split(/class="season-item episode-item/);
   for (var pi = 1; pi < parts.length; pi++) {
     var chunk = parts[pi];
-    var head = (chunk.match(/episode-(?:number|title)[^>]*>([\s\S]{0,80}?)</) || [])[1] || '';
-    var sm = head.match(/S(\d{1,2})/i) || chunk.match(/S(\d{1,2})E\d/i);
-    var season = sm ? parseInt(sm[1], 10) : 1;
+    var head = (chunk.match(/episode-(?:number|title)[^>]*>([\s\S]{0,120}?)</) || [])[1] || '';
+    var sm = head.match(/(?:S|Season\s*)0*(\d{1,2})\b/i) || chunk.match(/S0*(\d{1,2})E\d/i);
+    var season = sm ? parseInt(sm[1], 10) : (titleSeason || 1);
     var items = chunk.match(/episode-download-item[\s\S]*?(?=episode-download-item|class="season-item episode-item|class="download-item|$)/g) || [];
     for (var ii = 0; ii < items.length; ii++) {
       var it = items[ii];
-      var em = it.match(/Episode[-\s]0*([0-9]+)/i);
+      var em = it.match(/Episode[-\s]0*([0-9]+)/i) || it.match(/S0*(\d{1,2})E0*([0-9]+)/i);
       if (!em) continue;
-      var ep = parseInt(em[1], 10);
+      var ep = em[2] ? parseInt(em[2], 10) : parseInt(em[1], 10);
+      var itemSeason = em[2] ? parseInt(em[1], 10) : season;
       var hrefs = [], hm, hre = /<a[^>]+href="([^"]+)"/g;
       while ((hm = hre.exec(it)) !== null) {
         if (/hubcloud|hubdrive|hblinks|hubcdn|id=/i.test(hm[1])) hrefs.push(hm[1]);
       }
       if (!hrefs.length) continue;
-      var key = season + '|' + ep;
-      if (!map[key]) { map[key] = { s: season, e: ep, hrefs: [] }; order.push(key); }
+      var key = itemSeason + '|' + ep;
+      if (!map[key]) { map[key] = { s: itemSeason, e: ep, hrefs: [] }; order.push(key); }
       for (var k = 0; k < hrefs.length; k++) {
         if (map[key].hrefs.indexOf(hrefs[k]) === -1) map[key].hrefs.push(hrefs[k]);
       }
@@ -320,7 +324,7 @@ function _seriesEpisodes(html) {
   var eps = order.map(function (key) {
     var o = map[key];
     return {
-      id: 'S' + o.s + 'E' + o.e, number: o.e,
+      id: 'S' + o.s + 'E' + o.e, season: o.s, number: o.e,
       title: 'S' + o.s + ' E' + o.e + ' - Episode ' + o.e, url: _epUrl(o.hrefs)
     };
   });

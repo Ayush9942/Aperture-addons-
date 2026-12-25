@@ -1,7 +1,7 @@
 {
   "id": "com.aperture.provider.hdhub4u",
   "name": "HDHub4u",
-  "version": "1.4",
+  "version": "1.5",
   "description": "Movies & Series streaming provider (English). Extended addon support.",
   "type": "PROVIDER_REPO",
   "ecosystem": "aperture",

@@ -36,7 +36,7 @@ function getInfo() {
   return {
     name: 'VegaMovies', lang: 'hi', baseUrl: DEFAULT_MAIN,
     logo: 'https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/vegamovies/logo.png',
-    type: 'movie', version: '1.3',
+    type: 'movie', version: '1.4',
     skipTimings: {
       provider: 'theintrodb',
       baseUrl: 'https://api.theintrodb.org/v4',
@@ -234,15 +234,18 @@ function getDetail(url, opts) {
   return _domains().then(function (main) {
     var u = _abs(url, main);
     return _get(u, main + '/').then(function (html) {
-      var title = _cleanTitle(
-        (html.match(/<meta property="og:title" content="([^"]+)"/) || [])[1] ||
-        (html.match(/<title[^>]*>([\s\S]*?)<\/title>/) || [])[1] || 'Untitled');
+      var rawPageTitle = (html.match(/<meta property="og:title" content="([^"]+)"/) || [])[1] ||
+        (html.match(/<title[^>]*>([\s\S]*?)<\/title>/) || [])[1] || 'Untitled';
+      var title = _cleanTitle(rawPageTitle);
       var poster = (html.match(/<meta property="og:image" content="([^"]+)"/) || [])[1] ||
         (html.match(/<p[^>]*>\s*<img[^>]+src="([^"]+)"/i) || [])[1] || null;
       var description = htmlText(
         (html.match(/SYNOPSIS\/PLOT[\s\S]{0,80}?<\/h3>\s*<p[^>]*>([\s\S]*?)<\/p>/i) || [])[1] ||
         (html.match(/<meta name="description" content="([^"]+)"/) || [])[1] || '');
-      var year = ((title.match(/\((19|20)\d{2}\)/) || [])[0] || '').replace(/[()]/g, '') || null;
+      var year = ((title.match(/\((19|20)\d{2}\)/) || [])[0] || '').replace(/[()]/g, '') ||
+        ((htmlText(rawPageTitle).match(/\((19|20)\d{2}\)/) || [])[0] || '').replace(/[()]/g, '') || null;
+      var tsM = htmlText(rawPageTitle).match(/(?:Season\s*0*|\bS0*)(\d{1,2})\b/i);
+      var titleSeason = tsM ? (parseInt(tsM[1], 10) || 1) : 1;
 
       var isSeries = /Series[\s-]*(?:Info|SYNOPSIS\/PLOT|synopsis)/i.test(html) ||
         /(?:Season|Episode)\s*0?\d/i.test(html) && /\bepisode\b/i.test(html);
@@ -262,7 +265,7 @@ function getDetail(url, opts) {
             base.subCount = base.episodes.length;
             return base;
           })())
-        : _seriesEpisodes(html, main).then(function (eps) {
+        : _seriesEpisodes(html, main, u, titleSeason).then(function (eps) {
             base.type = 'movie'; // app type stays movie for non-anime sources
             base.episodes = eps;
             base.subCount = eps.length;
@@ -287,26 +290,42 @@ function getEpisodes(url, opts) {
   return getDetail(url, { withTmdb: false }).then(function (d) { return d.episodes; });
 }
 
-// Series: quality headers (h3/h5 with "Season N … 1080p") -> the intermediate
-// link -> that page's V-Cloud links, one per episode in order. Group across
-// qualities by (season, episodeIndex).
-function _seriesEpisodes(html, main) {
-  var tags = [], m;
-  var re = /<h[35][^>]*>([\s\S]*?)<\/h[35]>/gi;
-  var positions = [];
-  while ((m = re.exec(html)) !== null) {
-    var text = htmlText(m[1]);
-    if (/\bzip\b/i.test(text)) continue;
-    if (!/(4K|\d{3,4}p)/i.test(text)) continue;
-    positions.push({ idx: m.index, end: re.lastIndex, text: text });
+function _runBatched(items, limit, fn) {
+  var out = new Array(items.length), idx = 0;
+  function next() {
+    if (idx >= items.length) return Promise.resolve(out);
+    var start = idx, end = Math.min(items.length, start + limit);
+    idx = end;
+    var jobs = [];
+    for (var i = start; i < end; i++) {
+      (function (pos) {
+        jobs.push(fn(items[pos]).then(function (v) { out[pos] = v; }, function () { out[pos] = null; }));
+      })(i);
+    }
+    return Promise.all(jobs).then(next);
   }
-  // For each quality header, the intermediate link is in the following <p>.
-  var jobs = positions.map(function (p) {
+  return next();
+}
+
+function _seriesGroupsFromHtml(html, main, fallbackSeason) {
+  var re = /<h([2345])[^>]*>([\s\S]*?)<\/h\1>/gi, m;
+  var positions = [];
+  var lastBannerSeason = fallbackSeason || 1;
+  while ((m = re.exec(html)) !== null) {
+    var text = htmlText(m[2]);
+    if (/\bzip\b/i.test(text)) continue;
+    var sm = text.match(/(?:Season\s*|S)0?(\d{1,2})\b/i);
+    if (!/(4K|\d{3,4}p)/i.test(text)) {
+      if (sm) lastBannerSeason = parseInt(sm[1], 10) || lastBannerSeason;
+      continue;
+    }
+    positions.push({
+      idx: m.index, end: re.lastIndex, text: text,
+      season: sm ? (parseInt(sm[1], 10) || lastBannerSeason) : lastBannerSeason
+    });
+  }
+  return _runBatched(positions, 4, function (p) {
     var after = html.slice(p.end, p.end + 1500);
-    var season = (p.text.match(/(?:Season |S)0?(\d+)/i) || [])[1];
-    season = season ? parseInt(season, 10) : 1;
-    // Only the V-Cloud button's page lists one link per episode. G-Direct sits
-    // above it and points at file lockers we can't play, so it's the fallback.
     var inter = '', alt = '';
     var am, are = /<a[^>]+href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g;
     while ((am = are.exec(after)) !== null) {
@@ -316,19 +335,72 @@ function _seriesEpisodes(html, main) {
       if (!alt && /Episode|Download|G-?Direct/i.test(t)) alt = am[1];
     }
     if (!inter) inter = alt;
-    if (!inter) return Promise.resolve({ season: season, links: [] });
+    if (!inter) return Promise.resolve({ season: p.season, links: [] });
     return _get(_abs(inter, main), main + '/').then(function (doc) {
       var links = [], lm, lre = /<a[^>]+href="([^"]+)"/g;
       while ((lm = lre.exec(doc)) !== null) {
         if (/vcloud/i.test(lm[1])) links.push(lm[1]);
       }
-      return { season: season, links: _uniq(links) };
-    }).catch(function () { return { season: season, links: [] }; });
+      return { season: p.season, links: _uniq(links) };
+    }).catch(function () { return { season: p.season, links: [] }; });
   });
+}
 
-  return Promise.all(jobs).then(function (groups) {
+function _hubSeasonPosts(html, main, pageUrl) {
+  var posts = [], seenUrl = {}, m;
+  var re = /<h([2345])[^>]*>([\s\S]*?)<\/h\1>/gi;
+  while ((m = re.exec(html)) !== null) {
+    var text = htmlText(m[2]);
+    if (/\bzip\b/i.test(text) && !/season/i.test(text)) continue;
+    var sm = text.match(/(?:Season\s*|S)0?(\d{1,2})\b/i);
+    if (!sm) continue;
+    var s = parseInt(sm[1], 10);
+    if (!s || s > 40) continue;
+    var after = html.slice(re.lastIndex, re.lastIndex + 900);
+    if (/<h[2345][^>]*>/i.test(after)) after = after.split(/<h[2345][^>]*>/i)[0];
+    var am, are = /<a[^>]+href="([^"]+)"[^>]*>(?:(?!<\/a>)[\s\S])*?dwd-button/gi;
+    while ((am = are.exec(after)) !== null) {
+      var pu = _abs(am[1], main);
+      if (!pu || pu === pageUrl || seenUrl[pu]) continue;
+      if (pu.indexOf(main) !== 0 || !/season/i.test(pu)) continue;
+      seenUrl[pu] = 1;
+      posts.push({ season: s, url: pu });
+      break;
+    }
+  }
+  posts.sort(function (a, b) { return a.season - b.season; });
+  return posts.slice(0, 8);
+}
+
+// Series: quality headers (h3/h5 with "Season N … 1080p") -> the intermediate
+// link -> that page's V-Cloud links, one per episode in order. Group across
+// qualities by (season, episodeIndex). If the post is a multi-season hub page,
+// follow its per-season post buttons.
+function _seriesEpisodes(html, main, pageUrl, titleSeason) {
+  return _seriesGroupsFromHtml(html, main, titleSeason).then(function (groups) {
+    var hasAny = false;
+    for (var i = 0; i < groups.length; i++) {
+      if (groups[i] && groups[i].links && groups[i].links.length) { hasAny = true; break; }
+    }
+    if (hasAny) return groups;
+    var hubPosts = _hubSeasonPosts(html, main, pageUrl);
+    if (!hubPosts.length) return [];
+    return _runBatched(hubPosts, 4, function (hp) {
+      return _get(hp.url, pageUrl || (main + '/')).then(function (subHtml) {
+        return _seriesGroupsFromHtml(subHtml, main, hp.season);
+      });
+    }).then(function (nested) {
+      var flat = [];
+      for (var n = 0; n < nested.length; n++) {
+        var arr = nested[n] || [];
+        for (var k = 0; k < arr.length; k++) if (arr[k]) flat.push(arr[k]);
+      }
+      return flat;
+    });
+  }).then(function (groups) {
     var byEp = {}; // "s|e" -> [links]
-    groups.forEach(function (g) {
+    (groups || []).forEach(function (g) {
+      if (!g || !g.links) return;
       for (var i = 0; i < g.links.length; i++) {
         var key = g.season + '|' + (i + 1);
         (byEp[key] || (byEp[key] = [])).push(g.links[i]);
@@ -339,17 +411,13 @@ function _seriesEpisodes(html, main) {
       var parts = key.split('|');
       var s = parseInt(parts[0], 10), e = parseInt(parts[1], 10);
       out.push({
-        id: 'S' + s + 'E' + e, number: e,
-        title: 'S' + s + ' E' + e, url: _epUrl(byEp[key])
+        id: 'S' + s + 'E' + e, season: s, number: e,
+        title: 'S' + s + ' E' + e, url: _epUrl(_uniq(byEp[key]))
       });
     });
     out.sort(function (a, b) {
-      var as = a.id.match(/S(\d+)E(\d+)/), bs = b.id.match(/S(\d+)E(\d+)/);
-      if (as && bs) {
-        if (as[1] !== bs[1]) return as[1] - bs[1];
-        return as[2] - bs[2];
-      }
-      return 0;
+      if (a.season !== b.season) return a.season - b.season;
+      return a.number - b.number;
     });
     return out;
   });

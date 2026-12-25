@@ -36,7 +36,7 @@ function getInfo() {
   return {
     name: 'MultiMovies', lang: 'hi', baseUrl: DEFAULT_MAIN,
     logo: 'https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/multimovies/logo.png',
-    type: 'movie', version: '1.2',
+    type: 'movie', version: '1.3',
     skipTimings: {
       provider: 'theintrodb',
       baseUrl: 'https://api.theintrodb.org/v4',
@@ -151,14 +151,20 @@ function getHomePage(rowId, page, opts) {
 
 function search(query, page, opts) {
   return _main().then(function (main) {
-    var p = (page && page > 1) ? ('/page/' + page) : '';
-    var u = main + p + '/?s=' + encodeURIComponent(query || '');
-    return _get(u, main + '/').then(function (html) { return _searchCards(html, main); });
+    var p = (page && page > 1) ? ('&page=' + page) : '';
+    var u = main + '/search?q=' + encodeURIComponent(query || '') + p;
+    return _get(u, main + '/').then(function (html) {
+      var res = _searchCards(html, main);
+      if (res.length) return res;
+      var lp = (page && page > 1) ? ('/page/' + page) : '';
+      return _get(main + lp + '/?s=' + encodeURIComponent(query || ''), main + '/')
+        .then(function (h2) { return _searchCards(h2, main); });
+    });
   }).catch(function () { return []; });
 }
 
 // ── detail / episodes ─────────────────────────────────────────────────────────
-function _episodes(html, main) {
+function _legacyEpisodes(html, main) {
   var out = [], m;
   var re = /<div class=['"]numerando['"]>\s*(\d+)\s*-\s*(\d+)\s*<\/div>\s*<div class=['"]episodiotitle['"]>\s*<a href=['"]([^'"]+)['"][^>]*>([\s\S]*?)<\/a>/gi;
   while ((m = re.exec(html)) !== null) {
@@ -166,97 +172,227 @@ function _episodes(html, main) {
     var url = _abs(m[3], main);
     var name = _trim(htmlText(m[4] || ''));
     var label = 'S' + s + ' E' + e + (name && !/^episode\s*\d+$/i.test(name) ? ' · ' + name : '');
-    out.push({ id: 'S' + s + 'E' + e, number: e, title: label, url: url });
+    out.push({ id: 'S' + s + 'E' + e, season: s, number: e, title: label, url: url });
   }
   out.sort(function (a, b) {
-    var as = a.id.match(/S(\d+)E(\d+)/), bs = b.id.match(/S(\d+)E(\d+)/);
-    if (as && bs) { if (as[1] !== bs[1]) return as[1] - bs[1]; return as[2] - bs[2]; }
-    return 0;
+    return a.season !== b.season ? a.season - b.season : a.number - b.number;
   });
   return out;
+}
+
+function _cinejoyEpisodes(html, main) {
+  var out = [], seen = {};
+  var parts = String(html || '').split(/<div[^>]*class="[^"]*cinejoy-ep-card[^"]*"/i);
+  for (var i = 1; i < parts.length; i++) {
+    var c = parts[i];
+    var idM = c.match(/id="ep-item-(\d+)-(\d+)"/i);
+    var href = (c.match(/<a[^>]+href="([^"]*\/season\/\d+\/episode\/\d+[^"]*)"/i) ||
+                c.match(/<a[^>]+href="([^"]+)"/i) || [])[1];
+    if (!href) continue;
+    var url = _abs(href, main);
+    var uM = href.match(/\/season\/(\d+)\/episode\/(\d+)/i);
+    var s = (idM && parseInt(idM[1], 10)) || (uM && parseInt(uM[1], 10)) || 1;
+    var e = (idM && parseInt(idM[2], 10)) || (uM && parseInt(uM[2], 10)) || 0;
+    if (!e) continue;
+    var key = s + '|' + e;
+    if (seen[key]) continue; seen[key] = 1;
+    var rawName = (c.match(/class="cinejoy-ep-name"[^>]*>([\s\S]*?)<\/a>/i) ||
+                   c.match(/<img[^>]+alt="([^"]*)"/i) || [])[1] || '';
+    var name = _trim(htmlText(rawName));
+    var thumb = (c.match(/<img[^>]+class="cinejoy-ep-img"[^>]*\bsrc="([^"]+)"/i) ||
+                 c.match(/data-episode-backdrop="([^"]+)"/i) || [])[1] || null;
+    var label = 'S' + s + ' E' + e + (name && !/^episode\s*\d+$/i.test(name) ? ' · ' + name : '');
+    out.push({
+      id: 'S' + s + 'E' + e, season: s, number: e, title: label,
+      thumbnail: (thumb && thumb.indexOf('http') === 0) ? thumb : null, url: url
+    });
+  }
+  return out;
+}
+
+function _selectSeasons(html) {
+  var sel = (String(html || '').match(/<select[^>]*cinejoy-season-select[\s\S]*?<\/select>/i) || [])[0] || '';
+  if (!sel) return [];
+  var out = [], seen = {}, m, re = /<option[^>]+value="(\d+)"/gi;
+  while ((m = re.exec(sel)) !== null) {
+    var s = parseInt(m[1], 10);
+    if (s > 0 && !seen[s]) { seen[s] = 1; out.push(s); }
+  }
+  out.sort(function (a, b) { return a - b; });
+  return out;
+}
+
+function _runBatched(items, limit, fn) {
+  var out = new Array(items.length), idx = 0;
+  function next() {
+    if (idx >= items.length) return Promise.resolve(out);
+    var start = idx, end = Math.min(items.length, start + limit);
+    idx = end;
+    var jobs = [];
+    for (var i = start; i < end; i++) {
+      (function (pos) {
+        jobs.push(fn(items[pos]).then(function (v) { out[pos] = v; }, function () { out[pos] = null; }));
+      })(i);
+    }
+    return Promise.all(jobs).then(next);
+  }
+  return next();
+}
+
+function _allSeriesEpisodes(u, html, main) {
+  var first = _cinejoyEpisodes(html, main);
+  if (!first.length) return Promise.resolve(_legacyEpisodes(html, main));
+  var seasons = _selectSeasons(html);
+  var present = {};
+  for (var i = 0; i < first.length; i++) present[first[i].season] = 1;
+  var missing = [];
+  for (var k = 0; k < seasons.length; k++) {
+    if (!present[seasons[k]]) missing.push(seasons[k]);
+  }
+  if (!missing.length) {
+    first.sort(function (a, b) { return a.season !== b.season ? a.season - b.season : a.number - b.number; });
+    return Promise.resolve(first);
+  }
+  var sep = u.indexOf('?') === -1 ? '?season=' : '&season=';
+  return _runBatched(missing, 4, function (s) {
+    return _get(u + sep + s, u).then(function (sh) { return _cinejoyEpisodes(sh, main); });
+  }).then(function (lists) {
+    var map = {}, order = [];
+    function addList(arr) {
+      for (var i = 0; i < arr.length; i++) {
+        var ep = arr[i], key = ep.season + '|' + ep.number;
+        if (!map[key]) { map[key] = ep; order.push(ep); }
+      }
+    }
+    addList(first);
+    for (var j = 0; j < lists.length; j++) if (lists[j]) addList(lists[j]);
+    order.sort(function (a, b) { return a.season !== b.season ? a.season - b.season : a.number - b.number; });
+    return order;
+  });
 }
 
 function getDetail(url, opts) {
   return _main().then(function (main) {
     var u = _abs(url, main);
     return _get(u, main + '/').then(function (html) {
-      var isSeries = /\/tvshows\//i.test(u) || /class=['"]episodios['"]/i.test(html);
+      var isSeries = /\/(?:tvshows?|series)\//i.test(u) ||
+        /cinejoy-ep-card|cinejoy-season-select|class=['"]episodios['"]/i.test(html);
       var title = _cleanTitle(
+        (html.match(/<h1[^>]*class="[^"]*cinejoy-detail-title[^"]*"[^>]*>([\s\S]*?)<\/h1>/i) || [])[1] ||
         (html.match(/<div class="data[^"]*">\s*<h1>([\s\S]*?)<\/h1>/i) || [])[1] ||
         (html.match(/og:title" content="([^"]+)"/) || [])[1] || 'Untitled');
       var poster = (html.match(/<div class="poster">[\s\S]{0,200}?<img[^>]+(?:data-src|src)="([^"]+)"/i) || [])[1] ||
         (html.match(/og:image" content="([^"]+)"/) || [])[1] || null;
       var description = _trim(htmlText(
+        (html.match(/class="[^"]*cinejoy-overview[^"]*"[^>]*>([\s\S]*?)<\/p>/i) || [])[1] ||
         (html.match(/<div[^>]*class="[^"]*wp-content[^"]*"[^>]*>([\s\S]*?)<\/div>/i) || [])[1] ||
         (html.match(/itemprop="description"[^>]*>([\s\S]*?)<\/div>/i) || [])[1] ||
         (html.match(/og:description" content="([^"]+)"/) || [])[1] || ''))
         .replace(/^\s*synopsis\s*[:.]?\s*/i, '');
+      var metaYear = (html.match(/class="[^"]*cinejoy-meta-pill[^"]*"[^>]*>\s*((?:19|20)\d{2})/i) || [])[1] || '';
       var date = (html.match(/<span[^>]*class=['"]date['"][^>]*>([^<]+)/i) || [])[1] || '';
-      var year = ((date.match(/(19|20)\d{2}/) || [])[0]) ||
+      var year = metaYear || ((date.match(/(19|20)\d{2}/) || [])[0]) ||
         ((title.match(/(19|20)\d{2}/) || [])[0]) || null;
 
-      var genres = [], gm;
-      var gblock = (html.match(/<div class="sgeneros">([\s\S]*?)<\/div>/i) || [])[1] || '';
-      var gre = /<a[^>]*>([^<]+)<\/a>/gi;
-      while ((gm = gre.exec(gblock)) !== null) genres.push(_trim(htmlText(gm[1])));
+      var genres = [], gm, gSeen = {};
+      var gblock = (html.match(/<div class="sgeneros">([\s\S]*?)<\/div>/i) ||
+                    html.match(/cinejoy-detail-genres[\s\S]{0,800}?<\/div>/i) || [])[0] || '';
+      var gre = /<a[^>]+href="[^"]*\/genre\/[^"]+"[^>]*>([^<]+)<\/a>|<a[^>]*>([^<]+)<\/a>/gi;
+      while ((gm = gre.exec(gblock)) !== null) {
+        var gn = _trim(htmlText(gm[1] || gm[2] || ''));
+        if (gn && !gSeen[gn]) { gSeen[gn] = 1; genres.push(gn); }
+      }
 
       var base = {
-        id: u, title: title, cover: (poster && poster.indexOf('http') === 0) ? poster : null,
+        id: u, title: title, cover: (poster && poster.indexOf('http') === 0) ? _abs(poster, main) : null,
         url: u, description: description, status: 'unknown', genres: genres, studios: [],
         type: 'movie', sourceId: SOURCE_ID, year: year, subCount: 0, dubCount: 0, episodes: []
       };
 
-      if (isSeries) {
-        var eps = _episodes(html, main);
-        base.episodes = eps; base.subCount = eps.length;
-      } else {
-        base.episodes = [{ id: 'movie', number: 1, title: title, url: u }];
-        base.subCount = 1;
-      }
+      var epP = isSeries
+        ? _allSeriesEpisodes(u, html, main)
+        : Promise.resolve([{ id: 'movie', number: 1, title: title, url: u }]);
 
-      // Tracker-sync ids (best-effort). The imdb/tmdb id lives ONLY in the
-      // player embed URL, never in the page markup. A movie detail page IS the
-      // player page (reuse its html); a series page isn't, so peek episode 1.
-      var phP = isSeries
-        ? (base.episodes.length ? _get(base.episodes[0].url, main + '/') : Promise.resolve(''))
-        : Promise.resolve(html);
-      return phP.then(function (ph) {
-        return _syncIds(ph, isSeries, main);
-      }).then(function (ids) {
-        base.tmdbId = ids.tmdbId || null;
-        base.imdbId = ids.imdbId || null;
-        base.tmdbIsTv = !!ids.tmdbIsTv;
-        return base;
-      }).catch(function () { return base; });
+      return epP.then(function (eps) {
+        base.episodes = eps;
+        base.subCount = eps.length;
+        // Tracker-sync ids (best-effort). A movie detail page IS the player page;
+        // for series, peek episode 1.
+        var phP = isSeries
+          ? (base.episodes.length ? _get(base.episodes[0].url, main + '/') : Promise.resolve(''))
+          : Promise.resolve(html);
+        return phP.then(function (ph) {
+          return _syncIds(ph, isSeries, main);
+        }).then(function (ids) {
+          base.tmdbId = ids.tmdbId || null;
+          base.imdbId = ids.imdbId || null;
+          base.tmdbIsTv = !!ids.tmdbIsTv;
+          return base;
+        }).catch(function () { return base; });
+      });
     });
   });
 }
 
-// Pull the imdb/tmdb id out of a player option's embed URL. Movies are keyed by
-// imdb (tt…), series by tmdb (the GDMIRROR embed is /embed/tv/{tmdb}/…). Most of
-// the other embeds carry a tt/tmdb id too, so we take whichever answers first
-// rather than singling out GDMIRROR.
+function _decodeServerUrl(raw) {
+  return String(raw || '')
+    .replace(/\\u0026/gi, '&')
+    .replace(/&amp;/gi, '&')
+    .replace(/\\\//g, '/');
+}
+
+function _cinejoyServers(html) {
+  var out = [], seen = {}, m;
+  var re = /<button[^>]*class="[^"]*server-chip[^"]*"[^>]*>/gi;
+  while ((m = re.exec(html)) !== null) {
+    var tag = m[0];
+    var u = _decodeServerUrl((tag.match(/data-url="([^"]+)"/i) || [])[1] || '');
+    if (u && !seen[u]) { seen[u] = 1; out.push(u); }
+  }
+  var wc = (html.match(/watchConfig\s*=\s*(\{[\s\S]*?\});/) || [])[1] || '';
+  var ure = /"url"\s*:\s*"([^"]+)"/g;
+  while ((m = ure.exec(wc)) !== null) {
+    var u2 = _decodeServerUrl(m[1]);
+    if (u2 && !seen[u2]) { seen[u2] = 1; out.push(u2); }
+  }
+  return out;
+}
+
+function _extractIdsFromEmbeds(embeds, isSeries) {
+  for (var i = 0; i < embeds.length; i++) {
+    var embed = embeds[i] || '';
+    var imdb = (embed.match(/(tt\d{6,})/) || [])[1] || null;
+    var tmdb = (embed.match(/\/(?:tv|movie)\/(\d+)/) ||
+      embed.match(/[?&](?:id|tmdb|tmdbid)=(\d+)/i) || [])[1] || null;
+    if (!imdb && !tmdb) continue;
+    var res = {};
+    if (isSeries) {
+      res.tmdbIsTv = true;
+      if (tmdb) res.tmdbId = parseInt(tmdb, 10);
+      else res.imdbId = imdb;
+    } else {
+      if (imdb) res.imdbId = imdb;
+      else res.tmdbId = parseInt(tmdb, 10);
+    }
+    return res;
+  }
+  return null;
+}
+
+// Pull the imdb/tmdb id out of a player option's embed URL.
 function _syncIds(playerHtml, isSeries, main) {
-  // Not every option carries an id — series option 1 is usually a file locker
-  // with an opaque slug — so keep asking until one does.
+  var cUrls = _cinejoyServers(playerHtml || '');
+  if (cUrls.length) {
+    var direct = _extractIdsFromEmbeds(cUrls, isSeries);
+    if (direct) return Promise.resolve(direct);
+  }
+  // Legacy DooPlay fallback:
   var list = _playerOptions(playerHtml || '').slice(0, 6), i = 0;
   function next() {
     if (i >= list.length) return Promise.resolve({});
     return _dooAjax(main, list[i++]).then(function (embed) {
-      var imdb = (embed.match(/(tt\d{6,})/) || [])[1] || null;
-      var tmdb = (embed.match(/\/(?:tv|movie)\/(\d+)/) ||
-        embed.match(/[?&](?:id|tmdb|tmdbid)=(\d+)/i) || [])[1] || null;
-      if (!imdb && !tmdb) return next();
-      var res = {};
-      if (isSeries) {
-        res.tmdbIsTv = true;
-        if (tmdb) res.tmdbId = parseInt(tmdb, 10);
-        else res.imdbId = imdb;
-      } else {
-        if (imdb) res.imdbId = imdb;
-        else res.tmdbId = parseInt(tmdb, 10);
-      }
-      return res;
+      var found = _extractIdsFromEmbeds([embed], isSeries);
+      return found || next();
     });
   }
   return next().catch(function () { return {}; });
@@ -266,7 +402,7 @@ function getEpisodes(url, opts) {
   return getDetail(url, opts).then(function (d) { return d.episodes; });
 }
 
-// ── video resolution (GDMIRROR / iqsmartgames chain) ──────────────────────────
+// ── video resolution (GDMIRROR / theneozen / iqsmartgames chain) ──────────────
 function _playerOptions(html) {
   var out = [], m;
   var re = /<li[^>]*class=['"][^'"]*dooplay_player_option[^'"]*['"][^>]*>/gi;
@@ -275,8 +411,6 @@ function _playerOptions(html) {
     var post = (tag.match(/data-post=['"](\d+)/) || [])[1];
     var nume = (tag.match(/data-nume=['"]([^'"]+)/) || [])[1];
     var type = (tag.match(/data-type=['"]([^'"]+)/) || [])[1];
-    // the trailer option is a YouTube embed — no stream, no id, and it's first
-    // in the list, so leave it out rather than burning a lookup on it
     if (post && nume && type && nume !== 'trailer') {
       out.push({ post: post, nume: nume, type: type });
     }
@@ -301,30 +435,46 @@ function _dooAjax(main, o) {
   }).catch(function () { return ''; });
 }
 
-// Find the GDMIRROR (iqsmartgames) embed among the player options.
+// Find the GDMIRROR (theneozen / iqsmartgames) embed among the player options.
 function _findIq(main, opts) {
   var list = opts.slice(0, 6), i = 0;
   function next() {
     if (i >= list.length) return Promise.resolve('');
     return _dooAjax(main, list[i++]).then(function (src) {
-      return (src && src.indexOf('iqsmartgames') !== -1) ? src : next();
+      return (src && /iqsmartgames|theneozen/i.test(src)) ? src : next();
     });
   }
   return next();
 }
 
-function _embedHelper(playerBase, slug) {
-  return fetch(playerBase + '/embedhelper.php', {
+function _embedHelperPost(endpoint, refBase, slug) {
+  return fetch(endpoint, {
     method: 'POST',
     headers: {
-      'User-Agent': UA, 'Referer': playerBase + '/', 'X-Requested-With': 'XMLHttpRequest',
+      'User-Agent': UA, 'Referer': refBase + '/', 'X-Requested-With': 'XMLHttpRequest',
       'Content-Type': 'application/x-www-form-urlencoded'
     },
     body: 'sid=' + encodeURIComponent(slug)
   }).then(function (r) {
     var j = null; try { j = JSON.parse(r.body || 'null'); } catch (e) {}
-    return j;
+    return (j && (j.mresult || j.sources)) ? j : null;
   }).catch(function () { return null; });
+}
+
+function _embedHelper(playerBase, slug) {
+  var endpoints = _uniq([
+    playerBase.replace('://stm.', '://pro.') + '/embedhelper2.php',
+    playerBase + '/embedhelper2.php',
+    playerBase + '/embedhelper.php'
+  ]);
+  var idx = 0;
+  function tryNext() {
+    if (idx >= endpoints.length) return Promise.resolve(null);
+    return _embedHelperPost(endpoints[idx++], playerBase, slug).then(function (res) {
+      return res || tryNext();
+    });
+  }
+  return tryNext();
 }
 
 function _src(url, quality, label, referer) {
@@ -427,10 +577,15 @@ function _iqChain(embedUrl, main) {
         return _embedHelper(playerBase, d && d.fileslug).then(function (eh) {
           if (!eh || !eh.mresult) return [];
           var mr = _b64json(eh.mresult) || {};
-          var su = eh.siteUrls || {}, names = eh.siteFriendlyNames || {};
+          var su = eh.siteUrls || {}, sourcesMap = eh.sources || {}, names = eh.siteFriendlyNames || {};
           var embeds = [];
           Object.keys(mr).forEach(function (k) {
-            if (su[k] && mr[k]) embeds.push({ url: su[k] + mr[k], name: names[k] || k });
+            if (!mr[k]) return;
+            var meta = sourcesMap[k] || {};
+            var base = meta.siteUrl || su[k] || '';
+            if (!base) return;
+            var suffix = meta.embed_suffix || '';
+            embeds.push({ url: base + mr[k] + suffix, name: meta.friendlyName || names[k] || k });
           });
           return Promise.all(embeds.slice(0, 8).map(function (e) {
             return _resolveEmbed(e.url, e.name, quality);
@@ -450,6 +605,13 @@ function getVideoSources(pageUrl) {
   return _main().then(function (main) {
     var u = _abs(pageUrl, main);
     return _get(u, main + '/').then(function (html) {
+      var cUrls = _cinejoyServers(html);
+      var iqEmbed = '';
+      for (var i = 0; i < cUrls.length; i++) {
+        if (/theneozen|iqsmartgames/i.test(cUrls[i])) { iqEmbed = cUrls[i]; break; }
+      }
+      if (iqEmbed) return _iqChain(iqEmbed, main);
+
       var opts = _playerOptions(html);
       if (!opts.length) throw new Error('MultiMovies: no players');
       return _findIq(main, opts).then(function (embed) {

@@ -37,7 +37,7 @@ function getInfo() {
   return {
     name: 'HDHub4u', lang: 'hi', baseUrl: FALLBACK,
     logo: 'https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/hdhub4u/logo.png',
-    type: 'movie', version: '1.4',
+    type: 'movie', version: '1.5',
     skipTimings: {
       provider: 'theintrodb',
       baseUrl: 'https://api.theintrodb.org/v4',
@@ -209,22 +209,49 @@ function _movieEpisode(html, title) {
   if (!hrefs.length) return [];
   return [{ id: 'movie', title: title || 'Movie', number: 1, url: _epUrl(hrefs) }];
 }
-function _seriesEpisodes(html) {
-  var heads = [], hm, hre = /episode\s*0*(\d{1,3})/gi;
-  while ((hm = hre.exec(html)) !== null) heads.push({ idx: hm.index, e: parseInt(hm[1], 10) });
+function _seriesEpisodes(html, titleSeason) {
+  var defSeason = titleSeason || 1;
+  // Track season section headers ("Season 2", "S02") + episode markers ("Episode 01", "S02E01").
+  var marks = [], sm, sre = /(?:<h[1-5][^>]*>[\s\S]*?)?(?:season\s*0*|\bS0*)(\d{1,2})\b(?:\s*(?:[-–:|]|complete|full|hindi|english|dual|480p|720p|1080p|2160p|4k|web|ep))/gi;
+  while ((sm = sre.exec(html)) !== null) {
+    var sn = parseInt(sm[1], 10);
+    if (sn > 0 && sn < 50) marks.push({ idx: sm.index, type: 's', s: sn });
+  }
+  var hm, hre = /S0*(\d{1,2})\s*E0*(\d{1,3})|episode\s*0*(\d{1,3})/gi;
+  while ((hm = hre.exec(html)) !== null) {
+    if (hm[1] && hm[2]) {
+      marks.push({ idx: hm.index, type: 'se', s: parseInt(hm[1], 10), e: parseInt(hm[2], 10) });
+    } else if (hm[3]) {
+      marks.push({ idx: hm.index, type: 'e', e: parseInt(hm[3], 10) });
+    }
+  }
+  marks.sort(function (a, b) { return a.idx - b.idx; });
+
   var map = {}, order = [], am, are = /<a[^>]+href="([^"]+)"/gi;
   while ((am = are.exec(html)) !== null) {
     var href = am[1]; if (!_isLink(href)) continue;
-    var ep = 1;
-    for (var i = 0; i < heads.length; i++) { if (heads[i].idx < am.index) ep = heads[i].e; else break; }
-    var key = String(ep);
-    if (!map[key]) { map[key] = { e: ep, hrefs: [] }; order.push(key); }
+    var season = defSeason, ep = 1;
+    for (var i = 0; i < marks.length; i++) {
+      var mk = marks[i];
+      if (mk.idx >= am.index) break;
+      if (mk.type === 's') season = mk.s;
+      else if (mk.type === 'se') { season = mk.s; ep = mk.e; }
+      else ep = mk.e;
+    }
+    var key = season + '|' + ep;
+    if (!map[key]) { map[key] = { s: season, e: ep, hrefs: [] }; order.push(key); }
     if (map[key].hrefs.indexOf(href) === -1) map[key].hrefs.push(href);
   }
-  order.sort(function (a, b) { return map[a].e - map[b].e; });
+  order.sort(function (a, b) {
+    var x = map[a], y = map[b];
+    return x.s !== y.s ? x.s - y.s : x.e - y.e;
+  });
   var eps = order.map(function (key) {
     var o = map[key];
-    return { id: 'E' + o.e, number: o.e, title: 'Episode ' + o.e, url: _epUrl(o.hrefs) };
+    return {
+      id: 'S' + o.s + 'E' + o.e, season: o.s, number: o.e,
+      title: 'S' + o.s + ' E' + o.e + ' - Episode ' + o.e, url: _epUrl(o.hrefs)
+    };
   });
   if (!eps.length) return _movieEpisode(html, 'Full');
   return eps;
@@ -240,14 +267,17 @@ function getDetail(url, opts) {
       var rawTitle = (html.match(/<span class="material-text">([\s\S]*?)<\/span>/i) ||
                       html.match(/<meta property="og:title" content="([^"]+)"/i) ||
                       html.match(/<h1[^>]*class="[^"]*page-title[^"]*"[^>]*>([\s\S]*?)<\/h1>/i) || [])[1] || 'Untitled';
+      var plainTitle = htmlText(rawTitle);
       var title = _cleanTitle(rawTitle);
       var poster = (html.match(/<meta property="og:image" content="([^"]+)"/i) || [])[1] || null;
       var description = htmlText((html.match(/<meta name="description" content="([^"]+)"/i) || [])[1] || '');
-      var year = (htmlText(rawTitle).match(/\((19|20)\d{2}\)/) || [])[0];
+      var year = (plainTitle.match(/\((19|20)\d{2}\)/) || [])[0];
       year = year ? year.replace(/[()]/g, '') : ((html.match(/\b(19|20)\d{2}\b/) || [])[0] || null);
-      var isSeries = /\bseason\b|\bS0?\d|web[- ]?series|episode\s*0*\d/i.test(htmlText(rawTitle)) ||
+      var tsM = plainTitle.match(/(?:season\s*0*|\bS0*)(\d{1,2})\b/i);
+      var titleSeason = tsM ? (parseInt(tsM[1], 10) || 1) : 1;
+      var isSeries = /\bseason\b|\bS0?\d|web[- ]?series|episode\s*0*\d/i.test(plainTitle) ||
         ((html.match(/episode\s*0*\d/gi) || []).length > 1);
-      var episodes = isSeries ? _seriesEpisodes(html) : _movieEpisode(html, title);
+      var episodes = isSeries ? _seriesEpisodes(html, titleSeason) : _movieEpisode(html, title);
 
       var base = {
         id: url, title: title, cover: poster, url: url, description: description,
@@ -264,8 +294,20 @@ function getDetail(url, opts) {
         // TMDB id drives Simkl movie/series tracking in the app.
         base.tmdbId = parseInt(id, 10);
         base.tmdbIsTv = !!isSeries;
+        var seasons = [];
+        if (isSeries) {
+          var seenS = {};
+          episodes.forEach(function (e) {
+            var s = parseInt(e.season, 10) || titleSeason || 1;
+            if (!seenS[s]) { seenS[s] = 1; seasons.push(s); }
+          });
+        }
         var jobs = [_tj(_TMDB + '/' + (isSeries ? 'tv' : 'movie') + '/' + id)];
-        if (isSeries) jobs.push(_tj(_TMDB + '/tv/' + id + '/season/1').then(function (j) { return { eps: (j && j.episodes) || [] }; }));
+        seasons.forEach(function (s) {
+          jobs.push(_tj(_TMDB + '/tv/' + id + '/season/' + s).then(function (j) {
+            return { s: s, eps: (j && j.episodes) || [] };
+          }));
+        });
         return Promise.all(jobs).then(function (all) {
           var info = all[0];
           if (info) {
@@ -274,12 +316,23 @@ function getDetail(url, opts) {
             if (info.poster_path) base.cover = _POSTER + info.poster_path;
           }
           var meta = {};
-          if (all[1]) for (var k = 0; k < all[1].eps.length; k++) { var ep = all[1].eps[k]; meta[ep.episode_number] = ep; }
+          for (var i = 1; i < all.length; i++) {
+            var sd = all[i];
+            if (!sd) continue;
+            for (var k = 0; k < sd.eps.length; k++) {
+              var ep = sd.eps[k];
+              meta[sd.s + '|' + ep.episode_number] = ep;
+            }
+          }
           base.episodes = episodes.map(function (e) {
-            var md = meta[e.number]; if (!md) return e;
-            return { id: e.id, number: e.number, url: e.url,
-              title: 'Episode ' + e.number + ' - ' + (md.name || ('Episode ' + e.number)),
-              thumbnail: md.still_path ? (_STILL + md.still_path) : null, date: md.air_date || null };
+            var sNum = parseInt(e.season, 10) || titleSeason || 1;
+            var md = meta[sNum + '|' + e.number]; if (!md) return e;
+            return {
+              id: e.id, season: sNum, number: e.number, url: e.url,
+              title: 'S' + sNum + ' E' + e.number + ' - ' + (md.name || ('Episode ' + e.number)),
+              thumbnail: md.still_path ? (_STILL + md.still_path) : null,
+              date: md.air_date || null
+            };
           });
           return base;
         });
