@@ -87,5 +87,14 @@
     "language": "Multi-language",
     "summary": "MovieBox JS provider with home rows, search, multi-season episode lists, direct MP4/HLS/DASH streams, subtitle captions, and TheIntroDB/IntroDB skip timings.",
     "playback": "Direct stream + subtitles + skip timings via Aperture Player"
+  },
+  "anipm-redesign": {
+    "bestFor": [
+      "Anime"
+    ],
+    "status": "live",
+    "language": "Sub / Dub",
+    "summary": "Anime catalog from anipm.pk with Trending, Latest, Movies, New Releases, and Romance rows, season-grouped episodes, direct HLS/MP4 sub & dub streams, subtitles, and AniSkip OP/ED timings.",
+    "playback": "Direct stream + subtitles + AniSkip OP/ED timings via Aperture Player"
   }
 }

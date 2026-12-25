@@ -1,0 +1,50 @@
+{
+  "id": "com.aperture.provider.anipm-redesign",
+  "name": "Anipm Redesign",
+  "version": "1.1",
+  "description": "Anime catalog from anipm.pk with season-grouped episodes, direct HLS/MP4 playback, subtitles, and AniSkip OP/ED timings.",
+  "type": "PROVIDER_REPO",
+  "ecosystem": "aperture",
+  "baseUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/anipm-redesign",
+  "websiteUrl": "https://anipm.pk",
+  "logoUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/anipm-redesign/logo.png",
+  "defaultReferer": "https://anipm.pk/",
+  "defaultOrigin": "https://anipm.pk",
+  "capabilities": [
+    "catalog",
+    "meta",
+    "stream",
+    "providers",
+    "subtitles",
+    "skip_segments"
+  ],
+  "providers": [
+    {
+      "id": "anipm-redesign",
+      "name": "Anipm Redesign",
+      "types": [
+        "movie",
+        "series"
+      ],
+      "languages": [
+        "en"
+      ],
+      "url": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/anipm-redesign/provider.js",
+      "format": "js",
+      "logo": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/anipm-redesign/logo.png",
+      "description": "Anipm Redesign catalog with season-grouped episodes, sub/dub streams, subtitles, and AniSkip timings.",
+      "enabled": true,
+      "isNsfw": false,
+      "defaultReferer": "https://anipm.pk/",
+      "defaultOrigin": "https://anipm.pk"
+    }
+  ],
+  "skipTimings": {
+    "provider": "aniskip",
+    "baseUrl": "https://api.aniskip.com/v2",
+    "pathTemplate": "/skip-times/{malId}/{episode}?types[]=op&types[]=ed&episodeLength=0",
+    "idSource": "malId"
+  },
+  "supportsDirectDownload": true,
+  "isNsfw": false
+}

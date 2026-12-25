@@ -27,7 +27,7 @@ function isInsideDir(resolvedPath, baseDir) {
   return resolvedPath === baseDir || resolvedPath.startsWith(baseDir + path.sep);
 }
 
-const PREFERRED_ORDER = ['hicine', 'moviebox', 'moviebox-redesign', 'anipm', 'hdhub4u', 'multimovies', 'fourkhdhub', 'vegamovies'];
+const PREFERRED_ORDER = ['hicine', 'moviebox', 'moviebox-redesign', 'anipm-redesign', 'anipm', 'hdhub4u', 'multimovies', 'fourkhdhub', 'vegamovies'];
 
 function loadAddons() {
   const addons = [];
