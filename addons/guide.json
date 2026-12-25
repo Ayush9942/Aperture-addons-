@@ -87,5 +87,16 @@
     "language": "Sub / Dub",
     "summary": "Anime catalog from anipm.pk with Trending, Latest, Movies, New Releases, and Romance rows, season-grouped episodes, direct HLS/MP4 sub & dub streams, subtitles, and AniSkip OP/ED timings.",
     "playback": "Direct stream + subtitles + AniSkip OP/ED timings via Aperture Player"
+  },
+  "matchdekho": {
+    "bestFor": [
+      "Live Sports",
+      "Cricket",
+      "Football"
+    ],
+    "status": "live",
+    "language": "English / Hindi",
+    "summary": "Live cricket and football streams from matchdekho.in with Live Now, Cricket, and Football rows, per-match channel pickers, and HLS/DASH ClearKey playback.",
+    "playback": "Live HLS / DASH ClearKey streams via Aperture Player"
   }
 }
