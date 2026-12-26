@@ -1,10 +1,10 @@
 /**
  * Atsumaru addon — atsu.moe (manga & novels)
- * ES5 only. Supports /read/... chapter URLs, cdn.atsu.moe imgUrl rewriting, and /static/pages/ extraction.
- * version 1.3
+ * ES5 only. Supports /read/... numeric chapter URLs, cdn.atsu.moe imgUrl rewriting, /static/pages/, and apiPages fallback.
+ * version 1.4
  */
 
-var VERSION = '1.3';
+var VERSION = '1.4';
 var CFG = {
   SOURCE_ID: 'atsu',
   name: 'Atsumaru',
@@ -23,7 +23,7 @@ var CFG = {
   ],
   searchPath: '/search?q={q}&page={p}',
   seriesRe: /\/manga\/([^"\/?#]+)/,
-  chapterRe: /href="(?:https?:\/\/atsu\.moe)?(\/read\/[^"\/]+\/([^"\/]+)\/([^"\/]+)\/\d+)"/g,
+  chapterRe: /href="(?:https?:\/\/atsu\.moe)?(\/read\/[^"\/]+\/([^"\/]+)\/(n?[\d.]+)\/\d+)"/g,
   genreRe: /\/explore\?genre=([^"&]+)[^>]*>([\s\S]*?)<\/a>/g,
   statusRe: /\b(ongoing|completed|hiatus|cancelled)\b/i
 };
@@ -187,6 +187,17 @@ function arrayAfter(html, key) {
   return '';
 }
 
+function apiPages(readUrl) {
+  var m = /\/read\/([^"\/]+)\/([^"\/]+)\/(n?[\d.]+)/.exec(readUrl);
+  if (!m) return Promise.resolve([]);
+  var api = CFG.origin + '/api/manga/' + m[2] + '/chapters/' + m[1] + '/' + m[2] + '/' + m[3];
+  return get(api).then(function (txt) {
+    var out = [], r = /"(https?:\\?\/\\?\/[^"]+?\.(?:avif|webp|jpg|jpeg|png))"|"(\/static\/pages\/[^"]+?)"/g, k;
+    while ((k = r.exec(txt)) !== null) out.push(k[1] || k[2]);
+    return out;
+  }).catch(function () { return []; });
+}
+
 function getInfo() {
   return Promise.resolve({
     id: SOURCE_ID,
@@ -269,11 +280,12 @@ function getChapters(url) {
 }
 
 function getPages(chapterUrl) {
-  return get(abs(chapterUrl)).then(function (html) {
+  var full = abs(chapterUrl);
+  return get(full).then(function (html) {
     var out = [], m, seen = {};
     function push(u) {
-      var full = imgUrl(u.replace(/\\\//g, '/'));
-      if (full && !seen[full]) { seen[full] = 1; out.push(full); }
+      var f = imgUrl(u.replace(/\\\//g, '/'));
+      if (f && !seen[f]) { seen[f] = 1; out.push(f); }
     }
     var arr = arrayAfter(html, '"images"');
     var src = arr || html;
@@ -283,11 +295,14 @@ function getPages(chapterUrl) {
       var re2 = /\/static\/pages\/[^"'\s\\]+/g;
       while ((m = re2.exec(html)) !== null) push(m[0]);
     }
-    if (!out.length) {
+    if (out.length) return { images: out };
+    return apiPages(full).then(function (list) {
+      for (var i = 0; i < list.length; i++) push(list[i]);
+      if (out.length) return { images: out };
       var re3 = /<img[^>]+(?:src|data-src)="(https:\/\/cdn\.atsu\.moe[^"]+)"/g;
       while ((m = re3.exec(html)) !== null) push(m[1]);
-    }
-    return { images: out };
+      return { images: out };
+    });
   });
 }
 
