@@ -6,7 +6,7 @@
   "manifestVersion": 1,
   "url": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/repo-anime.json",
   "website": "https://github.com/Ayush9942/Aperture-addons-",
-  "generatedAt": "2026-12-25",
+  "generatedAt": "2026-12-26",
   "count": 5,
   "addons": [
     {
@@ -129,8 +129,8 @@
       "slug": "reanime",
       "id": "com.aperture.provider.reanime",
       "name": "Re:ANIME",
-      "version": "1.1",
-      "description": "Anime catalog with seasons, episodes, and direct streams from reanime.cz.",
+      "version": "1.2",
+      "description": "Anime catalog with seasons, episodes, and FlixCloud embed servers from reanime.cz.",
       "type": "PROVIDER_REPO",
       "ecosystem": "aperture",
       "logoUrl": "https://reanime.cz/favicon.ico",
@@ -152,7 +152,7 @@
       "supportsDirectDownload": true,
       "safetyParam": null,
       "skipTimings": null,
-      "bytes": 1282,
+      "bytes": 1291,
       "catalogs": [
         {
           "type": "anime",
