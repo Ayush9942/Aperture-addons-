@@ -1,10 +1,10 @@
 /**
  * Atsumaru addon — atsu.moe (manga & novels)
- * ES5 only. Supports /read/... numeric chapter URLs, cdn.atsu.moe imgUrl rewriting, /static/pages/, and apiPages fallback.
- * version 1.4
+ * ES5 only. Uses live JSON APIs for search, detail, chapters, and pages, with HTML fallback for home/explore.
+ * version 1.5
  */
 
-var VERSION = '1.4';
+var VERSION = '1.5';
 var CFG = {
   SOURCE_ID: 'atsu',
   name: 'Atsumaru',
@@ -21,10 +21,11 @@ var CFG = {
     { id: 'onesit', name: 'One Sitting', path: '/explore?sortBy=oneSitting&page={p}' },
     { id: 'polar', name: 'Most Polarizing', path: '/explore?sortBy=mostPolarizing&page={p}' }
   ],
-  searchPath: '/search?q={q}&page={p}',
-  seriesRe: /\/manga\/([^"\/?#]+)/,
-  chapterRe: /href="(?:https?:\/\/atsu\.moe)?(\/read\/[^"\/]+\/([^"\/]+)\/(n?[\d.]+)\/\d+)"/g,
-  genreRe: /\/explore\?genre=([^"&]+)[^>]*>([\s\S]*?)<\/a>/g,
+  searchApi: '/api/search/manga?q={q}&query_by=title&per_page=20&page={p}',
+  detailApi: '/api/manga/page?id={id}',
+  chaptersApi: '/api/manga/allChapters?mangaId={id}',
+  pagesApi: '/api/read/chapter?mangaId={id}&chapterId={ch}',
+  seriesRe: /\/(?:manga|novel)\/([^"\/?#]+)/,
   statusRe: /\b(ongoing|completed|hiatus|cancelled)\b/i
 };
 
@@ -34,7 +35,7 @@ var UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, l
 function hdrs(ref) {
   var h = {
     'User-Agent': UA,
-    'Accept': 'text/html,application/xhtml+xml,*/*;q=0.8'
+    'Accept': 'application/json, text/html;q=0.9'
   };
   if (CFG.imageHeaders) {
     for (var k in CFG.imageHeaders) {
@@ -51,6 +52,12 @@ function get(url) {
     if (r.status && (r.status < 200 || r.status >= 400)) throw new Error('HTTP ' + r.status);
     if (typeof r.text === 'function') return r.text();
     return r.body != null ? String(r.body) : '';
+  });
+}
+
+function getJson(url) {
+  return get(url).then(function (t) {
+    try { return JSON.parse(t); } catch (e) { return null; }
   });
 }
 
@@ -82,19 +89,16 @@ function abs(u) {
 }
 
 function imgUrl(u) {
-  if (!u) return '';
-  var s = String(u).replace(/\\\//g, '/').trim();
+  if (!u || typeof u !== 'string') return '';
+  var s = u.replace(/\\\//g, '/').trim();
+  if (!s) return '';
   if (s.indexOf('//') === 0) return 'https:' + s;
   if (/^https?:/i.test(s)) return s.replace(/^https?:\/\/atsu\.moe/i, CFG.cdn);
   return CFG.cdn + (s.charAt(0) === '/' ? s : '/' + s);
 }
 
-function between(s, a, b) {
-  var i = s.indexOf(a);
-  if (i < 0) return '';
-  i += a.length;
-  var j = s.indexOf(b, i);
-  return j < 0 ? '' : s.substring(i, j);
+function isImg(u) {
+  return typeof u === 'string' && /\.(avif|webp|jpe?g|png|gif)(\?|$)/i.test(u);
 }
 
 function buildUrl(path, page) {
@@ -103,12 +107,18 @@ function buildUrl(path, page) {
   return CFG.origin + path;
 }
 
-function meta(html, prop) {
-  var m = new RegExp('<meta[^>]+(?:property|name)="' + prop + '"[^>]+content="([^"]*)"').exec(html);
-  if (!m) {
-    m = new RegExp('<meta[^>]+content="([^"]*)"[^>]+(?:property|name)="' + prop + '"').exec(html);
+function walk(node, fn) {
+  if (!node) return;
+  if (Object.prototype.toString.call(node) === '[object Array]') {
+    for (var i = 0; i < node.length; i++) walk(node[i], fn);
+    return;
   }
-  return m ? dec(m[1]) : '';
+  if (typeof node === 'object') {
+    fn(node);
+    for (var k in node) {
+      if (Object.prototype.hasOwnProperty.call(node, k)) walk(node[k], fn);
+    }
+  }
 }
 
 function nearestImg(html, idx) {
@@ -148,54 +158,12 @@ function parseItems(html) {
   return out;
 }
 
-function parseChapters(html) {
-  var out = [], c, seen = {};
-  var re = new RegExp(CFG.chapterRe.source, 'g');
-  while ((c = re.exec(html)) !== null) {
-    var chapter = c[3];
-    if (seen[chapter]) continue;
-    seen[chapter] = 1;
-    var cleanNum = chapter.replace(/^n/, '');
-    var label = 'Chapter ' + cleanNum;
-    var chUrl = CFG.origin + c[1];
-    out.push({
-      id: chUrl,
-      url: chUrl,
-      name: label,
-      title: label,
-      number: parseFloat(cleanNum) || 0
-    });
+function meta(html, prop) {
+  var m = new RegExp('<meta[^>]+(?:property|name)="' + prop + '"[^>]+content="([^"]*)"').exec(html);
+  if (!m) {
+    m = new RegExp('<meta[^>]+content="([^"]*)"[^>]+(?:property|name)="' + prop + '"').exec(html);
   }
-  out.reverse();
-  return out;
-}
-
-function arrayAfter(html, key) {
-  var i = html.indexOf(key);
-  if (i < 0) return '';
-  var s = html.indexOf('[', i);
-  if (s < 0) return '';
-  var depth = 0;
-  for (var j = s; j < html.length; j++) {
-    var c = html.charAt(j);
-    if (c === '[') { depth++; }
-    else if (c === ']') {
-      depth--;
-      if (depth === 0) return html.substring(s + 1, j);
-    }
-  }
-  return '';
-}
-
-function apiPages(readUrl) {
-  var m = /\/read\/([^"\/]+)\/([^"\/]+)\/(n?[\d.]+)/.exec(readUrl);
-  if (!m) return Promise.resolve([]);
-  var api = CFG.origin + '/api/manga/' + m[2] + '/chapters/' + m[1] + '/' + m[2] + '/' + m[3];
-  return get(api).then(function (txt) {
-    var out = [], r = /"(https?:\\?\/\\?\/[^"]+?\.(?:avif|webp|jpg|jpeg|png))"|"(\/static\/pages\/[^"]+?)"/g, k;
-    while ((k = r.exec(txt)) !== null) out.push(k[1] || k[2]);
-    return out;
-  }).catch(function () { return []; });
+  return m ? dec(m[1]) : '';
 }
 
 function getInfo() {
@@ -238,71 +206,189 @@ function getHomePage(rowId, page) {
 }
 
 function search(q, page) {
-  var url = CFG.origin + CFG.searchPath.replace('{q}', encodeURIComponent(q)).replace('{p}', String(page || 1));
-  return get(url).then(function (html) {
-    var items = parseItems(html);
-    return { items: items, hasNextPage: items.length >= 20 };
+  var p = page || 1;
+  var url = CFG.origin + CFG.searchApi.replace('{q}', encodeURIComponent(q)).replace('{p}', String(p));
+  return getJson(url).then(function (j) {
+    var out = [], seen = {};
+    walk(j, function (o) {
+      var id = o.id || o._id || o.mangaId;
+      var t = o.title || o.name;
+      if (!id || !t || seen[id]) return;
+      seen[id] = 1;
+      var itemUrl = CFG.origin + '/manga/' + id;
+      out.push({
+        id: itemUrl,
+        url: itemUrl,
+        title: strip(t),
+        cover: imgUrl(o.poster || o.image || o.cover || o.posterUrl),
+        type: 'manga',
+        sourceId: SOURCE_ID
+      });
+    });
+    return { items: out.slice(0, 40), hasNextPage: out.length >= 20 };
+  }).catch(function () {
+    return { items: [], hasNextPage: false };
+  });
+}
+
+function getChapters(url) {
+  var mid = (CFG.seriesRe.exec(abs(url)) || [])[1] || '';
+  if (!mid) return Promise.resolve([]);
+  return getJson(CFG.origin + CFG.chaptersApi.replace('{id}', mid)).then(function (j) {
+    var out = [], seen = {};
+    walk(j, function (o) {
+      var cid = o.id || o._id || o.chapterId;
+      var num = o.number != null ? o.number : (o.chapterNumber != null ? o.chapterNumber : null);
+      if (!cid || num == null || seen[cid]) return;
+      seen[cid] = 1;
+      var chUrl = CFG.origin + CFG.pagesApi.replace('{id}', mid).replace('{ch}', cid);
+      var label = 'Chapter ' + num;
+      out.push({
+        id: chUrl,
+        url: chUrl,
+        name: label,
+        title: label,
+        number: parseFloat(num) || 0
+      });
+    });
+    out.sort(function (a, b) { return a.number - b.number; });
+    return out;
+  }).catch(function () {
+    return [];
   });
 }
 
 function getDetail(url) {
   var full = abs(url);
-  return get(full).then(function (html) {
-    var genres = [], m, gre = new RegExp(CFG.genreRe.source, 'g');
-    while ((m = gre.exec(html)) !== null) {
-      var g = strip(m[2]);
-      if (g && genres.length < 12 && genres.indexOf(g) < 0) genres.push(g);
-    }
-    var st = CFG.statusRe.exec(html);
-    var chaps = parseChapters(html);
+  var id = (CFG.seriesRe.exec(full) || [])[1] || '';
+  if (!id) {
+    return Promise.resolve({
+      id: full,
+      url: full,
+      title: '',
+      cover: '',
+      description: '',
+      genres: [],
+      status: '',
+      author: '',
+      chapters: [],
+      episodes: [],
+      type: 'manga',
+      contentType: 'manga',
+      sourceId: SOURCE_ID
+    });
+  }
+  var detailJob = getJson(CFG.origin + CFG.detailApi.replace('{id}', id)).then(function (j) {
+    var d = null;
+    walk(j, function (o) { if (!d && (o.title || o.name) && (o.description || o.poster || o.synopsis)) d = o; });
+    if (!d) { walk(j, function (o) { if (!d && (o.title || o.name)) d = o; }); }
+    if (!d) throw new Error('no detail');
+    var g = [];
+    walk(d.tags || d.genres || j, function (o) {
+      var n = o.name || o.title;
+      if (typeof n === 'string' && n.length < 40 && g.length < 12 && g.indexOf(n) < 0) g.push(n);
+    });
+    var st = CFG.statusRe.exec(String(d.status || ''));
     return {
       id: full,
       url: full,
-      title: meta(html, 'og:title') || strip(between(html, '<h1', '</h1>')),
-      cover: imgUrl(meta(html, 'og:image')),
-      description: meta(html, 'og:description'),
-      genres: genres,
-      status: st ? st[1] : '',
-      author: '',
-      chapters: chaps,
+      title: strip(d.title || d.name),
+      cover: imgUrl(d.poster || d.image || d.cover || d.posterUrl),
+      description: dec(d.description || d.synopsis || ''),
+      genres: g,
+      status: st ? st[1] : strip(d.status || ''),
+      author: strip(d.author || d.artist || ''),
+      chapters: [],
       episodes: [],
       type: 'manga',
       contentType: 'manga',
       sourceId: SOURCE_ID
     };
+  }).catch(function () {
+    return get(full).then(function (html) {
+      return {
+        id: full,
+        url: full,
+        title: meta(html, 'og:title'),
+        cover: imgUrl(meta(html, 'og:image')),
+        description: meta(html, 'og:description'),
+        genres: [],
+        status: '',
+        author: '',
+        chapters: [],
+        episodes: [],
+        type: 'manga',
+        contentType: 'manga',
+        sourceId: SOURCE_ID
+      };
+    });
+  });
+
+  return Promise.all([detailJob, getChapters(full)]).then(function (res) {
+    var det = res[0];
+    det.chapters = res[1] || [];
+    return det;
   });
 }
 
-function getChapters(url) {
-  return get(abs(url)).then(function (html) {
-    return parseChapters(html);
+function collectPages(chapterUrl) {
+  var full = abs(chapterUrl);
+  var m = /mangaId=([^&]+)/.exec(full);
+  var cm = /chapterId=([^&]+)/.exec(full);
+  var api = (m && cm)
+    ? CFG.origin + CFG.pagesApi.replace('{id}', m[1]).replace('{ch}', cm[1])
+    : full;
+  return getJson(api).then(function (j) {
+    var out = [], seen = {};
+    function push(u) {
+      var f = imgUrl(u);
+      if (f && !seen[f]) { seen[f] = 1; out.push(f); }
+    }
+    walk(j, function (o) {
+      var u = o.url || o.path || o.image || o.src || o.page || o.file;
+      if (isImg(u)) push(u);
+    });
+    if (!out.length) {
+      (function deep(n) {
+        if (!n) return;
+        if (typeof n === 'string') { if (isImg(n)) push(n); return; }
+        if (typeof n === 'object') {
+          for (var k in n) {
+            if (Object.prototype.hasOwnProperty.call(n, k)) deep(n[k]);
+          }
+        }
+      })(j);
+    }
+    if (!out.length && j && typeof j === 'object') {
+      var keys = ['images', 'pages', 'data', 'chapter'];
+      for (var i = 0; i < keys.length && !out.length; i++) {
+        var arr = j[keys[i]];
+        if (Object.prototype.toString.call(arr) === '[object Array]') {
+          for (var k = 0; k < arr.length; k++) {
+            if (isImg(arr[k])) push(arr[k]);
+          }
+        }
+      }
+    }
+    return out;
+  }).catch(function () {
+    return [];
   });
 }
 
 function getPages(chapterUrl) {
-  var full = abs(chapterUrl);
-  return get(full).then(function (html) {
-    var out = [], m, seen = {};
-    function push(u) {
-      var f = imgUrl(u.replace(/\\\//g, '/'));
-      if (f && !seen[f]) { seen[f] = 1; out.push(f); }
+  return collectPages(chapterUrl).then(function (l) {
+    return { images: l };
+  });
+}
+
+function getStreams(chapterUrl) {
+  return collectPages(chapterUrl).then(function (l) {
+    var out = [];
+    for (var i = 0; i < l.length; i++) {
+      out.push({ name: 'Page ' + (i + 1), url: l[i], type: 'image', headers: CFG.imageHeaders });
     }
-    var arr = arrayAfter(html, '"images"');
-    var src = arr || html;
-    var re = /"(https?:\\?\/\\?\/[^"]+?\.(?:avif|webp|jpg|jpeg|png|gif))"|"(\/static\/pages\/[^"]+?)"/g;
-    while ((m = re.exec(src)) !== null) { push(m[1] || m[2]); }
-    if (!out.length) {
-      var re2 = /\/static\/pages\/[^"'\s\\]+/g;
-      while ((m = re2.exec(html)) !== null) push(m[0]);
-    }
-    if (out.length) return { images: out };
-    return apiPages(full).then(function (list) {
-      for (var i = 0; i < list.length; i++) push(list[i]);
-      if (out.length) return { images: out };
-      var re3 = /<img[^>]+(?:src|data-src)="(https:\/\/cdn\.atsu\.moe[^"]+)"/g;
-      while ((m = re3.exec(html)) !== null) push(m[1]);
-      return { images: out };
-    });
+    return out;
   });
 }
 

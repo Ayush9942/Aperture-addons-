@@ -140,7 +140,7 @@
       "slug": "atsu",
       "id": "com.aperture.provider.atsu",
       "name": "Atsumaru",
-      "version": "1.4",
+      "version": "1.5",
       "description": "Manga and novel reader — Atsumaru (atsu.moe) with latest, trending, and binge-worthy catalogs, chapter lists, and page viewer.",
       "type": "PROVIDER_REPO",
       "ecosystem": "aperture",
