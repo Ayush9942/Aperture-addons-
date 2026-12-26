@@ -183,8 +183,8 @@
       "slug": "atsu",
       "id": "com.aperture.provider.atsu",
       "name": "Atsumaru",
-      "version": "1.1",
-      "description": "Manga and novel reader from atsu.moe with trending, binge-worthy catalogs, chapter lists, and page viewer.",
+      "version": "1.2",
+      "description": "Manga and novel reader — Atsumaru (atsu.moe) with latest, trending, and binge-worthy catalogs, chapter lists, and page viewer.",
       "type": "PROVIDER_REPO",
       "ecosystem": "aperture",
       "baseUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/atsu",
@@ -196,6 +196,11 @@
       ],
       "contentType": "manga",
       "catalogs": [
+        {
+          "type": "manga",
+          "id": "atsu_latest",
+          "name": "Latest Manga"
+        },
         {
           "type": "manga",
           "id": "atsu_trending",
@@ -224,7 +229,7 @@
       "manifestUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/atsu/manifest.json",
       "providerUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/atsu/provider.js",
       "rawUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/atsu/manifest.json",
-      "bytes": 1640
+      "bytes": 1754
     },
     {
       "slug": "toonplay",
