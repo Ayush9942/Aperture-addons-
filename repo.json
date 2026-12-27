@@ -6,7 +6,7 @@
   "manifestVersion": 1,
   "url": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/repo.json",
   "website": "https://github.com/Ayush9942/Aperture-addons-",
-  "generatedAt": "2026-12-26",
+  "generatedAt": "2026-12-27",
   "count": 13,
   "addons": [
     {
@@ -59,7 +59,7 @@
       "slug": "moviebox-redesign",
       "id": "com.aperture.provider.moviebox-redesign",
       "name": "MovieBox Redesign",
-      "version": "1.3",
+      "version": "1.4",
       "description": "MovieBox provider with full home rows, search, multi-season episode lists, direct MP4/HLS/DASH streams, subtitles, and skip timings.",
       "type": "PROVIDER_REPO",
       "ecosystem": "aperture",

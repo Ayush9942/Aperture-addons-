@@ -6,7 +6,7 @@
 var SOURCE_ID = (typeof __SOURCE_ID !== 'undefined' && __SOURCE_ID)
   ? String(__SOURCE_ID) : 'moviebox-redesign';
 
-var VERSION = '1.3';
+var VERSION = '1.4';
 var SITE = 'https://moviebox.ph';
 var LOGO_URL = 'https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/moviebox-redesign/logo.png';
 var API_BASE = 'https://h5-api.aoneroom.com/wefeed-h5api-bff';
@@ -201,9 +201,16 @@ function _coverOf(o) {
   return _trim(c) || null;
 }
 
+function _isCatalogType(o) {
+  var t = o && o.subjectType;
+  if (t === undefined || t === null || t === '') return true;
+  return t === 1 || t === '1' || t === 2 || t === '2' || t === 7 || t === '7' ||
+    t === 'movie' || t === 'series' || t === 'tv' || t === 'TV_SERIES';
+}
+
 function _typeOf(o) {
   var t = o && o.subjectType;
-  if (t === 2 || t === '2' || t === 'series' || t === 'tv' || t === 'TV_SERIES') return 'series';
+  if (t === 2 || t === '2' || t === 7 || t === '7' || t === 'series' || t === 'tv' || t === 'TV_SERIES') return 'series';
   return 'movie';
 }
 
@@ -214,6 +221,7 @@ function _yearOf(o) {
 
 function _mapSubject(s) {
   if (!s || (!s.subjectId && !s.id)) return null;
+  if (!_isCatalogType(s)) return null;
   var id = _str(s.subjectId || s.id);
   var detailPath = _str(s.detailPath || s.detail_path || '');
   var title = _trim(s.title || s.name || '');
@@ -980,12 +988,193 @@ function _homeRows() {
   });
 }
 
+function _reqSubjectType(opts) {
+  var raw = _trim(opts && (opts.type || opts.mediaType || opts.contentType || '')).toLowerCase();
+  if (raw === 'series' || raw === 'tv' || raw === 'show' || raw === 'tv_series' || raw === 'anime') {
+    return { code: 2, want: 'series' };
+  }
+  if (raw === 'movie' || raw === 'film') {
+    return { code: 1, want: 'movie' };
+  }
+  return { code: 0, want: '' };
+}
+
+function _collapseAcronyms(s) {
+  return _str(s).replace(/([a-z0-9])\.(?=[a-z0-9](?:\.|\b))/gi, '$1');
+}
+
+function _stripTitleTags(s) {
+  var out = _str(s)
+    .replace(/\[[^\]]*\]/g, ' ')
+    .replace(/\(\s*(?:19|20)\d{2}\s*\)/g, ' ')
+    .replace(/\(\s*(?:hindi|tamil|telugu|malayalam|kannada|english|dubbed|subbed|cam|hd|hq|netflix|dual audio)[^)]*\)/gi, ' ')
+    .replace(/\bS\d{1,2}\s*[-–]\s*S?\d{1,2}\b/gi, ' ')
+    .replace(/\bSeason\s*\d{1,2}\b/gi, ' ')
+    .replace(/\s+\bS\d{1,2}\s*$/i, ' ');
+  return _trim(out);
+}
+
+function _normMatchText(s) {
+  return _trim(
+    _collapseAcronyms(_str(s))
+      .toLowerCase()
+      .replace(/['’`]/g, '')
+      .replace(/[^a-z0-9]+/g, ' ')
+  );
+}
+
+function _tokens(s) {
+  var n = _normMatchText(s);
+  return n ? n.split(' ') : [];
+}
+
+function _isStopWord(w) {
+  return w === 'the' || w === 'a' || w === 'an' || w === 'of' || w === 'and' || w === 'to' || w === 'in' || w === 'on' || w === 'at' || w === 'for';
+}
+
+function _allTokensInOrder(qTokens, tTokens) {
+  var ti = 0;
+  for (var qi = 0; qi < qTokens.length; qi++) {
+    var found = -1;
+    for (var j = ti; j < tTokens.length; j++) {
+      if (tTokens[j] === qTokens[qi]) {
+        found = j;
+        break;
+      }
+    }
+    if (found === -1) return false;
+    ti = found + 1;
+  }
+  return true;
+}
+
+function _containsPhrase(haystack, needle) {
+  return (' ' + haystack + ' ').indexOf(' ' + needle + ' ') !== -1;
+}
+
+function _scoreSearchSubject(s, query, wantType, wantYear) {
+  if (!s || !_isCatalogType(s)) return -1;
+  var rawTitle = _trim(s.title || s.name || '');
+  if (!rawTitle) return -1;
+
+  var mappedType = _typeOf(s);
+  if (wantType && mappedType !== wantType) return -1;
+
+  var normQ = _normMatchText(query);
+  if (!normQ) return 0;
+
+  var hasBracketInQuery = /\[|\(/.test(query);
+  var baseTitle = hasBracketInQuery ? rawTitle : _stripTitleTags(rawTitle);
+  var normBase = _normMatchText(baseTitle);
+  var normFull = _normMatchText(rawTitle);
+  if (!normBase && !normFull) return -1;
+
+  var compactQ = normQ.replace(/\s+/g, '');
+  var compactBase = normBase.replace(/\s+/g, '');
+  var qTokens = _tokens(query);
+  var tTokens = _tokens(baseTitle || rawTitle);
+
+  var score = -1;
+  if (normBase === normQ || normFull === normQ) {
+    score = 1000;
+  } else if (compactBase && compactBase === compactQ) {
+    score = 950;
+  } else if (normBase.indexOf(normQ + ' ') === 0) {
+    score = 720 - Math.min(120, Math.max(0, tTokens.length - qTokens.length) * 15);
+  } else if (_containsPhrase(normBase, normQ) || _containsPhrase(normFull, normQ)) {
+    score = 580 - Math.min(120, Math.max(0, tTokens.length - qTokens.length) * 15);
+  } else {
+    var reqTokens = [];
+    for (var i = 0; i < qTokens.length; i++) {
+      if (!_isStopWord(qTokens[i]) || qTokens.length <= 2) {
+        reqTokens.push(qTokens[i]);
+      }
+    }
+    if (!reqTokens.length) reqTokens = qTokens;
+
+    var tokenMap = {};
+    for (var k = 0; k < tTokens.length; k++) tokenMap[tTokens[k]] = 1;
+
+    var matched = 0;
+    for (var m = 0; m < reqTokens.length; m++) {
+      if (tokenMap[reqTokens[m]]) {
+        matched++;
+      } else if (reqTokens.length === 1 && reqTokens[0].length >= 4 && compactBase.indexOf(reqTokens[0]) !== -1) {
+        matched++;
+      }
+    }
+
+    if (matched < reqTokens.length) return -1;
+
+    var inOrder = _allTokensInOrder(reqTokens, tTokens);
+    // Reject reversed 2-word knockoff titles (e.g. "Doomsday Avengers" for "Avengers: Doomsday")
+    if (reqTokens.length >= 2 && !inOrder && tTokens.length === reqTokens.length) {
+      return -1;
+    }
+    if (!inOrder && reqTokens.length >= 2) {
+      return -1;
+    }
+    score = 460 - Math.min(120, Math.max(0, tTokens.length - reqTokens.length) * 12);
+  }
+
+  // Year alignment when caller specifies one
+  var itemYear = _num(_yearOf(s), 0);
+  if (wantYear > 0 && itemYear > 0) {
+    if (itemYear === wantYear) score += 200;
+    else if (Math.abs(itemYear - wantYear) === 1) score += 80;
+    else score -= 120;
+  }
+
+  // Prefer playable listings over empty ones
+  if (s.hasResource === false) score -= 200;
+  else if (s.hasResource === true) score += 40;
+
+  // Slightly deprioritize CAM rips relative to clean releases
+  if (/\[cam\]|\bcamrip\b|\bhdcam\b/i.test(rawTitle)) score -= 25;
+
+  // Gentle popularity tie-breaker so genuine high-vote entries beat obscure/duplicate clones
+  var voteCount = _num(s.imdbRatingCount, 0);
+  if (voteCount > 0) {
+    score += Math.min(80, Math.log(1 + voteCount) * 6);
+  }
+
+  return score;
+}
+
+function _postSearchRaw(keyword, safePage, perPage, subjectType) {
+  var body = JSON.stringify({
+    keyword: keyword,
+    page: safePage,
+    perPage: perPage,
+    subjectType: subjectType
+  });
+  return _api('/subject/search', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: body,
+    requireFetc: false,
+    searchOnly: true
+  }).then(function (json) {
+    return (json && json.data && json.data.items) || [];
+  });
+}
+
+function _rawSearch(query, page, opts) {
+  var q = _trim(query);
+  if (!q) return Promise.resolve([]);
+  var safePage = Math.max(1, _num(page, 1));
+  var reqType = _reqSubjectType(opts);
+  return _postSearchRaw(q, safePage, 24, reqType.code).then(function (items) {
+    return _mapSubjects(items);
+  }).catch(function () { return []; });
+}
+
 function getHome(opts) {
   return _homeRows().then(function (rows) {
     if (rows.length) return rows.slice(0, 12);
     return Promise.all([
-      search('popular', 1, opts),
-      search('action', 1, opts)
+      _rawSearch('popular', 1, opts),
+      _rawSearch('action', 1, opts)
     ]).then(function (res) {
       return [
         { title: 'Popular', id: 'kw:popular', items: res[0] },
@@ -998,8 +1187,8 @@ function getHome(opts) {
 function getHomePage(rowId, page, opts) {
   var safePage = Math.max(1, _num(page, 1));
   var rid = _str(rowId);
-  if (rid.indexOf('kw:') === 0) return search(rid.slice(3), safePage, opts);
-  if (safePage > 1) return search(rid.replace(/-/g, ' '), safePage, opts);
+  if (rid.indexOf('kw:') === 0) return _rawSearch(rid.slice(3), safePage, opts);
+  if (safePage > 1) return _rawSearch(rid.replace(/-/g, ' '), safePage, opts);
   return _homeRows().then(function (rows) {
     for (var i = 0; i < rows.length; i++) {
       if (rows[i].id === rid) return rows[i].items;
@@ -1012,21 +1201,70 @@ function search(query, page, opts) {
   var q = _trim(query);
   if (!q) return Promise.resolve([]);
   var safePage = Math.max(1, _num(page, 1));
-  var body = JSON.stringify({
-    keyword: q,
-    page: safePage,
-    perPage: 24,
-    subjectType: 0
-  });
-  return _api('/subject/search', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: body,
-    requireFetc: false,
-    searchOnly: true
-  }).then(function (json) {
-    var items = (json && json.data && json.data.items) || [];
-    return _mapSubjects(items);
+  var reqType = _reqSubjectType(opts);
+  var wantYear = _num(opts && opts.year, 0);
+
+  // On MovieBox, many Indian/regional blockbusters (e.g. Rajinikanth's Jailer)
+  // are only indexed under "<Title> [Hindi]" / "<Title> [Tamil]" and omitted
+  // from plain "<Title>" search. Query "<Title> Hindi" in parallel on page 1
+  // and pass all candidates through the same strict relevance scorer.
+  var qWords = _tokens(q);
+  var shouldProbeDub = safePage === 1 &&
+    reqType.want !== 'series' &&
+    qWords.length > 0 && qWords.length <= 4 &&
+    !/\[|\(|\bhindi\b|\btamil\b|\btelugu\b|\benglish\b|\bmalayalam\b|\bkannada\b/i.test(q);
+
+  var jobs = [_postSearchRaw(q, safePage, 40, reqType.code)];
+  if (shouldProbeDub) {
+    jobs.push(_postSearchRaw(q + ' Hindi', 1, 20, reqType.code).catch(function () { return []; }));
+  }
+
+  return Promise.all(jobs).then(function (batches) {
+    var combined = [], seenRaw = {};
+    for (var b = 0; b < batches.length; b++) {
+      var arr = batches[b];
+      if (!_isArr(arr)) continue;
+      for (var i = 0; i < arr.length; i++) {
+        var s = arr[i];
+        var sid = _str(s && (s.subjectId || s.id));
+        if (!sid || seenRaw[sid]) continue;
+        seenRaw[sid] = 1;
+        combined.push(s);
+      }
+    }
+
+    var scored = [];
+    var hasPlayable = false;
+    for (var j = 0; j < combined.length; j++) {
+      var subj = combined[j];
+      var sc = _scoreSearchSubject(subj, q, reqType.want, wantYear);
+      if (sc < 0) continue;
+      var item = _mapSubject(subj);
+      if (!item) continue;
+      if (subj.hasResource !== false) hasPlayable = true;
+      scored.push({
+        item: item,
+        score: sc,
+        playable: subj.hasResource !== false,
+        idx: j
+      });
+    }
+
+    scored.sort(function (a, b) {
+      if (b.score !== a.score) return b.score - a.score;
+      return a.idx - b.idx;
+    });
+
+    var out = [], seenIds = {};
+    for (var r = 0; r < scored.length; r++) {
+      if (hasPlayable && !scored[r].playable) continue;
+      var it = scored[r].item;
+      if (!seenIds[it.id]) {
+        seenIds[it.id] = 1;
+        out.push(it);
+      }
+    }
+    return out;
   }).catch(function () { return []; });
 }
 
