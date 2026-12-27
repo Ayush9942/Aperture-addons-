@@ -35,7 +35,7 @@ function getInfo() {
   return {
     name: '4K HDHub', lang: 'en', baseUrl: 'https://4khdhub.link',
     logo: 'https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/fourkhdhub/logo.png',
-    type: 'movie', version: '1.4',
+    type: 'movie', version: '1.5',
     skipTimings: {
       provider: 'theintrodb',
       baseUrl: 'https://api.theintrodb.org/v4',
@@ -556,6 +556,11 @@ function getVideoSources(episodeUrl) {
       }
     }
     if (!out.length) throw new Error('4K HDHub: no playable links resolved');
-    return out;
+    var ranked = out.map(function (s, idx) {
+      var isSurround = /\b(?:DDP(?:\d(?:\.\d)?)?|DD\d(?:\.\d)?|E-?AC-?3|AC-?3|TRUEHD|ATMOS|DTS(?:-?HD)?)\b/i.test(String(s.label || ''));
+      return { s: s, a: isSurround ? 1 : 0, i: idx };
+    });
+    ranked.sort(function (x, y) { return x.a !== y.a ? x.a - y.a : x.i - y.i; });
+    return ranked.map(function (x) { return x.s; });
   });
 }
