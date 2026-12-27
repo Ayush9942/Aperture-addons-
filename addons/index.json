@@ -54,7 +54,7 @@
       "slug": "moviebox",
       "id": "com.aperture.moviebox",
       "name": "MovieBox Aperture",
-      "version": "1.2",
+      "version": "1.3",
       "description": "MovieBox (Aoneroom BFF) catalog and direct MP4/HLS/DASH stream addon with subtitle caption support.",
       "type": "REST_DIRECT",
       "ecosystem": "aperture",
@@ -90,13 +90,13 @@
       "manifestUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/moviebox/manifest.json",
       "providerUrl": null,
       "rawUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/moviebox/manifest.json",
-      "bytes": 2264
+      "bytes": 2258
     },
     {
       "slug": "moviebox-redesign",
       "id": "com.aperture.provider.moviebox-redesign",
       "name": "MovieBox Redesign",
-      "version": "1.5",
+      "version": "1.6",
       "description": "MovieBox provider with full home rows, search, multi-season episode lists, direct MP4/HLS/DASH streams, subtitles, and skip timings.",
       "type": "PROVIDER_REPO",
       "ecosystem": "aperture",

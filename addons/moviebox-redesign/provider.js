@@ -6,7 +6,7 @@
 var SOURCE_ID = (typeof __SOURCE_ID !== 'undefined' && __SOURCE_ID)
   ? String(__SOURCE_ID) : 'moviebox-redesign';
 
-var VERSION = '1.5';
+var VERSION = '1.6';
 var SITE = 'https://moviebox.ph';
 var LOGO_URL = 'https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/moviebox-redesign/logo.png';
 var API_BASE = 'https://h5-api.aoneroom.com/wefeed-h5api-bff';
@@ -24,7 +24,7 @@ var CDN_REFERER = 'https://netfilm.world/';
 var CLIENT_VERSION = '3.0.6';
 var CLIENT_TYPE = 'web';
 var UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
-var FETC_HEADER = 'h5sec\u00a0';
+var FETC_HEADER = 'h5sec';
 
 function getInfo() {
   return {
