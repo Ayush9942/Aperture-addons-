@@ -6,7 +6,7 @@
 var SOURCE_ID = (typeof __SOURCE_ID !== 'undefined' && __SOURCE_ID)
   ? String(__SOURCE_ID) : 'moviebox-redesign';
 
-var VERSION = '1.4';
+var VERSION = '1.5';
 var SITE = 'https://moviebox.ph';
 var LOGO_URL = 'https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/moviebox-redesign/logo.png';
 var API_BASE = 'https://h5-api.aoneroom.com/wefeed-h5api-bff';
@@ -1018,9 +1018,14 @@ function _normMatchText(s) {
   return _trim(
     _collapseAcronyms(_str(s))
       .toLowerCase()
+      .replace(/&/g, ' and ')
       .replace(/['’`]/g, '')
       .replace(/[^a-z0-9]+/g, ' ')
   );
+}
+
+function _stripLeadingArticle(s) {
+  return _str(s).replace(/^(?:the|a|an)\s+/, '');
 }
 
 function _tokens(s) {
@@ -1075,11 +1080,15 @@ function _scoreSearchSubject(s, query, wantType, wantYear) {
   var tTokens = _tokens(baseTitle || rawTitle);
 
   var score = -1;
+  var normQNoArt = _stripLeadingArticle(normQ);
+  var normBaseNoArt = _stripLeadingArticle(normBase);
   if (normBase === normQ || normFull === normQ) {
     score = 1000;
+  } else if (normQNoArt && normBaseNoArt && normBaseNoArt === normQNoArt) {
+    score = 980;
   } else if (compactBase && compactBase === compactQ) {
     score = 950;
-  } else if (normBase.indexOf(normQ + ' ') === 0) {
+  } else if (normBase.indexOf(normQ + ' ') === 0 || (normQNoArt && normBaseNoArt.indexOf(normQNoArt + ' ') === 0)) {
     score = 720 - Math.min(120, Math.max(0, tTokens.length - qTokens.length) * 15);
   } else if (_containsPhrase(normBase, normQ) || _containsPhrase(normFull, normQ)) {
     score = 580 - Math.min(120, Math.max(0, tTokens.length - qTokens.length) * 15);
@@ -1107,21 +1116,22 @@ function _scoreSearchSubject(s, query, wantType, wantYear) {
     if (matched < reqTokens.length) return -1;
 
     var inOrder = _allTokensInOrder(reqTokens, tTokens);
-    // Reject reversed 2-word knockoff titles (e.g. "Doomsday Avengers" for "Avengers: Doomsday")
-    if (reqTokens.length >= 2 && !inOrder && tTokens.length === reqTokens.length) {
-      return -1;
-    }
     if (!inOrder && reqTokens.length >= 2) {
       return -1;
     }
     score = 460 - Math.min(120, Math.max(0, tTokens.length - reqTokens.length) * 12);
   }
 
+  var voteCount = _num(s.imdbRatingCount, 0);
+  var dur = _num(s.duration, 0);
+  var unverifiedMovie = mappedType === 'movie' && voteCount <= 0 && dur <= 0;
+
   // Year alignment when caller specifies one
   var itemYear = _num(_yearOf(s), 0);
   if (wantYear > 0 && itemYear > 0) {
     if (itemYear === wantYear) score += 200;
     else if (Math.abs(itemYear - wantYear) === 1) score += 80;
+    else if (unverifiedMovie) return -1;
     else score -= 120;
   }
 
@@ -1129,11 +1139,13 @@ function _scoreSearchSubject(s, query, wantType, wantYear) {
   if (s.hasResource === false) score -= 200;
   else if (s.hasResource === true) score += 40;
 
+  // Penalize unverified zero-vote/zero-duration movie clones/placeholders
+  if (unverifiedMovie) score -= 350;
+
   // Slightly deprioritize CAM rips relative to clean releases
   if (/\[cam\]|\bcamrip\b|\bhdcam\b/i.test(rawTitle)) score -= 25;
 
   // Gentle popularity tie-breaker so genuine high-vote entries beat obscure/duplicate clones
-  var voteCount = _num(s.imdbRatingCount, 0);
   if (voteCount > 0) {
     score += Math.min(80, Math.log(1 + voteCount) * 6);
   }
@@ -1235,17 +1247,22 @@ function search(query, page, opts) {
 
     var scored = [];
     var hasPlayable = false;
+    var hasVerified = false;
     for (var j = 0; j < combined.length; j++) {
       var subj = combined[j];
       var sc = _scoreSearchSubject(subj, q, reqType.want, wantYear);
       if (sc < 0) continue;
       var item = _mapSubject(subj);
       if (!item) continue;
-      if (subj.hasResource !== false) hasPlayable = true;
+      var isPlayable = subj.hasResource !== false;
+      var isUnverifiedMovie = item.type === 'movie' && _num(subj.imdbRatingCount, 0) <= 0 && _num(subj.duration, 0) <= 0;
+      if (isPlayable) hasPlayable = true;
+      if (!isUnverifiedMovie) hasVerified = true;
       scored.push({
         item: item,
         score: sc,
-        playable: subj.hasResource !== false,
+        playable: isPlayable,
+        unverified: isUnverifiedMovie,
         idx: j
       });
     }
@@ -1258,6 +1275,7 @@ function search(query, page, opts) {
     var out = [], seenIds = {};
     for (var r = 0; r < scored.length; r++) {
       if (hasPlayable && !scored[r].playable) continue;
+      if (hasVerified && scored[r].unverified) continue;
       var it = scored[r].item;
       if (!seenIds[it.id]) {
         seenIds[it.id] = 1;
