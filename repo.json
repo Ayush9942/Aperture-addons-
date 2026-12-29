@@ -189,8 +189,8 @@
       "slug": "mangadex-api",
       "id": "com.aperture.provider.mangadex-api",
       "name": "MangaDex API",
-      "version": "1.2",
-      "description": "Manga reader powered by the official MangaDex REST API v5 with popular, latest, top rated, and search catalogs, chapter lists, and MangaDex@Home pages.",
+      "version": "2.0",
+      "description": "Full MangaDex v5 client: 12 catalogs, operator search (tags, authors, language, year, status, ratings), multi-language chapter feeds, related titles, statistics, and MangaDex@Home pages with fallback mirrors.",
       "type": "PROVIDER_REPO",
       "ecosystem": "aperture",
       "logoUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/mangadex-api/logo.png",
@@ -200,30 +200,67 @@
         "manga"
       ],
       "languages": [
-        "en"
+        "en",
+        "es",
+        "es-la",
+        "pt-br",
+        "pt",
+        "fr",
+        "de",
+        "it",
+        "ru",
+        "uk",
+        "pl",
+        "tr",
+        "ar",
+        "id",
+        "vi",
+        "th",
+        "zh",
+        "zh-hk",
+        "ja",
+        "ko",
+        "hi",
+        "nl"
       ],
       "capabilities": [
         "catalog",
         "meta",
         "chapters",
         "pages",
-        "providers"
+        "providers",
+        "search",
+        "filters",
+        "genres",
+        "related",
+        "random",
+        "languages"
       ],
       "supportsDirectDownload": true,
       "safetyParam": null,
       "skipTimings": null,
-      "bytes": 1953,
+      "bytes": 2786,
       "contentType": "manga",
       "catalogs": [
         {
           "type": "manga",
           "id": "mangadex_popular",
-          "name": "Popular Manga"
+          "name": "Popular"
+        },
+        {
+          "type": "manga",
+          "id": "mangadex_trending",
+          "name": "Trending This Week"
         },
         {
           "type": "manga",
           "id": "mangadex_latest",
           "name": "Latest Updates"
+        },
+        {
+          "type": "manga",
+          "id": "mangadex_recently_updated",
+          "name": "Recently Updated"
         },
         {
           "type": "manga",
@@ -234,6 +271,36 @@
           "type": "manga",
           "id": "mangadex_newest",
           "name": "Recently Added"
+        },
+        {
+          "type": "manga",
+          "id": "mangadex_completed",
+          "name": "Completed & Well Rated"
+        },
+        {
+          "type": "manga",
+          "id": "mangadex_oneshots",
+          "name": "Oneshots"
+        },
+        {
+          "type": "manga",
+          "id": "mangadex_manhwa",
+          "name": "Manhwa"
+        },
+        {
+          "type": "manga",
+          "id": "mangadex_manhua",
+          "name": "Manhua"
+        },
+        {
+          "type": "manga",
+          "id": "mangadex_doujinshi",
+          "name": "Doujinshi"
+        },
+        {
+          "type": "manga",
+          "id": "mangadex_random",
+          "name": "Random Pick"
         }
       ],
       "format": "js"
