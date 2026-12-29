@@ -189,7 +189,7 @@
       "slug": "mangadex-api",
       "id": "com.aperture.provider.mangadex-api",
       "name": "MangaDex API",
-      "version": "2.0",
+      "version": "2.1",
       "description": "Full MangaDex v5 client: 12 catalogs, operator search (tags, authors, language, year, status, ratings), multi-language chapter feeds, related titles, statistics, and MangaDex@Home pages with fallback mirrors.",
       "type": "PROVIDER_REPO",
       "ecosystem": "aperture",

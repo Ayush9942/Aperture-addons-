@@ -15,10 +15,10 @@
  * URL options (survive through the chapter URLs it emits):
  *   ?lang=es  ?order=desc  ?quality=saver  ?all=1  ?ext=1
  *
- * version 2.0
+ * version 2.1
  */
 
-var VERSION = '2.0';
+var VERSION = '2.1';
 var SOURCE_ID = (typeof __SOURCE_ID !== 'undefined' && __SOURCE_ID) ? String(__SOURCE_ID) : 'mangadex-api';
 var API_BASE = 'https://api.mangadex.org';
 var SITE_BASE = 'https://mangadex.org';
@@ -38,7 +38,7 @@ var HAS_TIMER = (typeof setTimeout === 'function');
 
 var CFG = (typeof __CONFIG !== 'undefined' && __CONFIG && typeof __CONFIG === 'object') ? __CONFIG : {};
 var DEFAULT_LANG = String(CFG.language || 'en').toLowerCase();
-var DATA_SAVER = !!CFG.dataSaver;
+var DATA_SAVER = (CFG.dataSaver !== false);
 var DEFAULT_ORDER = String(CFG.chapterOrder || 'asc').toLowerCase() === 'desc' ? 'desc' : 'asc';
 var SHOW_ALL_GROUPS = !!CFG.showAllGroups;
 var ALL_RATINGS = ['safe', 'suggestive', 'erotica', 'pornographic'];
@@ -230,18 +230,20 @@ function _request(url, kind) {
         _release();
         var st = (r && r.status) || 0;
         var retryable = st === 429 || st === 408 || (st >= 500 && st < 600);
-        if (retryable && attempt < 3) {
+        var maxStatusRetries = kind === 'athome' ? 1 : 2;
+        if (retryable && attempt < maxStatusRetries) {
           var ra = parseInt(_hdr(r, 'x-ratelimit-retry-after') || _hdr(r, 'retry-after'), 10);
-          var wait = ra > 0 ? Math.min(ra * 1000, 10000) : Math.pow(2, attempt) * 900;
+          var wait = ra > 0 ? Math.min(ra * 1000, 3000) : (attempt + 1) * 600;
           attempt++;
-          return _sleep(wait + Math.random() * 250).then(run);
+          return _sleep(wait + Math.random() * 150).then(run);
         }
         return r;
       }, function (err) {
         _release();
-        if (attempt < 2) {
+        var maxErrRetries = kind === 'athome' ? 0 : 1;
+        if (attempt < maxErrRetries) {
           attempt++;
-          return _sleep(Math.pow(2, attempt) * 700).then(run);
+          return _sleep(400 + Math.random() * 150).then(run);
         }
         throw err;
       });
@@ -294,8 +296,8 @@ function _parseTarget(raw) {
   var lang = (_qParam(s, 'lang') || DEFAULT_LANG).toLowerCase();
   var orderParam = _qParam(s, 'order');
   var order = orderParam ? (orderParam.toLowerCase() === 'desc' ? 'desc' : 'asc') : DEFAULT_ORDER;
-  var qualParam = _qParam(s, 'quality');
-  var quality = (qualParam || (DATA_SAVER ? 'saver' : 'data')) === 'saver' ? 'data-saver' : 'data';
+  var qualParam = _qParam(s, 'quality').toLowerCase();
+  var quality = (qualParam === 'full' || (qualParam === 'data' && !DATA_SAVER)) ? 'data' : ((qualParam === 'saver' || DATA_SAVER) ? 'data-saver' : 'data');
   var out = {
     kind: '', id: '', lang: lang, order: order, quality: quality,
     all: _qParam(s, 'all') === '1' || SHOW_ALL_GROUPS,
@@ -1132,7 +1134,10 @@ function _collect(chapterUrl) {
 
 function getPages(chapterUrl) {
   return _collect(chapterUrl).then(function (pages) {
-    return { images: pages.map(function (p) { return p.url; }) };
+    return {
+      images: pages.map(function (p) { return p.url; }),
+      fallbacks: pages.map(function (p) { return p.fallback; })
+    };
   });
 }
 
