@@ -1,6 +1,6 @@
 {
   "generatedAt": "2026-12-29",
-  "count": 15,
+  "count": 18,
   "addons": [
     {
       "slug": "hicine",
@@ -353,6 +353,159 @@
       "providerUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/mangadex-api/provider.js",
       "rawUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/mangadex-api/manifest.json",
       "bytes": 2786
+    },
+    {
+      "slug": "asurascans",
+      "id": "com.aperture.provider.asurascans",
+      "name": "AsuraScans",
+      "version": "1.1",
+      "description": "Manhwa and manhua from AsuraScans with curated rows, chapter lists, direct CDN page images, and proxy fallback.",
+      "type": "PROVIDER_REPO",
+      "ecosystem": "aperture",
+      "baseUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/asurascans",
+      "logoUrl": "https://asurascans.com/favicon.ico",
+      "providersCount": 1,
+      "types": [
+        "manga"
+      ],
+      "contentType": "manga",
+      "catalogs": [
+        {
+          "type": "manga",
+          "id": "asurascans_featured",
+          "name": "Popular Picks"
+        },
+        {
+          "type": "manga",
+          "id": "asurascans_action",
+          "name": "Action & Adventure"
+        },
+        {
+          "type": "manga",
+          "id": "asurascans_drama",
+          "name": "Drama & Romance"
+        }
+      ],
+      "languages": [
+        "en"
+      ],
+      "capabilities": [
+        "catalog",
+        "meta",
+        "chapters",
+        "pages",
+        "providers"
+      ],
+      "safetyParam": null,
+      "skipTimings": null,
+      "supportsDirectDownload": true,
+      "manifestPath": "addons/asurascans/manifest.json",
+      "manifestUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/asurascans/manifest.json",
+      "providerUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/asurascans/provider.js",
+      "rawUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/asurascans/manifest.json",
+      "bytes": 1632
+    },
+    {
+      "slug": "weebcentral",
+      "id": "com.aperture.provider.weebcentral",
+      "name": "WeebCentral",
+      "version": "1.1",
+      "description": "Large manga library from WeebCentral with popular, shounen and seinen rows, clean titles, chapter lists, direct CDN pages, and proxy fallback.",
+      "type": "PROVIDER_REPO",
+      "ecosystem": "aperture",
+      "baseUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/weebcentral",
+      "logoUrl": "https://weebcentral.com/favicon.ico",
+      "providersCount": 1,
+      "types": [
+        "manga"
+      ],
+      "contentType": "manga",
+      "catalogs": [
+        {
+          "type": "manga",
+          "id": "weebcentral_popular",
+          "name": "Popular"
+        },
+        {
+          "type": "manga",
+          "id": "weebcentral_shounen",
+          "name": "Shounen"
+        },
+        {
+          "type": "manga",
+          "id": "weebcentral_seinen",
+          "name": "Seinen"
+        }
+      ],
+      "languages": [
+        "en"
+      ],
+      "capabilities": [
+        "catalog",
+        "meta",
+        "chapters",
+        "pages",
+        "providers"
+      ],
+      "safetyParam": null,
+      "skipTimings": null,
+      "supportsDirectDownload": true,
+      "manifestPath": "addons/weebcentral/manifest.json",
+      "manifestUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/weebcentral/manifest.json",
+      "providerUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/weebcentral/provider.js",
+      "rawUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/weebcentral/manifest.json",
+      "bytes": 1669
+    },
+    {
+      "slug": "vortexscans",
+      "id": "com.aperture.provider.vortexscans",
+      "name": "VortexScans",
+      "version": "1.1",
+      "description": "Manga and manhwa from VortexScans with latest, action and fantasy rows, chapter lists, direct HTML page extraction, and proxy fallback.",
+      "type": "PROVIDER_REPO",
+      "ecosystem": "aperture",
+      "baseUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/vortexscans",
+      "logoUrl": "https://vortexscans.org/favicon.ico",
+      "providersCount": 1,
+      "types": [
+        "manga"
+      ],
+      "contentType": "manga",
+      "catalogs": [
+        {
+          "type": "manga",
+          "id": "vortexscans_latest",
+          "name": "Latest Updates"
+        },
+        {
+          "type": "manga",
+          "id": "vortexscans_action",
+          "name": "Action"
+        },
+        {
+          "type": "manga",
+          "id": "vortexscans_fantasy",
+          "name": "Fantasy"
+        }
+      ],
+      "languages": [
+        "en"
+      ],
+      "capabilities": [
+        "catalog",
+        "meta",
+        "chapters",
+        "pages",
+        "providers"
+      ],
+      "safetyParam": null,
+      "skipTimings": null,
+      "supportsDirectDownload": true,
+      "manifestPath": "addons/vortexscans/manifest.json",
+      "manifestUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/vortexscans/manifest.json",
+      "providerUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/vortexscans/provider.js",
+      "rawUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/vortexscans/manifest.json",
+      "bytes": 1665
     },
     {
       "slug": "toonplay",

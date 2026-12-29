@@ -1,0 +1,51 @@
+{
+  "id": "com.aperture.provider.weebcentral",
+  "name": "WeebCentral",
+  "version": "1.1",
+  "description": "Large manga library from WeebCentral with popular, shounen and seinen rows, clean titles, chapter lists, direct CDN pages, and proxy fallback.",
+  "type": "PROVIDER_REPO",
+  "ecosystem": "aperture",
+  "baseUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/weebcentral",
+  "websiteUrl": "https://weebcentral.com",
+  "logoUrl": "https://weebcentral.com/favicon.ico",
+  "defaultReferer": "https://weebcentral.com/",
+  "defaultOrigin": "https://weebcentral.com",
+  "contentType": "manga",
+  "types": [
+    "manga"
+  ],
+  "catalogs": [
+    { "type": "manga", "id": "weebcentral_popular", "name": "Popular" },
+    { "type": "manga", "id": "weebcentral_shounen", "name": "Shounen" },
+    { "type": "manga", "id": "weebcentral_seinen", "name": "Seinen" }
+  ],
+  "capabilities": [
+    "catalog",
+    "meta",
+    "chapters",
+    "pages",
+    "providers"
+  ],
+  "providers": [
+    {
+      "id": "weebcentral",
+      "name": "WeebCentral",
+      "types": [
+        "manga"
+      ],
+      "languages": [
+        "en"
+      ],
+      "url": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/weebcentral/provider.js",
+      "format": "js",
+      "logo": "https://weebcentral.com/favicon.ico",
+      "description": "WeebCentral catalog with clean titles, chapter lists, direct CDN pages, and proxy fallback.",
+      "enabled": true,
+      "isNsfw": false,
+      "defaultReferer": "https://weebcentral.com/",
+      "defaultOrigin": "https://weebcentral.com"
+    }
+  ],
+  "supportsDirectDownload": true,
+  "isNsfw": false
+}

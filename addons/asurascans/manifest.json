@@ -1,0 +1,51 @@
+{
+  "id": "com.aperture.provider.asurascans",
+  "name": "AsuraScans",
+  "version": "1.1",
+  "description": "Manhwa and manhua from AsuraScans with curated rows, chapter lists, direct CDN page images, and proxy fallback.",
+  "type": "PROVIDER_REPO",
+  "ecosystem": "aperture",
+  "baseUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/asurascans",
+  "websiteUrl": "https://asurascans.com",
+  "logoUrl": "https://asurascans.com/favicon.ico",
+  "defaultReferer": "https://asurascans.com/",
+  "defaultOrigin": "https://asurascans.com",
+  "contentType": "manga",
+  "types": [
+    "manga"
+  ],
+  "catalogs": [
+    { "type": "manga", "id": "asurascans_featured", "name": "Popular Picks" },
+    { "type": "manga", "id": "asurascans_action", "name": "Action & Adventure" },
+    { "type": "manga", "id": "asurascans_drama", "name": "Drama & Romance" }
+  ],
+  "capabilities": [
+    "catalog",
+    "meta",
+    "chapters",
+    "pages",
+    "providers"
+  ],
+  "providers": [
+    {
+      "id": "asurascans",
+      "name": "AsuraScans",
+      "types": [
+        "manga"
+      ],
+      "languages": [
+        "en"
+      ],
+      "url": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/asurascans/provider.js",
+      "format": "js",
+      "logo": "https://asurascans.com/favicon.ico",
+      "description": "AsuraScans catalog with chapter lists, direct CDN pages, and proxy fallback.",
+      "enabled": true,
+      "isNsfw": false,
+      "defaultReferer": "https://asurascans.com/",
+      "defaultOrigin": "https://asurascans.com"
+    }
+  ],
+  "supportsDirectDownload": true,
+  "isNsfw": false
+}
