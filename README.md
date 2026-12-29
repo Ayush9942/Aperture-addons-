@@ -24,3 +24,13 @@ https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/repo.json
 ```bash
 npm run build
 ```
+
+## Credits & Disclaimer
+
+Some addons in this repository were inspired by or built using community projects:
+
+- Some manga addons use or take inspiration from [manga-scrape-api.vercel.app](https://manga-scrape-api.vercel.app/).
+- Some movie addons are inspired by [Spyou/zangetsu-providers](https://github.com/Spyou/zangetsu-providers).
+- Almost every other addon in this repository was built by me.
+
+This repository only stores declarative manifests and lightweight client definitions. **We do not host any copyrighted media.**

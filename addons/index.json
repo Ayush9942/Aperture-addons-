@@ -562,8 +562,8 @@
       "slug": "toonplay",
       "id": "com.aperture.provider.toonplay",
       "name": "ToonPlay",
-      "version": "1.1",
-      "description": "Anime, cartoons, and movies from toonplay.in with real seasons, episodes, and direct MP4 streams.",
+      "version": "1.2",
+      "description": "Anime, cartoons, and movies from toonplay.in with live catalog rows, real seasons, episodes, and direct MP4/HLS/DASH streams.",
       "type": "PROVIDER_REPO",
       "ecosystem": "aperture",
       "baseUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/toonplay",
@@ -600,7 +600,7 @@
       "manifestUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/toonplay/manifest.json",
       "providerUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/toonplay/provider.js",
       "rawUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/toonplay/manifest.json",
-      "bytes": 1423
+      "bytes": 1451
     },
     {
       "slug": "animerulz",

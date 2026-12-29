@@ -325,10 +325,28 @@
 
     .section-head {
       display: flex;
-      align-items: baseline;
+      align-items: center;
       justify-content: space-between;
+      flex-wrap: wrap;
       gap: 16px;
       margin-bottom: 18px;
+    }
+
+    .section-head.is-collapsed {
+      margin-bottom: 0;
+    }
+
+    .section-head-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .section-toggle {
+      min-height: 36px;
+      padding: 0 14px;
+      font-size: 0.84rem;
     }
 
     .section-head h2 {
@@ -513,6 +531,34 @@
       color: var(--text);
     }
 
+    .footer-credits {
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.82rem;
+      line-height: 1.6;
+      max-width: 760px;
+    }
+
+    .footer-credits p {
+      margin: 0 0 6px;
+    }
+
+    .footer-credits p:last-child {
+      margin-bottom: 0;
+    }
+
+    .footer-credits a {
+      color: var(--text);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    .footer-credits a:hover {
+      color: #fff;
+    }
+
     @media (max-width: 900px) {
       .nav {
         display: none;
@@ -620,10 +666,22 @@
   </main>
 
   <footer>
-    <div class="container footer-inner">
-      <span>Aperture Addons</span>
-      <div class="footer-links">
-        <a href="https://github.com/Ayush9942/Aperture-addons-" target="_blank" rel="noopener noreferrer">GitHub</a>
+    <div class="container">
+      <div class="footer-inner">
+        <span>Aperture Addons</span>
+        <div class="footer-links">
+          <a href="https://github.com/Ayush9942/Aperture-addons-" target="_blank" rel="noopener noreferrer">GitHub</a>
+        </div>
+      </div>
+      <div class="footer-credits">
+        <p>
+          Some addons are not solely mine and take inspiration from other projects: some manga addons use or are inspired by
+          <a href="https://manga-scrape-api.vercel.app/" target="_blank" rel="noopener noreferrer">manga-scrape-api.vercel.app</a>,
+          and some movie addons are inspired by
+          <a href="https://github.com/Spyou/zangetsu-providers" target="_blank" rel="noopener noreferrer">Spyou/zangetsu-providers</a>.
+          Almost every other addon was made by me.
+        </p>
+        <p>We do not host any copyrighted media.</p>
       </div>
     </div>
   </footer>
@@ -669,6 +727,7 @@
       let guideMap = {};
       let activeCategory = 'ALL';
       let searchQuery = '';
+      const expandedCategories = new Set();
 
       const actionFeedback = document.getElementById('actionFeedback');
       const searchInput = document.getElementById('searchInput');
@@ -893,9 +952,22 @@
         const actions = document.createElement('div');
         actions.className = 'card-actions';
 
+        const installUrl = `aperture://install?url=${encodeURIComponent(entry.rawUrl)}`;
+        const installBtn = document.createElement('a');
+        installBtn.href = installUrl;
+        installBtn.className = 'btn btn-primary';
+        installBtn.textContent = 'Install';
+        installBtn.addEventListener('click', () => {
+          showFeedback(
+            `Opening Aperture to install ${m.name || entry.slug}. If nothing opens, use Copy link and paste it in Settings → Addons.`,
+            'ok'
+          );
+        });
+        actions.appendChild(installBtn);
+
         const copyBtn = document.createElement('button');
         copyBtn.type = 'button';
-        copyBtn.className = 'btn btn-primary';
+        copyBtn.className = 'btn';
         copyBtn.textContent = 'Copy link';
         copyBtn.addEventListener('click', async () => {
           const ok = await copyText(entry.rawUrl);
@@ -942,12 +1014,17 @@
         return haystack.includes(query);
       }
 
-      function renderSection(title, desc, list, emptyText = '') {
+      function renderSection(title, desc, list, emptyText = '', options = {}) {
+        const collapsible = Boolean(options.collapsible);
+        const catKey = options.catKey || title;
+        const isOpen = !collapsible || expandedCategories.has(catKey);
+        const gridId = `group-${String(catKey).toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+
         const section = document.createElement('section');
         section.className = 'category-section';
 
         const head = document.createElement('div');
-        head.className = 'section-head';
+        head.className = isOpen ? 'section-head' : 'section-head is-collapsed';
 
         const textWrap = document.createElement('div');
         const h2 = document.createElement('h2');
@@ -962,15 +1039,37 @@
         }
         head.appendChild(textWrap);
 
+        const rightWrap = document.createElement('div');
+        rightWrap.className = 'section-head-right';
+
         const count = document.createElement('span');
         count.className = 'section-count';
         count.textContent = pluralAddons(list.length);
-        head.appendChild(count);
+        rightWrap.appendChild(count);
 
+        if (collapsible) {
+          const toggleBtn = document.createElement('button');
+          toggleBtn.type = 'button';
+          toggleBtn.className = 'btn section-toggle';
+          toggleBtn.textContent = isOpen ? 'Hide addons' : 'Show addons';
+          toggleBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+          toggleBtn.setAttribute('aria-controls', gridId);
+          toggleBtn.addEventListener('click', () => {
+            if (expandedCategories.has(catKey)) expandedCategories.delete(catKey);
+            else expandedCategories.add(catKey);
+            renderCatalog();
+          });
+          rightWrap.appendChild(toggleBtn);
+        }
+
+        head.appendChild(rightWrap);
         section.appendChild(head);
+
+        if (!isOpen) return section;
 
         if (list.length === 0 && emptyText) {
           const placeholder = document.createElement('div');
+          placeholder.id = gridId;
           placeholder.className = 'placeholder-card';
           placeholder.textContent = emptyText;
           section.appendChild(placeholder);
@@ -978,6 +1077,7 @@
         }
 
         const grid = document.createElement('div');
+        grid.id = gridId;
         grid.className = 'cards-grid';
         sortAddons(list).forEach((entry) => grid.appendChild(createAddonCard(entry)));
         section.appendChild(grid);
@@ -1039,6 +1139,7 @@
           return;
         }
 
+        const useCollapsible = !q;
         CATEGORIES.forEach((cat) => {
           const list = sortAddons(searched.filter((entry) => getPrimaryCategory(entry) === cat.key));
           if (list.length > 0) {
@@ -1046,9 +1147,13 @@
               cat.key === 'Movies'
                 ? 'Films, Bollywood, Hollywood, and latest releases. Most also include TV series.'
                 : cat.desc;
-            catalogSections.appendChild(renderSection(cat.key, note, list));
+            catalogSections.appendChild(
+              renderSection(cat.key, note, list, '', { collapsible: useCollapsible, catKey: cat.key })
+            );
           } else if (cat.showWhenEmpty && !q) {
-            catalogSections.appendChild(renderSection(cat.key, cat.desc, [], cat.emptyText));
+            catalogSections.appendChild(
+              renderSection(cat.key, cat.desc, [], cat.emptyText, { collapsible: useCollapsible, catKey: cat.key })
+            );
           }
         });
       }
