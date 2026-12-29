@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-27",
-  "count": 14,
+  "generatedAt": "2026-12-29",
+  "count": 15,
   "addons": [
     {
       "slug": "hicine",
@@ -230,6 +230,62 @@
       "providerUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/atsu/provider.js",
       "rawUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/atsu/manifest.json",
       "bytes": 1754
+    },
+    {
+      "slug": "mangadex-api",
+      "id": "com.aperture.provider.mangadex-api",
+      "name": "MangaDex API",
+      "version": "1.1",
+      "description": "Manga reader powered by the official MangaDex REST API v5 with popular, latest, top rated, and search catalogs, chapter lists, and MangaDex@Home pages.",
+      "type": "PROVIDER_REPO",
+      "ecosystem": "aperture",
+      "baseUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/mangadex-api",
+      "logoUrl": "https://mangadex.org/img/brand/mangadex-logo.svg",
+      "providersCount": 1,
+      "types": [
+        "manga"
+      ],
+      "contentType": "manga",
+      "catalogs": [
+        {
+          "type": "manga",
+          "id": "mangadex_popular",
+          "name": "Popular Manga"
+        },
+        {
+          "type": "manga",
+          "id": "mangadex_latest",
+          "name": "Latest Updates"
+        },
+        {
+          "type": "manga",
+          "id": "mangadex_top_rated",
+          "name": "Top Rated"
+        },
+        {
+          "type": "manga",
+          "id": "mangadex_newest",
+          "name": "Recently Added"
+        }
+      ],
+      "languages": [
+        "en"
+      ],
+      "capabilities": [
+        "catalog",
+        "meta",
+        "chapters",
+        "pages",
+        "providers"
+      ],
+      "safetyParam": null,
+      "skipTimings": null,
+      "supportsDirectDownload": true,
+      "manifestPath": "addons/mangadex-api/manifest.json",
+      "manifestUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/mangadex-api/manifest.json",
+      "providerUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/mangadex-api/provider.js",
+      "rawUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/mangadex-api/manifest.json",
+      "bytes": 1861
     },
     {
       "slug": "toonplay",

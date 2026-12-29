@@ -1,0 +1,68 @@
+{
+  "id": "com.aperture.provider.mangadex-api",
+  "name": "MangaDex API",
+  "version": "1.1",
+  "description": "Manga reader powered by the official MangaDex REST API v5 with popular, latest, top rated, and search catalogs, chapter lists, and MangaDex@Home pages.",
+  "type": "PROVIDER_REPO",
+  "ecosystem": "aperture",
+  "baseUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/mangadex-api",
+  "websiteUrl": "https://mangadex.org",
+  "logoUrl": "https://mangadex.org/img/brand/mangadex-logo.svg",
+  "defaultReferer": "https://mangadex.org/",
+  "defaultOrigin": "https://mangadex.org",
+  "contentType": "manga",
+  "types": [
+    "manga"
+  ],
+  "catalogs": [
+    {
+      "type": "manga",
+      "id": "mangadex_popular",
+      "name": "Popular Manga"
+    },
+    {
+      "type": "manga",
+      "id": "mangadex_latest",
+      "name": "Latest Updates"
+    },
+    {
+      "type": "manga",
+      "id": "mangadex_top_rated",
+      "name": "Top Rated"
+    },
+    {
+      "type": "manga",
+      "id": "mangadex_newest",
+      "name": "Recently Added"
+    }
+  ],
+  "capabilities": [
+    "catalog",
+    "meta",
+    "chapters",
+    "pages",
+    "providers"
+  ],
+  "providers": [
+    {
+      "id": "mangadex-api",
+      "name": "MangaDex API",
+      "types": [
+        "manga"
+      ],
+      "languages": [
+        "en"
+      ],
+      "url": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/mangadex-api/provider.js",
+      "format": "js",
+      "logo": "https://mangadex.org/img/brand/mangadex-logo.svg",
+      "description": "Official MangaDex API v5 manga catalog, chapter feed, and MangaDex@Home page reader.",
+      "enabled": true,
+      "isNsfw": false,
+      "defaultReferer": "https://mangadex.org/",
+      "defaultOrigin": "https://mangadex.org"
+    }
+  ],
+  "supportsDirectDownload": true,
+  "isNsfw": false
+}

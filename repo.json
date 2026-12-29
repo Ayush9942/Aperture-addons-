@@ -6,8 +6,8 @@
   "manifestVersion": 1,
   "url": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/repo.json",
   "website": "https://github.com/Ayush9942/Aperture-addons-",
-  "generatedAt": "2026-12-27",
-  "count": 13,
+  "generatedAt": "2026-12-29",
+  "count": 14,
   "addons": [
     {
       "slug": "hicine",
@@ -181,6 +181,59 @@
           "type": "novel",
           "id": "atsu_novels",
           "name": "Novels"
+        }
+      ],
+      "format": "js"
+    },
+    {
+      "slug": "mangadex-api",
+      "id": "com.aperture.provider.mangadex-api",
+      "name": "MangaDex API",
+      "version": "1.1",
+      "description": "Manga reader powered by the official MangaDex REST API v5 with popular, latest, top rated, and search catalogs, chapter lists, and MangaDex@Home pages.",
+      "type": "PROVIDER_REPO",
+      "ecosystem": "aperture",
+      "logoUrl": "https://mangadex.org/img/brand/mangadex-logo.svg",
+      "manifestUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/mangadex-api/manifest.json",
+      "providerUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/mangadex-api/provider.js",
+      "types": [
+        "manga"
+      ],
+      "languages": [
+        "en"
+      ],
+      "capabilities": [
+        "catalog",
+        "meta",
+        "chapters",
+        "pages",
+        "providers"
+      ],
+      "supportsDirectDownload": true,
+      "safetyParam": null,
+      "skipTimings": null,
+      "bytes": 1861,
+      "contentType": "manga",
+      "catalogs": [
+        {
+          "type": "manga",
+          "id": "mangadex_popular",
+          "name": "Popular Manga"
+        },
+        {
+          "type": "manga",
+          "id": "mangadex_latest",
+          "name": "Latest Updates"
+        },
+        {
+          "type": "manga",
+          "id": "mangadex_top_rated",
+          "name": "Top Rated"
+        },
+        {
+          "type": "manga",
+          "id": "mangadex_newest",
+          "name": "Recently Added"
         }
       ],
       "format": "js"
