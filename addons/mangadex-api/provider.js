@@ -5,10 +5,10 @@
  *   - GET /manga/{id} (detail)
  *   - GET /manga/{id}/feed (chapter list, English readable chapters, deduped)
  *   - GET /at-home/server/{chapterId} (page server & image URLs)
- * version 1.1
+ * version 1.2
  */
 
-var VERSION = '1.1';
+var VERSION = '1.2';
 var SOURCE_ID = (typeof __SOURCE_ID !== 'undefined' && __SOURCE_ID) ? String(__SOURCE_ID) : 'mangadex-api';
 var API_BASE = 'https://api.mangadex.org';
 var SITE_BASE = 'https://mangadex.org';

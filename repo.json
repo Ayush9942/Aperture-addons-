@@ -189,11 +189,11 @@
       "slug": "mangadex-api",
       "id": "com.aperture.provider.mangadex-api",
       "name": "MangaDex API",
-      "version": "1.1",
+      "version": "1.2",
       "description": "Manga reader powered by the official MangaDex REST API v5 with popular, latest, top rated, and search catalogs, chapter lists, and MangaDex@Home pages.",
       "type": "PROVIDER_REPO",
       "ecosystem": "aperture",
-      "logoUrl": "https://mangadex.org/img/brand/mangadex-logo.svg",
+      "logoUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/mangadex-api/logo.png",
       "manifestUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/mangadex-api/manifest.json",
       "providerUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/mangadex-api/provider.js",
       "types": [
@@ -212,7 +212,7 @@
       "supportsDirectDownload": true,
       "safetyParam": null,
       "skipTimings": null,
-      "bytes": 1861,
+      "bytes": 1953,
       "contentType": "manga",
       "catalogs": [
         {
