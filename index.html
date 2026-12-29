@@ -457,6 +457,16 @@
       color: var(--ok);
     }
 
+    .not-working-note {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: #f87171;
+      border: 1px solid rgba(248, 113, 113, 0.35);
+      background: rgba(248, 113, 113, 0.1);
+      padding: 1px 7px;
+      border-radius: 6px;
+    }
+
     .card-meta {
       margin-top: 2px;
       font-size: 0.82rem;
@@ -700,10 +710,7 @@
         'weebcentral',
         'vortexscans',
         'novelbuddy',
-        'toonplay',
         'animerulz',
-        'reanime',
-        'aniyan',
         'matchdekho',
         'hdhub4u',
         'multimovies',
@@ -855,6 +862,7 @@
         return {
           categories,
           recommended: Boolean(custom && custom.recommended),
+          notWorking: Boolean(custom && (custom.notWorking || custom.status === 'not_working')),
           language: (custom && custom.language) || '',
           summary: (custom && custom.summary) || m.description || 'Addon for Aperture.',
         };
@@ -866,7 +874,6 @@
         if (cats.includes('Manga') && !cats.includes('Movies') && !cats.includes('TV Series') && !cats.includes('Anime')) return 'Manga';
         if (cats.includes('Novels') && !cats.includes('Movies') && !cats.includes('TV Series') && !cats.includes('Anime')) return 'Novels';
         if (cats.includes('Anime') && !cats.includes('Movies') && !cats.includes('TV Series')) return 'Anime';
-        if (entry.slug === 'toonplay') return 'Anime';
         if (cats.includes('Movies')) return 'Movies';
         if (cats.includes('TV Series')) return 'TV Series';
         if (cats.includes('Anime')) return 'Anime';
@@ -932,6 +939,13 @@
           rec.className = 'recommended-note';
           rec.textContent = 'Recommended';
           titleRow.appendChild(rec);
+        }
+
+        if (info.notWorking) {
+          const nw = document.createElement('span');
+          nw.className = 'not-working-note';
+          nw.textContent = 'Not working';
+          titleRow.appendChild(nw);
         }
 
         headText.appendChild(titleRow);
@@ -1006,6 +1020,7 @@
           info.language,
           info.summary,
           info.recommended ? 'recommended' : '',
+          info.notWorking ? 'not working broken' : '',
           ...info.categories,
         ]
           .filter(Boolean)

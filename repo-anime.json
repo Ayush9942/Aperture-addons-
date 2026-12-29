@@ -7,7 +7,7 @@
   "url": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/repo-anime.json",
   "website": "https://github.com/Ayush9942/Aperture-addons-",
   "generatedAt": "2026-12-29",
-  "count": 5,
+  "count": 2,
   "addons": [
     {
       "slug": "anipm-redesign",
@@ -46,52 +46,11 @@
       "format": "js"
     },
     {
-      "slug": "toonplay",
-      "id": "com.aperture.provider.toonplay",
-      "name": "ToonPlay",
-      "version": "1.2",
-      "description": "Anime, cartoons, and movies from toonplay.in with live catalog rows, real seasons, episodes, and direct MP4/HLS/DASH streams.",
-      "type": "PROVIDER_REPO",
-      "ecosystem": "aperture",
-      "logoUrl": "https://toonplay.in/images/logo.webp",
-      "manifestUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/toonplay/manifest.json",
-      "providerUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/toonplay/provider.js",
-      "types": [
-        "anime",
-        "movie",
-        "series"
-      ],
-      "languages": [
-        "en",
-        "hi",
-        "ta",
-        "te"
-      ],
-      "capabilities": [
-        "catalog",
-        "meta",
-        "stream",
-        "providers"
-      ],
-      "supportsDirectDownload": true,
-      "safetyParam": null,
-      "skipTimings": null,
-      "bytes": 1451,
-      "catalogs": [
-        {
-          "type": "anime",
-          "id": "toonplay_latest",
-          "name": "Latest Anime & Cartoons"
-        }
-      ],
-      "format": "js"
-    },
-    {
       "slug": "animerulz",
       "id": "com.aperture.provider.animerulz",
       "name": "Animerulz",
-      "version": "1.1",
-      "description": "Multi-language anime catalog with episode lists and direct streams from animerulz.co.in.",
+      "version": "1.2",
+      "description": "Multi-language anime and cartoon catalog with season-grouped episodes and sub/dub server streams for AnimeRulz.",
       "type": "PROVIDER_REPO",
       "ecosystem": "aperture",
       "logoUrl": "https://animerulz.co.in/animerulz-logo.webp",
@@ -115,86 +74,12 @@
       "supportsDirectDownload": true,
       "safetyParam": null,
       "skipTimings": null,
-      "bytes": 1374,
+      "bytes": 1397,
       "catalogs": [
         {
           "type": "anime",
           "id": "animerulz_latest",
           "name": "Latest Anime"
-        }
-      ],
-      "format": "js"
-    },
-    {
-      "slug": "reanime",
-      "id": "com.aperture.provider.reanime",
-      "name": "Re:ANIME",
-      "version": "1.2",
-      "description": "Anime catalog with seasons, episodes, and FlixCloud embed servers from reanime.cz.",
-      "type": "PROVIDER_REPO",
-      "ecosystem": "aperture",
-      "logoUrl": "https://reanime.cz/favicon.ico",
-      "manifestUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/reanime/manifest.json",
-      "providerUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/reanime/provider.js",
-      "types": [
-        "anime"
-      ],
-      "languages": [
-        "en",
-        "ja"
-      ],
-      "capabilities": [
-        "catalog",
-        "meta",
-        "stream",
-        "providers"
-      ],
-      "supportsDirectDownload": true,
-      "safetyParam": null,
-      "skipTimings": null,
-      "bytes": 1291,
-      "catalogs": [
-        {
-          "type": "anime",
-          "id": "reanime_trending",
-          "name": "Trending Anime"
-        }
-      ],
-      "format": "js"
-    },
-    {
-      "slug": "aniyan",
-      "id": "com.aperture.provider.aniyan",
-      "name": "Aniyan",
-      "version": "1.1",
-      "description": "Anime catalog and direct HLS streams from aniyan.to.",
-      "type": "PROVIDER_REPO",
-      "ecosystem": "aperture",
-      "logoUrl": "https://aniyan.to/favicon.ico",
-      "manifestUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/aniyan/manifest.json",
-      "providerUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/aniyan/provider.js",
-      "types": [
-        "anime"
-      ],
-      "languages": [
-        "en",
-        "ja"
-      ],
-      "capabilities": [
-        "catalog",
-        "meta",
-        "stream",
-        "providers"
-      ],
-      "supportsDirectDownload": true,
-      "safetyParam": null,
-      "skipTimings": null,
-      "bytes": 1238,
-      "catalogs": [
-        {
-          "type": "anime",
-          "id": "aniyan_trending",
-          "name": "Trending Anime"
         }
       ],
       "format": "js"

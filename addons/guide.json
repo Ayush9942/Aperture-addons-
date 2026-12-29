@@ -15,7 +15,8 @@
       "Movies",
       "TV Series"
     ],
-    "status": "live",
+    "status": "not_working",
+    "notWorking": true,
     "language": "English & Hindi",
     "summary": "Watch Bollywood, Hollywood, Hindi-dubbed movies, and web series in multiple qualities.",
     "playback": "Direct streaming"
@@ -100,35 +101,6 @@
     "status": "live",
     "language": "English, Hindi, Tamil & Telugu",
     "summary": "Watch anime series and movies in multiple Indian and international languages.",
-    "playback": "Direct streaming"
-  },
-  "reanime": {
-    "bestFor": [
-      "Anime"
-    ],
-    "status": "live",
-    "language": "English & Japanese",
-    "summary": "Browse and watch anime shows and movies organized by season and episode.",
-    "playback": "Embed servers"
-  },
-  "aniyan": {
-    "bestFor": [
-      "Anime"
-    ],
-    "status": "live",
-    "language": "English & Japanese",
-    "summary": "Watch trending and recently added anime episodes directly in Aperture.",
-    "playback": "Direct streaming"
-  },
-  "toonplay": {
-    "bestFor": [
-      "Anime",
-      "Movies",
-      "TV Series"
-    ],
-    "status": "live",
-    "language": "English, Hindi, Tamil & Telugu",
-    "summary": "Watch anime, cartoons, series, and movies with season lists in multiple languages.",
     "playback": "Direct streaming"
   },
   "atsu": {
