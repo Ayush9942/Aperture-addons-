@@ -10,7 +10,7 @@ if (!fs.existsSync(ADDONS_DIR)) {
   process.exit(1);
 }
 
-const PREFERRED_ORDER = ['hicine', 'moviebox', 'moviebox-redesign', 'anipm-redesign', 'atsu', 'mangadex-api', 'asurascans', 'weebcentral', 'vortexscans', 'toonplay', 'animerulz', 'reanime', 'aniyan', 'matchdekho', 'hdhub4u', 'multimovies', 'fourkhdhub', 'vegamovies'];
+const PREFERRED_ORDER = ['hicine', 'moviebox', 'moviebox-redesign', 'anipm-redesign', 'atsu', 'mangadex-api', 'asurascans', 'weebcentral', 'vortexscans', 'novelbuddy', 'toonplay', 'animerulz', 'reanime', 'aniyan', 'matchdekho', 'hdhub4u', 'multimovies', 'fourkhdhub', 'vegamovies'];
 
 const entries = fs
   .readdirSync(ADDONS_DIR, { withFileTypes: true })
@@ -175,10 +175,23 @@ const repoManga = buildRepoFeed({
   list: mangaRepoAddons,
 });
 
+const novelRepoAddons = repoAddons.filter((addon) => addon.types.includes('novel'));
+const REPO_NOVELS_FILE = path.resolve('repo-novels.json');
+const REPO_NOVELS_RAW_URL = `${RAW_BASE}/repo-novels.json`;
+
+const repoNovels = buildRepoFeed({
+  id: 'com.aperture.addons.novels',
+  name: 'Aperture Novels Repo',
+  description: 'Web novels and light novels repository feed for Aperture on Android.',
+  url: REPO_NOVELS_RAW_URL,
+  list: novelRepoAddons,
+});
+
 fs.writeFileSync(OUTPUT_FILE, JSON.stringify(registry, null, 2) + '\n', 'utf8');
 fs.writeFileSync(REPO_FILE, JSON.stringify(repo, null, 2) + '\n', 'utf8');
 fs.writeFileSync(REPO_MOVIES_FILE, JSON.stringify(repoMovies, null, 2) + '\n', 'utf8');
 fs.writeFileSync(REPO_ANIME_FILE, JSON.stringify(repoAnime, null, 2) + '\n', 'utf8');
 fs.writeFileSync(REPO_MANGA_FILE, JSON.stringify(repoManga, null, 2) + '\n', 'utf8');
-console.log(`Generated addons/index.json, repo.json (${repoAddons.length}), repo-movies.json (${movieRepoAddons.length}), repo-anime.json (${animeRepoAddons.length}), repo-manga.json (${mangaRepoAddons.length})`);
+fs.writeFileSync(REPO_NOVELS_FILE, JSON.stringify(repoNovels, null, 2) + '\n', 'utf8');
+console.log(`Generated addons/index.json, repo.json (${repoAddons.length}), repo-movies.json (${movieRepoAddons.length}), repo-anime.json (${animeRepoAddons.length}), repo-manga.json (${mangaRepoAddons.length}), repo-novels.json (${novelRepoAddons.length})`);
 

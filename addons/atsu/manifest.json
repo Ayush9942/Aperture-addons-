@@ -1,8 +1,8 @@
 {
   "id": "com.aperture.provider.atsu",
   "name": "Atsumaru",
-  "version": "1.5",
-  "description": "Manga and novel reader — Atsumaru (atsu.moe) with latest, trending, and binge-worthy catalogs, chapter lists, and page viewer.",
+  "version": "1.6",
+  "description": "Manga and novel reader — Atsumaru (atsu.moe) with latest, trending, and novel catalogs, chapter lists, page viewer, and novel text reader.",
   "type": "PROVIDER_REPO",
   "ecosystem": "aperture",
   "baseUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/atsu",
@@ -10,7 +10,7 @@
   "logoUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/atsu/logo.png",
   "defaultReferer": "https://atsu.moe/",
   "defaultOrigin": "https://atsu.moe",
-  "contentType": "manga",
+  "contentType": "novel",
   "types": [
     "manga",
     "novel"

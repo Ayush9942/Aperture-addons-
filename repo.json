@@ -7,7 +7,7 @@
   "url": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/repo.json",
   "website": "https://github.com/Ayush9942/Aperture-addons-",
   "generatedAt": "2026-12-29",
-  "count": 17,
+  "count": 18,
   "addons": [
     {
       "slug": "hicine",
@@ -140,8 +140,8 @@
       "slug": "atsu",
       "id": "com.aperture.provider.atsu",
       "name": "Atsumaru",
-      "version": "1.5",
-      "description": "Manga and novel reader — Atsumaru (atsu.moe) with latest, trending, and binge-worthy catalogs, chapter lists, and page viewer.",
+      "version": "1.6",
+      "description": "Manga and novel reader — Atsumaru (atsu.moe) with latest, trending, and novel catalogs, chapter lists, page viewer, and novel text reader.",
       "type": "PROVIDER_REPO",
       "ecosystem": "aperture",
       "logoUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/atsu/logo.png",
@@ -164,8 +164,8 @@
       "supportsDirectDownload": true,
       "safetyParam": null,
       "skipTimings": null,
-      "bytes": 1754,
-      "contentType": "manga",
+      "bytes": 1766,
+      "contentType": "novel",
       "catalogs": [
         {
           "type": "manga",
@@ -309,8 +309,8 @@
       "slug": "asurascans",
       "id": "com.aperture.provider.asurascans",
       "name": "AsuraScans",
-      "version": "1.1",
-      "description": "Manhwa and manhua from AsuraScans with curated rows, chapter lists, direct CDN page images, and proxy fallback.",
+      "version": "1.2",
+      "description": "Manhwa and manhua direct from AsuraScans with popular, latest and top-rated rows, chapter lists, recommendations, direct CDN pages, and proxy fallback.",
       "type": "PROVIDER_REPO",
       "ecosystem": "aperture",
       "logoUrl": "https://asurascans.com/favicon.ico",
@@ -332,23 +332,23 @@
       "supportsDirectDownload": true,
       "safetyParam": null,
       "skipTimings": null,
-      "bytes": 1632,
+      "bytes": 1660,
       "contentType": "manga",
       "catalogs": [
         {
           "type": "manga",
-          "id": "asurascans_featured",
-          "name": "Popular Picks"
+          "id": "asurascans_popular",
+          "name": "Popular"
         },
         {
           "type": "manga",
-          "id": "asurascans_action",
-          "name": "Action & Adventure"
+          "id": "asurascans_latest",
+          "name": "Latest Updates"
         },
         {
           "type": "manga",
-          "id": "asurascans_drama",
-          "name": "Drama & Romance"
+          "id": "asurascans_top",
+          "name": "Top Rated"
         }
       ],
       "format": "js"
@@ -445,6 +445,54 @@
           "type": "manga",
           "id": "vortexscans_fantasy",
           "name": "Fantasy"
+        }
+      ],
+      "format": "js"
+    },
+    {
+      "slug": "novelbuddy",
+      "id": "com.aperture.provider.novelbuddy",
+      "name": "NovelBuddy",
+      "version": "1.1",
+      "description": "Web novels direct from NovelBuddy with popular, system and cultivation rows, full chapter lists via JSON API, and clean chapter text.",
+      "type": "PROVIDER_REPO",
+      "ecosystem": "aperture",
+      "logoUrl": "https://novelbuddy.me/favicon.ico",
+      "manifestUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/novelbuddy/manifest.json",
+      "providerUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/novelbuddy/provider.js",
+      "types": [
+        "novel"
+      ],
+      "languages": [
+        "en"
+      ],
+      "capabilities": [
+        "catalog",
+        "meta",
+        "chapters",
+        "pages",
+        "providers"
+      ],
+      "supportsDirectDownload": true,
+      "safetyParam": null,
+      "skipTimings": null,
+      "bytes": 1641,
+      "contentType": "novel",
+      "catalogs": [
+        {
+          "type": "novel",
+          "id": "novelbuddy_popular",
+          "name": "Popular"
+        },
+        {
+          "type": "novel",
+          "id": "novelbuddy_system",
+          "name": "System & LitRPG"
+        },
+        {
+          "type": "novel",
+          "id": "novelbuddy_cultivation",
+          "name": "Cultivation"
         }
       ],
       "format": "js"

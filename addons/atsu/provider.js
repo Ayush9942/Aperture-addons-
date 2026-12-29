@@ -1,10 +1,10 @@
 /**
  * Atsumaru addon — atsu.moe (manga & novels)
  * ES5 only. Uses live JSON APIs for search, detail, chapters, and pages, with HTML fallback for home/explore.
- * version 1.5
+ * version 1.6
  */
 
-var VERSION = '1.5';
+var VERSION = '1.6';
 var CFG = {
   SOURCE_ID: 'atsu',
   name: 'Atsumaru',
@@ -17,6 +17,7 @@ var CFG = {
   rows: [
     { id: 'latest', name: 'Latest', path: '/' },
     { id: 'trending', name: 'Trending', path: '/explore?sortBy=hotUpdates&page={p}' },
+    { id: 'novels', name: 'Novels', path: '/explore?type=novel&page={p}', kind: 'novel' },
     { id: 'binge', name: 'Binge Worthy', path: '/explore?sortBy=bingeWorthy&page={p}' },
     { id: 'onesit', name: 'One Sitting', path: '/explore?sortBy=oneSitting&page={p}' },
     { id: 'polar', name: 'Most Polarizing', path: '/explore?sortBy=mostPolarizing&page={p}' }
@@ -47,7 +48,7 @@ function hdrs(ref) {
 }
 
 function get(url) {
-  return fetch(url, { method: 'GET', headers: hdrs(), timeoutMs: 25000 }).then(function (r) {
+  return fetch(url, { method: 'GET', headers: hdrs(), timeoutMs: 10000 }).then(function (r) {
     if (!r) throw new Error('Empty response');
     if (r.status && (r.status < 200 || r.status >= 400)) throw new Error('HTTP ' + r.status);
     if (typeof r.text === 'function') return r.text();
@@ -132,25 +133,42 @@ function nearestImg(html, idx) {
   return last;
 }
 
-function parseItems(html) {
+function detectKind(o, fallback) {
+  var vals = [];
+  if (o && typeof o === 'object') {
+    vals.push(o.contentType, o.type, o.format, o.kind, o.mediaType, o.url, o.path);
+  } else if (typeof o === 'string') {
+    vals.push(o);
+  }
+  for (var i = 0; i < vals.length; i++) {
+    var v = String(vals[i] || '').toLowerCase();
+    if (!v) continue;
+    if (v.indexOf('novel') >= 0 || v.indexOf('/novel/') >= 0 || v.indexOf('type=novel') >= 0) return 'novel';
+  }
+  return fallback === 'novel' ? 'novel' : 'manga';
+}
+
+function parseItems(html, defaultKind) {
   var out = [], seen = {};
-  var re = /href="(?:https?:\/\/atsu\.moe)?\/(?:manga|novel)\/([^"\/]+)"/g;
+  var re = /href="(?:https?:\/\/atsu\.moe)?\/(manga|novel)\/([^"\/?#]+)"/g;
   var m;
   while ((m = re.exec(html)) !== null) {
-    var id = m[1];
+    var kind = m[1] === 'novel' ? 'novel' : (defaultKind === 'novel' ? 'novel' : 'manga');
+    var id = m[2];
     if (seen[id]) continue;
     seen[id] = 1;
     var chunk = html.substr(m.index, 700);
     var title = (chunk.match(/alt="([^"]+)"/) || [])[1]
       || (chunk.match(/title="([^"]+)"/) || [])[1]
       || (chunk.match(/aria-label="([^"]+)"/) || [])[1] || '';
-    var itemUrl = CFG.itemBase + '/manga/' + id;
+    var itemUrl = CFG.itemBase + '/' + kind + '/' + id;
     out.push({
       id: itemUrl,
       url: itemUrl,
       title: strip(title) || id,
       cover: abs(nearestImg(html, m.index)),
-      type: 'manga',
+      type: kind,
+      contentType: kind,
       sourceId: SOURCE_ID
     });
     if (out.length >= 40) break;
@@ -170,14 +188,17 @@ function getInfo() {
   return Promise.resolve({
     id: SOURCE_ID,
     name: CFG.name,
-    contentType: 'manga',
+    contentType: 'novel',
+    types: ['manga', 'novel'],
     version: VERSION,
     defaultOrigin: CFG.origin,
     defaultReferer: CFG.referer,
     requiresReferer: !!CFG.requiresReferer,
     imageHeaders: CFG.imageHeaders || {},
     supportsSearch: true,
-    homeRows: CFG.rows.map(function (r) { return { id: r.id, name: r.name, title: r.name }; })
+    homeRows: CFG.rows.map(function (r) {
+      return { id: r.id, name: r.name, title: r.name, type: r.kind || 'manga' };
+    })
   });
 }
 
@@ -185,10 +206,10 @@ function getHome() {
   return Promise.all(CFG.rows.map(function (r) {
     return get(buildUrl(r.path, 1))
       .then(function (html) {
-        return { id: r.id, name: r.name, title: r.name, items: parseItems(html) };
+        return { id: r.id, name: r.name, title: r.name, type: r.kind || 'manga', items: parseItems(html, r.kind) };
       })
       .catch(function () {
-        return { id: r.id, name: r.name, title: r.name, items: [] };
+        return { id: r.id, name: r.name, title: r.name, type: r.kind || 'manga', items: [] };
       });
   }));
 }
@@ -200,7 +221,7 @@ function getHomePage(rowId, page) {
   }
   if (!row) return Promise.resolve({ items: [], hasNextPage: false });
   return get(buildUrl(row.path, page)).then(function (html) {
-    var items = parseItems(html);
+    var items = parseItems(html, row.kind);
     return { items: items, hasNextPage: items.length >= 20 };
   });
 }
@@ -215,13 +236,15 @@ function search(q, page) {
       var t = o.title || o.name;
       if (!id || !t || seen[id]) return;
       seen[id] = 1;
-      var itemUrl = CFG.origin + '/manga/' + id;
+      var kind = detectKind(o, 'manga');
+      var itemUrl = CFG.origin + '/' + kind + '/' + id;
       out.push({
         id: itemUrl,
         url: itemUrl,
         title: strip(t),
         cover: imgUrl(o.poster || o.image || o.cover || o.posterUrl),
-        type: 'manga',
+        type: kind,
+        contentType: kind,
         sourceId: SOURCE_ID
       });
     });
@@ -232,7 +255,9 @@ function search(q, page) {
 }
 
 function getChapters(url) {
-  var mid = (CFG.seriesRe.exec(abs(url)) || [])[1] || '';
+  var full = abs(url);
+  var kind = detectKind(full, 'manga');
+  var mid = (CFG.seriesRe.exec(full) || [])[1] || '';
   if (!mid) return Promise.resolve([]);
   return getJson(CFG.origin + CFG.chaptersApi.replace('{id}', mid)).then(function (j) {
     var out = [], seen = {};
@@ -241,14 +266,16 @@ function getChapters(url) {
       var num = o.number != null ? o.number : (o.chapterNumber != null ? o.chapterNumber : null);
       if (!cid || num == null || seen[cid]) return;
       seen[cid] = 1;
-      var chUrl = CFG.origin + CFG.pagesApi.replace('{id}', mid).replace('{ch}', cid);
+      var chUrl = CFG.origin + CFG.pagesApi.replace('{id}', mid).replace('{ch}', cid)
+        + (kind === 'novel' ? '&type=novel' : '');
       var label = 'Chapter ' + num;
       out.push({
         id: chUrl,
         url: chUrl,
         name: label,
         title: label,
-        number: parseFloat(num) || 0
+        number: parseFloat(num) || 0,
+        type: kind
       });
     });
     out.sort(function (a, b) { return a.number - b.number; });
@@ -260,6 +287,7 @@ function getChapters(url) {
 
 function getDetail(url) {
   var full = abs(url);
+  var urlKind = detectKind(full, 'manga');
   var id = (CFG.seriesRe.exec(full) || [])[1] || '';
   if (!id) {
     return Promise.resolve({
@@ -273,8 +301,8 @@ function getDetail(url) {
       author: '',
       chapters: [],
       episodes: [],
-      type: 'manga',
-      contentType: 'manga',
+      type: urlKind,
+      contentType: urlKind,
       sourceId: SOURCE_ID
     });
   }
@@ -283,6 +311,7 @@ function getDetail(url) {
     walk(j, function (o) { if (!d && (o.title || o.name) && (o.description || o.poster || o.synopsis)) d = o; });
     if (!d) { walk(j, function (o) { if (!d && (o.title || o.name)) d = o; }); }
     if (!d) throw new Error('no detail');
+    var kind = detectKind(d, urlKind);
     var g = [];
     walk(d.tags || d.genres || j, function (o) {
       var n = o.name || o.title;
@@ -300,8 +329,8 @@ function getDetail(url) {
       author: strip(d.author || d.artist || ''),
       chapters: [],
       episodes: [],
-      type: 'manga',
-      contentType: 'manga',
+      type: kind,
+      contentType: kind,
       sourceId: SOURCE_ID
     };
   }).catch(function () {
@@ -317,8 +346,8 @@ function getDetail(url) {
         author: '',
         chapters: [],
         episodes: [],
-        type: 'manga',
-        contentType: 'manga',
+        type: urlKind,
+        contentType: urlKind,
         sourceId: SOURCE_ID
       };
     });
@@ -327,14 +356,51 @@ function getDetail(url) {
   return Promise.all([detailJob, getChapters(full)]).then(function (res) {
     var det = res[0];
     det.chapters = res[1] || [];
+    det.episodes = det.chapters;
     return det;
   });
 }
 
-function collectPages(chapterUrl) {
+function stripNovelHtml(s) {
+  return dec(
+    String(s || '')
+      .replace(/<script[\s\S]*?<\/script>/gi, '')
+      .replace(/<style[\s\S]*?<\/style>/gi, '')
+      .replace(/<br\s*\/?>/gi, '\n')
+      .replace(/<\/(p|div|li|h[1-6])>/gi, '\n\n')
+      .replace(/<[^>]+>/g, '')
+  ).replace(/[ \t]+/g, ' ').replace(/ *\n */g, '\n').replace(/\n{3,}/g, '\n\n').replace(/^\s+|\s+$/g, '');
+}
+
+function extractNovelText(j) {
+  var best = '';
+  var bestTitle = '';
+  walk(j, function (o) {
+    if (!bestTitle && typeof o.title === 'string' && o.title.length > 0 && o.title.length < 180) {
+      bestTitle = strip(o.title);
+    }
+    var keys = ['content', 'text', 'body', 'html', 'chapterContent'];
+    for (var i = 0; i < keys.length; i++) {
+      var val = o[keys[i]];
+      if (typeof val === 'string' && val.length > best.length) best = val;
+    }
+    if (Object.prototype.toString.call(o.paragraphs) === '[object Array]' && o.paragraphs.length) {
+      var joined = o.paragraphs.join('\n\n');
+      if (joined.length > best.length) best = joined;
+    }
+    if (Object.prototype.toString.call(o.lines) === '[object Array]' && o.lines.length) {
+      var joinedL = o.lines.join('\n');
+      if (joinedL.length > best.length) best = joinedL;
+    }
+  });
+  return { content: best ? stripNovelHtml(best) : '', title: bestTitle };
+}
+
+function fetchChapterPayload(chapterUrl) {
   var full = abs(chapterUrl);
   var m = /mangaId=([^&]+)/.exec(full);
   var cm = /chapterId=([^&]+)/.exec(full);
+  var isNovel = detectKind(full, 'manga') === 'novel';
   var api = (m && cm)
     ? CFG.origin + CFG.pagesApi.replace('{id}', m[1]).replace('{ch}', cm[1])
     : full;
@@ -344,54 +410,64 @@ function collectPages(chapterUrl) {
       var f = imgUrl(u);
       if (f && !seen[f]) { seen[f] = 1; out.push(f); }
     }
-    walk(j, function (o) {
-      var u = o.url || o.path || o.image || o.src || o.page || o.file;
-      if (isImg(u)) push(u);
-    });
-    if (!out.length) {
-      (function deep(n) {
-        if (!n) return;
-        if (typeof n === 'string') { if (isImg(n)) push(n); return; }
-        if (typeof n === 'object') {
-          for (var k in n) {
-            if (Object.prototype.hasOwnProperty.call(n, k)) deep(n[k]);
+    if (!isNovel) {
+      walk(j, function (o) {
+        var u = o.url || o.path || o.image || o.src || o.page || o.file;
+        if (isImg(u)) push(u);
+      });
+      if (!out.length) {
+        (function deep(n) {
+          if (!n) return;
+          if (typeof n === 'string') { if (isImg(n)) push(n); return; }
+          if (typeof n === 'object') {
+            for (var k in n) {
+              if (Object.prototype.hasOwnProperty.call(n, k)) deep(n[k]);
+            }
           }
-        }
-      })(j);
-    }
-    if (!out.length && j && typeof j === 'object') {
-      var keys = ['images', 'pages', 'data', 'chapter'];
-      for (var i = 0; i < keys.length && !out.length; i++) {
-        var arr = j[keys[i]];
-        if (Object.prototype.toString.call(arr) === '[object Array]') {
-          for (var k = 0; k < arr.length; k++) {
-            if (isImg(arr[k])) push(arr[k]);
+        })(j);
+      }
+      if (!out.length && j && typeof j === 'object') {
+        var keys = ['images', 'pages', 'data', 'chapter'];
+        for (var i = 0; i < keys.length && !out.length; i++) {
+          var arr = j[keys[i]];
+          if (Object.prototype.toString.call(arr) === '[object Array]') {
+            for (var k = 0; k < arr.length; k++) {
+              if (isImg(arr[k])) push(arr[k]);
+            }
           }
         }
       }
     }
-    return out;
+    if (isNovel || !out.length) {
+      var nov = extractNovelText(j);
+      if (nov.content) return { images: [], content: nov.content, title: nov.title };
+    }
+    return { images: out, content: '', title: '' };
   }).catch(function () {
-    return [];
+    return { images: [], content: '', title: '' };
   });
 }
 
 function getPages(chapterUrl) {
-  return collectPages(chapterUrl).then(function (l) {
-    return { images: l };
+  return fetchChapterPayload(chapterUrl).then(function (res) {
+    if (res.content && !res.images.length) return { content: res.content };
+    return { images: res.images };
   });
 }
 
 function getStreams(chapterUrl) {
-  return collectPages(chapterUrl).then(function (l) {
+  return fetchChapterPayload(chapterUrl).then(function (res) {
     var out = [];
-    for (var i = 0; i < l.length; i++) {
-      out.push({ name: 'Page ' + (i + 1), url: l[i], type: 'image', headers: CFG.imageHeaders });
+    for (var i = 0; i < res.images.length; i++) {
+      out.push({ name: 'Page ' + (i + 1), url: res.images[i], type: 'image', headers: CFG.imageHeaders });
     }
     return out;
   });
 }
 
 function getChapterContent(chapterUrl) {
-  return getPages(chapterUrl);
+  return fetchChapterPayload(chapterUrl).then(function (res) {
+    if (res.content && !res.images.length) return { content: res.content, title: res.title };
+    return { images: res.images };
+  });
 }

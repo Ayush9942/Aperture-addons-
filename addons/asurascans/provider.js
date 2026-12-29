@@ -1,71 +1,76 @@
 /**
- * AsuraScans addon — asurascans.com, resolved through manga-scrape-api.vercel.app
- * Direct CDN covers and pages with API proxy fallback.
- * version 1.1
+ * AsuraScans addon — api.asurascans.com (direct, no proxy required for API)
+ * Fixes live API quirks: sort=popular|rating (default latest), limit/offset pagination,
+ * top-level detail payload ({ series, recommended_series }), cover_url on recs,
+ * double-escaped HTML descriptions, safe timers, and proxy fallbacks for CDN images.
+ * version 1.2
  */
-var VERSION = '1.1';
-var API = 'https://manga-scrape-api.vercel.app';
-var CFG = {
-  id: 'asurascans',
-  name: 'AsuraScans',
-  kind: 'manga',
-  origin: 'https://asurascans.com',
-  itemPath: '/series/{id}',
-  chapterPath: '/series/{id}/{n}',
-  imageHeaders: { 'Referer': 'https://asurascans.com/' }
-};
-var SOURCE_ID = (typeof __SOURCE_ID !== 'undefined' && __SOURCE_ID) ? String(__SOURCE_ID) : CFG.id;
-var KIND = CFG.kind;
+var VERSION = '1.2';
+var API = 'https://api.asurascans.com';
+var PROXY = 'https://manga-scrape-api.vercel.app';
+var SITE = 'https://asurascans.com';
+var SOURCE_ID = (typeof __SOURCE_ID !== 'undefined' && __SOURCE_ID) ? String(__SOURCE_ID) : 'asurascans';
 var UA = 'Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36';
 var HAS_TIMER = typeof setTimeout === 'function';
 
 var ROWS = [
-  { id: 'featured', name: 'Popular Picks', seeds: ['solo', 'regressor', 'academy', 'dungeon'] },
-  { id: 'action', name: 'Action & Adventure', seeds: ['sword', 'demon', 'hunter', 'tower'] },
-  { id: 'drama', name: 'Drama & Romance', seeds: ['romance', 'villainess', 'duke', 'marriage'] }
+  { id: 'popular', name: 'Popular', sort: 'popular' },
+  { id: 'latest', name: 'Latest Updates', sort: '' },
+  { id: 'top', name: 'Top Rated', sort: 'rating' }
 ];
 
-function _has(o, k) { return o && Object.prototype.hasOwnProperty.call(o, k); }
+var IMAGE_HEADERS = { 'Referer': SITE + '/', 'User-Agent': UA };
+
 function _arr(v) { return Object.prototype.toString.call(v) === '[object Array]'; }
 function _trim(s) { return String(s == null ? '' : s).replace(/^\s+|\s+$/g, ''); }
-function _cleanTitle(s) { return _trim(String(s == null ? '' : s).replace(/\s+/g, ' ')); }
-function _decodeEntities(s) {
-  return String(s || '')
-    .replace(/&nbsp;/gi, ' ')
-    .replace(/&amp;/gi, '&')
-    .replace(/&lt;/gi, '<')
-    .replace(/&gt;/gi, '>')
-    .replace(/&quot;/gi, '"')
-    .replace(/&#39;|&apos;/gi, "'")
-    .replace(/&#(\d+);/g, function (_, n) { return String.fromCharCode(parseInt(n, 10)); })
-    .replace(/&#x([0-9a-f]+);/gi, function (_, h) { return String.fromCharCode(parseInt(h, 16)); });
-}
-function _stripHtml(s) {
-  var t = String(s == null ? '' : s)
-    .replace(/<br\s*\/?>/gi, '\n')
-    .replace(/<\/(p|div|li|h[1-6])>/gi, '\n')
-    .replace(/<[^>]+>/g, '');
-  t = _decodeEntities(t);
-  return _trim(t.replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n'));
-}
 function _enc(s) { return encodeURIComponent(String(s == null ? '' : s)); }
 function _sleep(ms) {
   if (!HAS_TIMER || ms <= 0) return Promise.resolve();
   return new Promise(function (r) { setTimeout(r, ms); });
 }
-function _qs(o) {
-  var p = [];
-  for (var k in o) {
-    if (_has(o, k) && o[k] != null && o[k] !== '') p.push(k + '=' + _enc(o[k]));
-  }
-  return p.join('&');
+
+function _dec(s) {
+  return String(s == null ? '' : s)
+    .replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"').replace(/&#0?39;/g, "'").replace(/&apos;/g, "'")
+    .replace(/&#8217;/g, '\u2019').replace(/&#8211;/g, '\u2013')
+    .replace(/&#8220;/g, '\u201c').replace(/&#8221;/g, '\u201d')
+    .replace(/&nbsp;/g, ' ').replace(/&mdash;/g, '\u2014').replace(/&hellip;/g, '\u2026')
+    .replace(/&#(\d+);/g, function (_, n) { return String.fromCharCode(parseInt(n, 10)); })
+    .replace(/&#x([0-9a-f]+);/gi, function (_, h) { return String.fromCharCode(parseInt(h, 16)); });
 }
+
+function _strip(s) {
+  var t = _dec(String(s == null ? '' : s));
+  t = t.replace(/<br\s*\/?>/gi, '\n')
+    .replace(/<\/(p|div|li|h[1-6])>/gi, '\n\n')
+    .replace(/<[^>]+>/g, '');
+  t = _dec(t);
+  return t.replace(/[ \t]+/g, ' ')
+    .replace(/ *\n */g, '\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .replace(/^\s+|\s+$/g, '');
+}
+
+function _normalizeImg(u) {
+  var s = _trim(u);
+  if (!s) return '';
+  if (s.indexOf('//') === 0) s = 'https:' + s;
+  else if (s.indexOf('http://') === 0) s = 'https://' + s.slice(7);
+  return s.replace(/^(https:\/\/[^\/]+)\/\/+/, '$1/');
+}
+function _proxyImg(u) { return u ? PROXY + '/api/proxy/image?url=' + _enc(u) : ''; }
 
 function _req(url, tries) {
   tries = tries || 0;
   return fetch(url, {
     method: 'GET',
-    headers: { 'User-Agent': UA, 'Accept': 'application/json' },
+    headers: {
+      'User-Agent': UA,
+      'Accept': 'application/json, text/plain, */*',
+      'Referer': SITE + '/',
+      'Origin': SITE
+    },
     timeoutMs: 8000
   }).then(function (r) {
     var st = (r && r.status) || 0;
@@ -94,50 +99,35 @@ function _cached(k, ttl, fn) {
   return fn().then(function (v) { _cache[k] = { at: Date.now(), val: v }; return v; });
 }
 
-function _api(op, p) {
-  var q = _qs(p || {});
-  var base = API + '/api/scrape/' + op;
-  return base + '?' + (q ? q + '&' : '') + 'provider=' + _enc(CFG.id);
+function _itemUrl(slug) { return SITE + '/series/' + slug; }
+function _chapUrl(slug, n) { return SITE + '/series/' + slug + '/' + n; }
+function _slugOf(url) {
+  var m = /\/series\/([^/?#]+)/.exec(String(url || ''));
+  return m ? m[1] : '';
 }
-
-function _reOf(tpl) {
-  var s = tpl.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace('\\{id\\}', '([^/?#]+)').replace('\\{n\\}', '([^/?#]+)');
-  return new RegExp(s + '(?:[/?#]|$)');
+function _chapParts(url) {
+  var m = /\/series\/([^/?#]+)\/([^/?#]+)/.exec(String(url || ''));
+  return m ? { slug: m[1], n: m[2] } : null;
 }
-var ITEM_RE = _reOf(CFG.itemPath);
-var CHAP_RE = _reOf(CFG.chapterPath);
-
-function _itemUrl(id) { return CFG.origin + CFG.itemPath.replace('{id}', id); }
-function _chapUrl(id, n) { return CFG.origin + CFG.chapterPath.replace('{id}', id).replace('{n}', n); }
-function _itemId(url) { var m = ITEM_RE.exec(String(url || '')); return m ? m[1] : ''; }
-function _chapParts(url) { var m = CHAP_RE.exec(String(url || '')); return m ? { id: m[1], n: m[2] } : null; }
-
-function _normalizeImg(u) {
-  var s = _trim(u);
-  if (!s) return '';
-  if (s.indexOf('//') === 0) s = 'https:' + s;
-  else if (s.indexOf('http://') === 0) s = 'https://' + s.slice(7);
-  return s.replace(/^(https:\/\/[^\/]+)\/\/+/, '$1/');
-}
-function _proxyImg(u) { return u ? API + '/api/proxy/image?url=' + _enc(u) : ''; }
 
 function _mapItem(r) {
-  if (!r || !r.id) return null;
-  var u = _itemUrl(r.id);
+  if (!r || !r.slug) return null;
+  var u = _itemUrl(r.slug);
   return {
     id: u,
     url: u,
-    title: _cleanTitle(r.title) || String(r.id),
-    cover: _normalizeImg(r.image),
-    type: KIND,
+    title: _trim(r.title) || r.slug,
+    cover: _normalizeImg(r.cover || r.cover_url || ''),
+    type: 'manga',
     status: _trim(r.status || ''),
-    rating: typeof r.rating === 'number' ? r.rating : null,
+    rating: typeof r.rating === 'number' ? Math.round(r.rating * 100) / 100 : null,
+    year: r.release_year || null,
     sourceId: SOURCE_ID
   };
 }
 
 function _mapList(j) {
-  var out = [], seen = {}, list = (j && _arr(j.results)) ? j.results : [];
+  var out = [], seen = {}, list = (j && _arr(j.data)) ? j.data : [];
   for (var i = 0; i < list.length; i++) {
     var it = _mapItem(list[i]);
     if (!it || seen[it.id]) continue;
@@ -152,47 +142,39 @@ function getInfo() {
   for (var i = 0; i < ROWS.length; i++) rows.push({ id: ROWS[i].id, name: ROWS[i].name, title: ROWS[i].name });
   return Promise.resolve({
     id: SOURCE_ID,
-    name: CFG.name,
-    contentType: KIND,
+    name: 'AsuraScans',
+    contentType: 'manga',
     version: VERSION,
-    defaultOrigin: CFG.origin,
-    defaultReferer: CFG.origin + '/',
+    defaultOrigin: SITE,
+    defaultReferer: SITE + '/',
     requiresReferer: true,
-    imageHeaders: CFG.imageHeaders,
+    imageHeaders: IMAGE_HEADERS,
     supportsSearch: true,
     homeRows: rows
   });
 }
 
-function _seedSearch(seed) {
-  return _cached('s:' + seed, 300000, function () {
-    return _json(_api('search', { query: seed })).then(_mapList).catch(function () { return []; });
-  });
-}
-
-function _merge(seeds) {
-  return Promise.all(seeds.map(_seedSearch)).then(function (lists) {
-    var out = [], seen = {};
-    for (var i = 0; i < lists.length; i++) {
-      for (var j = 0; j < lists[i].length; j++) {
-        var it = lists[i][j];
-        if (seen[it.id]) continue;
-        seen[it.id] = 1;
-        out.push(it);
-      }
-    }
-    return out.slice(0, 24);
+function _browse(sort, page) {
+  var p = parseInt(page, 10) || 1;
+  if (p < 1) p = 1;
+  var limit = 20;
+  var offset = (p - 1) * limit;
+  var url = API + '/api/series?limit=' + limit + '&offset=' + offset + (sort ? '&sort=' + _enc(sort) : '');
+  return _cached('b:' + (sort || 'latest') + ':' + p, 180000, function () {
+    return _json(url);
   });
 }
 
 function getHome() {
   return Promise.all(ROWS.map(function (row) {
-    return _merge(row.seeds.slice(0, 2))
-      .then(function (items) { return { id: row.id, name: row.name, title: row.name, items: items }; })
-      .catch(function () { return { id: row.id, name: row.name, title: row.name, items: [] }; });
+    return _browse(row.sort, 1).then(function (j) {
+      return { id: row.id, name: row.name, title: row.name, items: _mapList(j) };
+    }).catch(function () {
+      return { id: row.id, name: row.name, title: row.name, items: [] };
+    });
   })).then(function (rows) {
     var out = rows.filter(function (r) { return r.items.length; });
-    if (!out.length) throw new Error('No catalog rows from ' + CFG.name);
+    if (!out.length) throw new Error('AsuraScans returned no rows');
     return out;
   });
 }
@@ -203,56 +185,53 @@ function getHomePage(rowId, page) {
   if (!row) row = ROWS[0];
   var p = parseInt(page, 10) || 1;
   if (p < 1) p = 1;
-  var start = Math.min(1 + (p - 1), row.seeds.length - 1);
-  var slice = row.seeds.slice(start, start + 2);
-  if (!slice.length) return Promise.resolve({ items: [], hasNextPage: false });
-  return _merge(slice).then(function (items) {
-    return { items: items, hasNextPage: start + 2 < row.seeds.length && items.length > 0 };
+  return _browse(row.sort, p).then(function (j) {
+    var items = _mapList(j);
+    var total = (j && j.meta && typeof j.meta.total === 'number') ? j.meta.total : 0;
+    var hasMore = total ? (p * 20 < total) : (items.length >= 20);
+    return { items: items, hasNextPage: hasMore && items.length > 0 };
   }).catch(function () { return { items: [], hasNextPage: false }; });
 }
 
 function search(q, page) {
-  var query = _cleanTitle(q || '');
-  if (!query) return getHomePage('featured', page || 1);
+  var query = _trim(q || '');
   var p = parseInt(page, 10) || 1;
-  var params = { query: query };
-  if (p > 1) params.page = p;
-  return _json(_api('search', params)).then(function (j) {
+  if (p < 1) p = 1;
+  if (!query) return getHomePage('popular', p);
+  return _json(API + '/api/search?q=' + _enc(query) + '&limit=30').then(function (j) {
     var items = _mapList(j);
-    return { items: items, hasNextPage: items.length >= 20 };
+    return { items: items, hasNextPage: false };
   }).catch(function () { return { items: [], hasNextPage: false }; });
 }
 
 function getChapters(url) {
-  var id = _itemId(url);
-  if (!id) return Promise.resolve([]);
-  return _cached('c:' + id, 300000, function () {
-    return _json(_api('chapters', { id: id })).catch(function () { return null; });
+  var slug = _slugOf(url);
+  if (!slug) return Promise.resolve([]);
+  return _cached('c:' + slug, 180000, function () {
+    return _json(API + '/api/series/' + _enc(slug) + '/chapters').catch(function () { return null; });
   }).then(function (j) {
-    var list = (j && _arr(j.chapters)) ? j.chapters : [];
+    var list = (j && _arr(j.data)) ? j.data : [];
     var seen = {}, out = [];
     for (var i = 0; i < list.length; i++) {
       var c = list[i];
-      if (!c) continue;
+      if (!c || c.number == null) continue;
       var num = typeof c.number === 'number' ? c.number : parseFloat(c.number);
-      if (isNaN(num)) num = i + 1;
-      var key = String(num);
-      if (seen[key]) continue;
-      seen[key] = 1;
-      var label = _cleanTitle(c.title) || ('Chapter ' + num);
-      var chParam = c.number != null ? String(c.number) : (c.id != null ? String(c.id) : String(num));
-      var cu = _chapUrl(id, chParam);
+      if (isNaN(num)) continue;
+      if (seen[num]) continue;
+      seen[num] = 1;
+      var title = _trim(c.title || '');
+      var label = title ? ('Chapter ' + num + ' - ' + title) : ('Chapter ' + num);
+      var cu = _chapUrl(slug, num);
       out.push({
         id: cu,
         url: cu,
         name: label,
         title: label,
         number: num,
-        volume: c.volume != null ? String(c.volume) : null,
-        scanlator: _cleanTitle(c.group || c.scanlator || '') || null,
-        language: _trim(c.lang || 'en'),
-        pages: parseInt(c.pages, 10) || 0,
-        date: c.publishedAt ? String(c.publishedAt).slice(0, 10) : null
+        pages: parseInt(c.page_count, 10) || 0,
+        language: 'en',
+        date: c.published_at ? String(c.published_at).slice(0, 10) : null,
+        premium: !!c.is_premium
       });
     }
     out.sort(function (a, b) { return a.number - b.number; });
@@ -261,43 +240,52 @@ function getChapters(url) {
 }
 
 function getDetail(url) {
-  var id = _itemId(url);
-  var full = id ? _itemUrl(id) : String(url || '');
-  if (!id) {
+  var slug = _slugOf(url);
+  var full = slug ? _itemUrl(slug) : String(url || '');
+  if (!slug) {
     return Promise.resolve({
       id: full, url: full, title: '', cover: '', description: '', genres: [], status: '',
-      author: '', chapters: [], episodes: [], type: KIND, contentType: KIND, sourceId: SOURCE_ID
+      author: '', chapters: [], episodes: [], type: 'manga', contentType: 'manga', sourceId: SOURCE_ID
     });
   }
-  var infoJob = _cached('i:' + id, 600000, function () {
-    return _json(_api('info', { id: id }));
+  var infoJob = _cached('i:' + slug, 600000, function () {
+    return _json(API + '/api/series/' + _enc(slug));
   }).then(function (j) {
-    var d = j || {};
-    var g = [];
-    if (_arr(d.genres)) {
-      for (var i = 0; i < d.genres.length && g.length < 16; i++) {
-        var gn = _cleanTitle(d.genres[i]);
-        if (gn) g.push(gn);
-      }
+    // Live API returns { series, recommended_series, linked_novel } at top level (no data wrapper)
+    var root = (j && j.series) ? j : (j && j.data ? j.data : null);
+    var s = root && root.series;
+    if (!s) throw new Error('series not found');
+    var genres = [], tags = _arr(s.genres) ? s.genres : [];
+    for (var i = 0; i < tags.length; i++) {
+      var gname = typeof tags[i] === 'string' ? tags[i] : (tags[i] && tags[i].name);
+      if (gname) genres.push(_trim(gname));
+    }
+    var related = [];
+    var rec = (root && _arr(root.recommended_series)) ? root.recommended_series : [];
+    for (var r = 0; r < rec.length; r++) {
+      var ri = _mapItem(rec[r]);
+      if (ri) related.push(ri);
     }
     return {
       id: full,
       url: full,
-      title: _cleanTitle(d.title) || id,
-      altTitles: _arr(d.altTitles) ? d.altTitles : [],
-      cover: _normalizeImg(d.image),
-      description: _stripHtml(d.description),
-      genres: g,
-      status: _trim(d.status || ''),
-      author: _cleanTitle(d.author || ''),
-      artist: _cleanTitle(d.artist || ''),
-      rating: typeof d.rating === 'number' ? d.rating : null,
-      subtype: _trim(d.subtype || ''),
-      totalChapters: parseInt(d.totalChapters, 10) || null,
+      title: _trim(s.title) || slug,
+      altTitles: _arr(s.alt_titles) ? s.alt_titles : (_arr(s.alternative_titles) ? s.alternative_titles : []),
+      cover: _normalizeImg(s.cover || s.cover_url || ''),
+      description: _strip(s.description),
+      genres: genres,
+      status: _trim(s.status || ''),
+      author: _trim(s.author || ''),
+      artist: _trim(s.artist || ''),
+      rating: typeof s.rating === 'number' ? Math.round(s.rating * 100) / 100 : null,
+      subtype: _trim(s.type || ''),
+      year: s.release_year || null,
+      bookmarkCount: s.bookmark_count || null,
+      related: related,
       chapters: [],
       episodes: [],
-      type: KIND,
-      contentType: KIND,
+      type: 'manga',
+      contentType: 'manga',
       sourceId: SOURCE_ID
     };
   });
@@ -306,29 +294,30 @@ function getDetail(url) {
     var det = res[0];
     det.chapters = res[1] || [];
     det.episodes = det.chapters;
+    det.chapterCount = det.chapters.length;
     return det;
   }).catch(function () {
     return {
       id: full, url: full, title: '', cover: '', description: '', genres: [], status: '',
-      author: '', chapters: [], episodes: [], type: KIND, contentType: KIND, sourceId: SOURCE_ID
+      author: '', chapters: [], episodes: [], type: 'manga', contentType: 'manga', sourceId: SOURCE_ID
     };
   });
 }
 
 function _pages(url) {
-  var parts = _chapParts(url);
-  if (!parts) return Promise.resolve({ images: [], fallbacks: [] });
-  return _cached('p:' + parts.id + ':' + parts.n, 600000, function () {
-    return _json(_api('pages', { id: parts.id, chapterNumber: parts.n })).catch(function () { return null; });
+  var p = _chapParts(url);
+  if (!p) return Promise.resolve({ images: [], fallbacks: [] });
+  return _cached('p:' + p.slug + ':' + p.n, 600000, function () {
+    return _json(API + '/api/series/' + _enc(p.slug) + '/chapters/' + _enc(p.n)).catch(function () { return null; });
   }).then(function (j) {
-    var list = (j && _arr(j.pages)) ? j.pages : [];
+    var ch = (j && j.data && j.data.chapter) || (j && j.chapter);
+    var list = (ch && _arr(ch.pages)) ? ch.pages : [];
     var images = [], fallbacks = [];
     for (var i = 0; i < list.length; i++) {
-      var raw = list[i] && (list[i].url || list[i]);
-      var clean = _normalizeImg(raw);
-      if (!clean) continue;
-      images.push(clean);
-      fallbacks.push(_proxyImg(clean));
+      var u = _normalizeImg(list[i] && (list[i].url || list[i]));
+      if (!u) continue;
+      images.push(u);
+      fallbacks.push(_proxyImg(u));
     }
     return { images: images, fallbacks: fallbacks };
   }).catch(function () { return { images: [], fallbacks: [] }; });
@@ -347,9 +336,11 @@ function getStreams(url) {
         url: res.images[i],
         fallbackUrl: res.fallbacks[i] || '',
         type: 'image',
-        headers: CFG.imageHeaders
+        headers: IMAGE_HEADERS
       });
     }
     return out;
   });
 }
+
+function getChapterContent(url) { return getPages(url); }

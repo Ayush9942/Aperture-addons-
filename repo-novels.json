@@ -1,0 +1,110 @@
+{
+  "id": "com.aperture.addons.novels",
+  "name": "Aperture Novels Repo",
+  "description": "Web novels and light novels repository feed for Aperture on Android.",
+  "version": "1.0",
+  "manifestVersion": 1,
+  "url": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/repo-novels.json",
+  "website": "https://github.com/Ayush9942/Aperture-addons-",
+  "generatedAt": "2026-12-29",
+  "count": 2,
+  "addons": [
+    {
+      "slug": "atsu",
+      "id": "com.aperture.provider.atsu",
+      "name": "Atsumaru",
+      "version": "1.6",
+      "description": "Manga and novel reader — Atsumaru (atsu.moe) with latest, trending, and novel catalogs, chapter lists, page viewer, and novel text reader.",
+      "type": "PROVIDER_REPO",
+      "ecosystem": "aperture",
+      "logoUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/atsu/logo.png",
+      "manifestUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/atsu/manifest.json",
+      "providerUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/atsu/provider.js",
+      "types": [
+        "manga",
+        "novel"
+      ],
+      "languages": [
+        "en"
+      ],
+      "capabilities": [
+        "catalog",
+        "meta",
+        "chapters",
+        "pages",
+        "providers"
+      ],
+      "supportsDirectDownload": true,
+      "safetyParam": null,
+      "skipTimings": null,
+      "bytes": 1766,
+      "contentType": "novel",
+      "catalogs": [
+        {
+          "type": "manga",
+          "id": "atsu_latest",
+          "name": "Latest Manga"
+        },
+        {
+          "type": "manga",
+          "id": "atsu_trending",
+          "name": "Trending Manga"
+        },
+        {
+          "type": "novel",
+          "id": "atsu_novels",
+          "name": "Novels"
+        }
+      ],
+      "format": "js"
+    },
+    {
+      "slug": "novelbuddy",
+      "id": "com.aperture.provider.novelbuddy",
+      "name": "NovelBuddy",
+      "version": "1.1",
+      "description": "Web novels direct from NovelBuddy with popular, system and cultivation rows, full chapter lists via JSON API, and clean chapter text.",
+      "type": "PROVIDER_REPO",
+      "ecosystem": "aperture",
+      "logoUrl": "https://novelbuddy.me/favicon.ico",
+      "manifestUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/novelbuddy/manifest.json",
+      "providerUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/novelbuddy/provider.js",
+      "types": [
+        "novel"
+      ],
+      "languages": [
+        "en"
+      ],
+      "capabilities": [
+        "catalog",
+        "meta",
+        "chapters",
+        "pages",
+        "providers"
+      ],
+      "supportsDirectDownload": true,
+      "safetyParam": null,
+      "skipTimings": null,
+      "bytes": 1641,
+      "contentType": "novel",
+      "catalogs": [
+        {
+          "type": "novel",
+          "id": "novelbuddy_popular",
+          "name": "Popular"
+        },
+        {
+          "type": "novel",
+          "id": "novelbuddy_system",
+          "name": "System & LitRPG"
+        },
+        {
+          "type": "novel",
+          "id": "novelbuddy_cultivation",
+          "name": "Cultivation"
+        }
+      ],
+      "format": "js"
+    }
+  ]
+}
