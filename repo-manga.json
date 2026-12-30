@@ -10,55 +10,6 @@
   "count": 5,
   "addons": [
     {
-      "slug": "atsu",
-      "id": "com.aperture.provider.atsu",
-      "name": "Atsumaru",
-      "version": "1.6",
-      "description": "Manga and novel reader — Atsumaru (atsu.moe) with latest, trending, and novel catalogs, chapter lists, page viewer, and novel text reader.",
-      "type": "PROVIDER_REPO",
-      "ecosystem": "aperture",
-      "logoUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/atsu/logo.png",
-      "manifestUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/atsu/manifest.json",
-      "providerUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/atsu/provider.js",
-      "types": [
-        "manga",
-        "novel"
-      ],
-      "languages": [
-        "en"
-      ],
-      "capabilities": [
-        "catalog",
-        "meta",
-        "chapters",
-        "pages",
-        "providers"
-      ],
-      "supportsDirectDownload": true,
-      "safetyParam": null,
-      "skipTimings": null,
-      "bytes": 1766,
-      "contentType": "novel",
-      "catalogs": [
-        {
-          "type": "manga",
-          "id": "atsu_latest",
-          "name": "Latest Manga"
-        },
-        {
-          "type": "manga",
-          "id": "atsu_trending",
-          "name": "Trending Manga"
-        },
-        {
-          "type": "novel",
-          "id": "atsu_novels",
-          "name": "Novels"
-        }
-      ],
-      "format": "js"
-    },
-    {
       "slug": "mangadex-api",
       "id": "com.aperture.provider.mangadex-api",
       "name": "MangaDex API",
@@ -174,6 +125,55 @@
           "type": "manga",
           "id": "mangadex_random",
           "name": "Random Pick"
+        }
+      ],
+      "format": "js"
+    },
+    {
+      "slug": "atsu",
+      "id": "com.aperture.provider.atsu",
+      "name": "Atsumaru",
+      "version": "1.6",
+      "description": "Manga and novel reader — Atsumaru (atsu.moe) with latest, trending, and novel catalogs, chapter lists, page viewer, and novel text reader.",
+      "type": "PROVIDER_REPO",
+      "ecosystem": "aperture",
+      "logoUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/atsu/logo.png",
+      "manifestUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/atsu/manifest.json",
+      "providerUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/atsu/provider.js",
+      "types": [
+        "manga",
+        "novel"
+      ],
+      "languages": [
+        "en"
+      ],
+      "capabilities": [
+        "catalog",
+        "meta",
+        "chapters",
+        "pages",
+        "providers"
+      ],
+      "supportsDirectDownload": true,
+      "safetyParam": null,
+      "skipTimings": null,
+      "bytes": 1766,
+      "contentType": "novel",
+      "catalogs": [
+        {
+          "type": "manga",
+          "id": "atsu_latest",
+          "name": "Latest Manga"
+        },
+        {
+          "type": "manga",
+          "id": "atsu_trending",
+          "name": "Trending Manga"
+        },
+        {
+          "type": "novel",
+          "id": "atsu_novels",
+          "name": "Novels"
         }
       ],
       "format": "js"

@@ -180,58 +180,6 @@
       "bytes": 1703
     },
     {
-      "slug": "atsu",
-      "id": "com.aperture.provider.atsu",
-      "name": "Atsumaru",
-      "version": "1.6",
-      "description": "Manga and novel reader — Atsumaru (atsu.moe) with latest, trending, and novel catalogs, chapter lists, page viewer, and novel text reader.",
-      "type": "PROVIDER_REPO",
-      "ecosystem": "aperture",
-      "baseUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/atsu",
-      "logoUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/atsu/logo.png",
-      "providersCount": 1,
-      "types": [
-        "manga",
-        "novel"
-      ],
-      "contentType": "novel",
-      "catalogs": [
-        {
-          "type": "manga",
-          "id": "atsu_latest",
-          "name": "Latest Manga"
-        },
-        {
-          "type": "manga",
-          "id": "atsu_trending",
-          "name": "Trending Manga"
-        },
-        {
-          "type": "novel",
-          "id": "atsu_novels",
-          "name": "Novels"
-        }
-      ],
-      "languages": [
-        "en"
-      ],
-      "capabilities": [
-        "catalog",
-        "meta",
-        "chapters",
-        "pages",
-        "providers"
-      ],
-      "safetyParam": null,
-      "skipTimings": null,
-      "supportsDirectDownload": true,
-      "manifestPath": "addons/atsu/manifest.json",
-      "manifestUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/atsu/manifest.json",
-      "providerUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/atsu/provider.js",
-      "rawUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/atsu/manifest.json",
-      "bytes": 1766
-    },
-    {
       "slug": "mangadex-api",
       "id": "com.aperture.provider.mangadex-api",
       "name": "MangaDex API",
@@ -353,6 +301,109 @@
       "providerUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/mangadex-api/provider.js",
       "rawUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/mangadex-api/manifest.json",
       "bytes": 2786
+    },
+    {
+      "slug": "novelbuddy",
+      "id": "com.aperture.provider.novelbuddy",
+      "name": "NovelBuddy",
+      "version": "1.1",
+      "description": "Web novels direct from NovelBuddy with popular, system and cultivation rows, full chapter lists via JSON API, and clean chapter text.",
+      "type": "PROVIDER_REPO",
+      "ecosystem": "aperture",
+      "baseUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/novelbuddy",
+      "logoUrl": "https://novelbuddy.me/favicon.ico",
+      "providersCount": 1,
+      "types": [
+        "novel"
+      ],
+      "contentType": "novel",
+      "catalogs": [
+        {
+          "type": "novel",
+          "id": "novelbuddy_popular",
+          "name": "Popular"
+        },
+        {
+          "type": "novel",
+          "id": "novelbuddy_system",
+          "name": "System & LitRPG"
+        },
+        {
+          "type": "novel",
+          "id": "novelbuddy_cultivation",
+          "name": "Cultivation"
+        }
+      ],
+      "languages": [
+        "en"
+      ],
+      "capabilities": [
+        "catalog",
+        "meta",
+        "chapters",
+        "pages",
+        "providers"
+      ],
+      "safetyParam": null,
+      "skipTimings": null,
+      "supportsDirectDownload": true,
+      "manifestPath": "addons/novelbuddy/manifest.json",
+      "manifestUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/novelbuddy/manifest.json",
+      "providerUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/novelbuddy/provider.js",
+      "rawUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/novelbuddy/manifest.json",
+      "bytes": 1641
+    },
+    {
+      "slug": "atsu",
+      "id": "com.aperture.provider.atsu",
+      "name": "Atsumaru",
+      "version": "1.6",
+      "description": "Manga and novel reader — Atsumaru (atsu.moe) with latest, trending, and novel catalogs, chapter lists, page viewer, and novel text reader.",
+      "type": "PROVIDER_REPO",
+      "ecosystem": "aperture",
+      "baseUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/atsu",
+      "logoUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/atsu/logo.png",
+      "providersCount": 1,
+      "types": [
+        "manga",
+        "novel"
+      ],
+      "contentType": "novel",
+      "catalogs": [
+        {
+          "type": "manga",
+          "id": "atsu_latest",
+          "name": "Latest Manga"
+        },
+        {
+          "type": "manga",
+          "id": "atsu_trending",
+          "name": "Trending Manga"
+        },
+        {
+          "type": "novel",
+          "id": "atsu_novels",
+          "name": "Novels"
+        }
+      ],
+      "languages": [
+        "en"
+      ],
+      "capabilities": [
+        "catalog",
+        "meta",
+        "chapters",
+        "pages",
+        "providers"
+      ],
+      "safetyParam": null,
+      "skipTimings": null,
+      "supportsDirectDownload": true,
+      "manifestPath": "addons/atsu/manifest.json",
+      "manifestUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/atsu/manifest.json",
+      "providerUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/atsu/provider.js",
+      "rawUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/atsu/manifest.json",
+      "bytes": 1766
     },
     {
       "slug": "asurascans",
@@ -506,57 +557,6 @@
       "providerUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/vortexscans/provider.js",
       "rawUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/vortexscans/manifest.json",
       "bytes": 1665
-    },
-    {
-      "slug": "novelbuddy",
-      "id": "com.aperture.provider.novelbuddy",
-      "name": "NovelBuddy",
-      "version": "1.1",
-      "description": "Web novels direct from NovelBuddy with popular, system and cultivation rows, full chapter lists via JSON API, and clean chapter text.",
-      "type": "PROVIDER_REPO",
-      "ecosystem": "aperture",
-      "baseUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/novelbuddy",
-      "logoUrl": "https://novelbuddy.me/favicon.ico",
-      "providersCount": 1,
-      "types": [
-        "novel"
-      ],
-      "contentType": "novel",
-      "catalogs": [
-        {
-          "type": "novel",
-          "id": "novelbuddy_popular",
-          "name": "Popular"
-        },
-        {
-          "type": "novel",
-          "id": "novelbuddy_system",
-          "name": "System & LitRPG"
-        },
-        {
-          "type": "novel",
-          "id": "novelbuddy_cultivation",
-          "name": "Cultivation"
-        }
-      ],
-      "languages": [
-        "en"
-      ],
-      "capabilities": [
-        "catalog",
-        "meta",
-        "chapters",
-        "pages",
-        "providers"
-      ],
-      "safetyParam": null,
-      "skipTimings": null,
-      "supportsDirectDownload": true,
-      "manifestPath": "addons/novelbuddy/manifest.json",
-      "manifestUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/novelbuddy/manifest.json",
-      "providerUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/novelbuddy/provider.js",
-      "rawUrl": "https://raw.githubusercontent.com/Ayush9942/Aperture-addons-/main/addons/novelbuddy/manifest.json",
-      "bytes": 1641
     },
     {
       "slug": "animerulz",

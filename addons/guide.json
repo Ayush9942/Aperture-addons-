@@ -109,9 +109,28 @@
       "Novels"
     ],
     "status": "live",
-    "recommended": true,
     "language": "English",
     "summary": "Read manga, manhwa, and novels from atsu.moe with chapter lists and page viewer.",
     "playback": "Manga reader"
+  },
+  "mangadex-api": {
+    "bestFor": [
+      "Manga"
+    ],
+    "status": "live",
+    "recommended": true,
+    "language": "Multi-language",
+    "summary": "Full MangaDex v5 catalog with 12 rows, advanced search, multi-language chapters, and fallback image mirrors.",
+    "playback": "Manga reader"
+  },
+  "novelbuddy": {
+    "bestFor": [
+      "Novels"
+    ],
+    "status": "live",
+    "recommended": true,
+    "language": "English",
+    "summary": "Read web novels with popular, system, and cultivation rows, full chapter lists, and clean chapter text.",
+    "playback": "Novel reader"
   }
 }

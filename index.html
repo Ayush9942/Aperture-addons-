@@ -180,9 +180,32 @@
       color: #052e16;
     }
 
+    /* Top Community Banner */
+    .community-bar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 0;
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      text-align: center;
+    }
+
+    .community-bar a {
+      color: var(--text);
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      margin-left: 4px;
+      transition: color 160ms var(--ease);
+    }
+
+    .community-bar a:hover {
+      color: #fff;
+    }
+
     /* Hero */
     .hero {
-      padding: 52px 0 32px;
+      padding: 44px 0 32px;
       border-bottom: 1px solid var(--border);
     }
 
@@ -628,6 +651,13 @@
   </header>
 
   <main id="top">
+    <div class="community-bar">
+      <div class="container">
+        Want more addons? Try getting them from the CloudStream community —
+        <a href="https://cloudstreamrepos.com/" target="_blank" rel="noopener noreferrer">Click here</a>
+      </div>
+    </div>
+
     <section class="hero">
       <div class="container">
         <h1>Pick your addons</h1>
@@ -704,12 +734,12 @@
         'moviebox',
         'moviebox-redesign',
         'anipm-redesign',
-        'atsu',
         'mangadex-api',
+        'novelbuddy',
+        'atsu',
         'asurascans',
         'weebcentral',
         'vortexscans',
-        'novelbuddy',
         'animerulz',
         'matchdekho',
         'hdhub4u',
@@ -753,8 +783,21 @@
         return Boolean(custom && custom.recommended);
       }
 
-      function sortAddons(list) {
+      const RECOMMENDED_BY_CATEGORY = {
+        Movies: 'hicine',
+        Anime: 'anipm-redesign',
+        Manga: 'mangadex-api',
+        Novels: 'novelbuddy',
+      };
+
+      function sortAddons(list, categoryKey = '') {
+        const topSlug = categoryKey ? RECOMMENDED_BY_CATEGORY[categoryKey] : '';
         return [...list].sort((a, b) => {
+          if (topSlug) {
+            const ta = a.slug === topSlug ? 0 : 1;
+            const tb = b.slug === topSlug ? 0 : 1;
+            if (ta !== tb) return ta - tb;
+          }
           const ra = isRecommended(a) ? 0 : 1;
           const rb = isRecommended(b) ? 0 : 1;
           if (ra !== rb) return ra - rb;
@@ -1094,7 +1137,7 @@
         const grid = document.createElement('div');
         grid.id = gridId;
         grid.className = 'cards-grid';
-        sortAddons(list).forEach((entry) => grid.appendChild(createAddonCard(entry)));
+        sortAddons(list, catKey).forEach((entry) => grid.appendChild(createAddonCard(entry)));
         section.appendChild(grid);
 
         return section;
@@ -1156,7 +1199,7 @@
 
         const useCollapsible = !q;
         CATEGORIES.forEach((cat) => {
-          const list = sortAddons(searched.filter((entry) => getPrimaryCategory(entry) === cat.key));
+          const list = sortAddons(searched.filter((entry) => getPrimaryCategory(entry) === cat.key), cat.key);
           if (list.length > 0) {
             const note =
               cat.key === 'Movies'
